@@ -19,6 +19,7 @@
 		171B94927CACB5FA8C25D710 /* SettingsWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC33C652F154E0B0ACAAAF16 /* SettingsWindowTests.swift */; };
 		1938B1A7AFC746B80688FF6E /* CorporaSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27FD96658F279E86467718F8 /* CorporaSettingsViewController.swift */; };
 		1F86A5DFC18831E72785A573 /* KorporaApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36609021C3C9A88C1881804F /* KorporaApplication.swift */; };
+		224E5B552B3F6DE51DC0AAE8 /* ExportPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62859C555CFA564DB447E960 /* ExportPanel.swift */; };
 		22B381F6D20948AB31481DD4 /* ConlluDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECBA5D28719DAB364BF506C /* ConlluDrop.swift */; };
 		2361BEBD2F8EC06105F54B5F /* ConcordanceOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5BD468A9C191CD0CB9A323 /* ConcordanceOperation.swift */; };
 		247ED6676A2FED188F50DAF6 /* LegacyDefaultsMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70108D2D157AC3924026A527 /* LegacyDefaultsMigrationTests.swift */; };
@@ -78,7 +79,6 @@
 		A38E6E5106AF311BC61559D4 /* WindowPrintingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFEA52040B5D2BEC33D93475 /* WindowPrintingTests.swift */; };
 		A40489B556EC0F24714E0377 /* CorpusListSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580379B16410CA4C2D7CA4D0 /* CorpusListSettingsTests.swift */; };
 		A71069EAF5B4FC51B64D1DE8 /* EngineSeamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33523E2968DE7282B8143137 /* EngineSeamTests.swift */; };
-		A9DB2B3A1ADFF943A5F769DA /* TableExportPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBADD511131FD5DF9CE5184F /* TableExportPanel.swift */; };
 		ABB771AD9CD40A0BB1F5332E /* ConcordanceDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BA396783428D5410E30C0F8 /* ConcordanceDocument.swift */; };
 		AEAACF157ADF3C9E631B3A24 /* BarChartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65D6B6A3CFABE26AD74F85D5 /* BarChartTests.swift */; };
 		AEDD02E8CB49FEDD9B1227A4 /* CQLLexerCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A998DA8E363F315379DD0A /* CQLLexerCompletionTests.swift */; };
@@ -102,6 +102,7 @@
 		DF41E0A7E0BECE4B5D74495C /* NewConcordanceSheetController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F498141E2902F7FE889DE76F /* NewConcordanceSheetController.swift */; };
 		E056501038A307BF61C84051 /* NodeAttributePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91DBECD55D37CD667C9B81DC /* NodeAttributePicker.swift */; };
 		E53BAC3E721B476D18C010CE /* DispersionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 712827F20614CE4E88A28D46 /* DispersionView.swift */; };
+		E85D5E61F0BAB4533BE91DB4 /* ExportPanelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE0B2AD9CC905E44BE8D1AE /* ExportPanelTests.swift */; };
 		E8B8019AC101EEA03DC7E4FF /* UnicodeScriptData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6D43BB65CCB422D8CB824F /* UnicodeScriptData.swift */; };
 		ED4128B36A80A7168711F606 /* ToolbarGroupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6483D27295A44D6449A8BDF9 /* ToolbarGroupTests.swift */; };
 		F2A45E9E1E451D9DAC934FF9 /* CollocationWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5B7A3F4ED9EF879F25E81A /* CollocationWindowController.swift */; };
@@ -166,6 +167,7 @@
 		5CB085B52C1CC64F2C18D6D2 /* ConcordanceExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcordanceExporterTests.swift; sourceTree = "<group>"; };
 		5D6B7C9CED354613F83E8A50 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		5E999B57B0D665098DD4259E /* NodeStripViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeStripViewTests.swift; sourceTree = "<group>"; };
+		62859C555CFA564DB447E960 /* ExportPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportPanel.swift; sourceTree = "<group>"; };
 		6483D27295A44D6449A8BDF9 /* ToolbarGroupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarGroupTests.swift; sourceTree = "<group>"; };
 		65D6B6A3CFABE26AD74F85D5 /* BarChartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartTests.swift; sourceTree = "<group>"; };
 		6B1A2B39864F42D3B7BF38A7 /* SamplePopoverController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamplePopoverController.swift; sourceTree = "<group>"; };
@@ -221,8 +223,8 @@
 		DC78F877356D38AE9829FC45 /* FrequencyComposerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequencyComposerModel.swift; sourceTree = "<group>"; };
 		E0E7CC814A0C5B9AE1E4A322 /* NodeColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeColors.swift; sourceTree = "<group>"; };
 		E183D01DF2C206080FF34287 /* KorporaEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = KorporaEngine; path = ../KorporaEngine; sourceTree = SOURCE_ROOT; };
+		EAE0B2AD9CC905E44BE8D1AE /* ExportPanelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportPanelTests.swift; sourceTree = "<group>"; };
 		EAE6AD349C15F21FFD850145 /* ExtendedContextOverlayInsetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtendedContextOverlayInsetTests.swift; sourceTree = "<group>"; };
-		EBADD511131FD5DF9CE5184F /* TableExportPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableExportPanel.swift; sourceTree = "<group>"; };
 		EC667DAE0261FA8BD9966E36 /* KorporaDocumentController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KorporaDocumentController.swift; sourceTree = "<group>"; };
 		EE1B3764D995C534F371A028 /* LegacyDefaultsMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyDefaultsMigration.swift; sourceTree = "<group>"; };
 		F194B5057DE1CD8400800B9E /* ConcordanceDocumentCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcordanceDocumentCancelTests.swift; sourceTree = "<group>"; };
@@ -280,6 +282,7 @@
 				8DE414BB1705FBC35C5E276F /* ContextPopoverController.swift */,
 				73CC906E25B06673D997CBD4 /* CorpusImportSheetController.swift */,
 				11A3520B55F507580A176050 /* DispersionWindowController.swift */,
+				62859C555CFA564DB447E960 /* ExportPanel.swift */,
 				20A93E62192681E88BFE51B2 /* ExtendedContextWindowController.swift */,
 				8F19C975A049C346E2002EEB /* FrequencyComposerController.swift */,
 				DC78F877356D38AE9829FC45 /* FrequencyComposerModel.swift */,
@@ -294,7 +297,6 @@
 				6B1A2B39864F42D3B7BF38A7 /* SamplePopoverController.swift */,
 				8D4005D8384BD2DA78535DA1 /* SortPopoverController.swift */,
 				AD2EE2396662652C35562289 /* SubcorpusValuePickerModel.swift */,
-				EBADD511131FD5DF9CE5184F /* TableExportPanel.swift */,
 				99E96AB4BAFAEB74DFB6DDF1 /* TransferProgressSheetController.swift */,
 			);
 			path = Controllers;
@@ -340,6 +342,7 @@
 				F7B4A1DC93D5DF6251665F15 /* CQLPatternTests.swift */,
 				24BB2E68E54F740A40A1DF52 /* DispersionTests.swift */,
 				33523E2968DE7282B8143137 /* EngineSeamTests.swift */,
+				EAE0B2AD9CC905E44BE8D1AE /* ExportPanelTests.swift */,
 				EAE6AD349C15F21FFD850145 /* ExtendedContextOverlayInsetTests.swift */,
 				92A4101729D39BBFA3F92403 /* FrequencyComposerModelTests.swift */,
 				03BAE2CE377D52015F9FED65 /* FrequencyComposerTests.swift */,
@@ -571,6 +574,7 @@
 				F6CAEEDFAD1C83A348062CA3 /* CorpusTypographyTests.swift in Sources */,
 				9A58D11670B9CF33508B8FF4 /* DispersionTests.swift in Sources */,
 				A71069EAF5B4FC51B64D1DE8 /* EngineSeamTests.swift in Sources */,
+				E85D5E61F0BAB4533BE91DB4 /* ExportPanelTests.swift in Sources */,
 				753C61BDF55CC67A1C13E23A /* ExtendedContextOverlayInsetTests.swift in Sources */,
 				3386A9FFA511EDF255708B25 /* FrequencyComposerModelTests.swift in Sources */,
 				489542DF1FDF313AFC4C4EE1 /* FrequencyComposerTests.swift in Sources */,
@@ -627,6 +631,7 @@
 				E53BAC3E721B476D18C010CE /* DispersionView.swift in Sources */,
 				27404A26816693683E08E07E /* DispersionWindowController.swift in Sources */,
 				576BE606702264D7FF969666 /* Engines.swift in Sources */,
+				224E5B552B3F6DE51DC0AAE8 /* ExportPanel.swift in Sources */,
 				4B12DE00ECB62CF1B94A5E85 /* ExtendedContextWindowController.swift in Sources */,
 				5CA68CD8C6685246032E243F /* FrequencyComposerController.swift in Sources */,
 				86F798262A1C4DB44CE4DB0A /* FrequencyComposerModel.swift in Sources */,
@@ -656,7 +661,6 @@
 				59997812E5187B68B3AB9863 /* SortableTableView.swift in Sources */,
 				7493A2B00E35294C4A83B5DF /* SubcorpusValuePickerModel.swift in Sources */,
 				C9273B1C6C8F464645CCBFE4 /* TableChartContainerView.swift in Sources */,
-				A9DB2B3A1ADFF943A5F769DA /* TableExportPanel.swift in Sources */,
 				92CD8B0C154930D89044012F /* TableExporter.swift in Sources */,
 				4EACCC5BFE236FE4B27AACC1 /* TransferProgressSheetController.swift in Sources */,
 				4AB1276625BB1338E6EEFCA0 /* UnicodeScript.swift in Sources */,

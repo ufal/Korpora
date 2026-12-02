@@ -140,15 +140,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         fileMenu.addItem(withTitle: "Open…", action: #selector(NSDocumentController.openDocument(_:)), keyEquivalent: "o")
         fileMenu.addItem(.separator())
         fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        fileMenu.addItem(withTitle: "Save", action: #selector(NSDocument.save(_:)), keyEquivalent: "s")
-        // Target is nil (resolved via the responder chain, same as the
-        // items above) - only `ConcordanceViewController` implements this
-        // selector, so AppKit's standard menu validation automatically
-        // disables the item whenever no concordance window is key.
-        fileMenu.addItem(withTitle: "Export Concordance…", action: #selector(ConcordanceViewController.exportConcordance(_:)), keyEquivalent: "e")
-        // Likewise, for the frequency and collocation windows (any results that are a table).
-        let exportTable = fileMenu.addItem(withTitle: "Export Table…", action: #selector(FrequencyViewController.exportTable(_:)), keyEquivalent: "E")
-        exportTable.keyEquivalentModifierMask = [.command, .shift]
+        // The document items of an app that autosaves (as TextEdit has them): Save names an untitled concordance
+        // and otherwise saves now; Duplicate, with Save As… under ⌥; Rename, Move To, Revert To (AppKit turns
+        // Revert to Saved into its Revert To submenu). Save writes only the concordance document itself; other
+        // formats are Export (docs/project-plan.md, "Save and Export").
+        fileMenu.addItem(withTitle: "Save…", action: #selector(NSDocument.save(_:)), keyEquivalent: "s")
+        let duplicate = fileMenu.addItem(withTitle: "Duplicate", action: #selector(NSDocument.duplicate(_:)), keyEquivalent: "S")
+        duplicate.keyEquivalentModifierMask = [.command, .shift]
+        let saveAs = fileMenu.addItem(withTitle: "Save As…", action: #selector(NSDocument.saveAs(_:)), keyEquivalent: "S")
+        saveAs.keyEquivalentModifierMask = [.command, .shift, .option]
+        saveAs.isAlternate = true
+        fileMenu.addItem(withTitle: "Rename…", action: #selector(NSDocument.rename(_:)), keyEquivalent: "")
+        fileMenu.addItem(withTitle: "Move To…", action: #selector(NSDocument.move(_:)), keyEquivalent: "")
+        fileMenu.addItem(withTitle: "Revert to Saved", action: #selector(NSDocument.revertToSaved(_:)), keyEquivalent: "")
+        fileMenu.addItem(.separator())
+        // One Export… for every window of results (`ResultsExporting`, resolved through the responder chain, so it
+        // is disabled where nothing implements it): the concordance, frequencies, collocations.
+        fileMenu.addItem(withTitle: "Export…", action: #selector(ResultsExporting.exportResults(_:)), keyEquivalent: "e")
         fileMenu.addItem(.separator())
         fileMenu.addItem(withTitle: "Print…", action: #selector(ConcordanceViewController.printWindowContents(_:)), keyEquivalent: "p")
 

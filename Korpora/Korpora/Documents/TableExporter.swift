@@ -9,11 +9,6 @@ enum TableExporter {
         ([header] + rows).map { join($0, format: format) }.joined(separator: "\r\n")
     }
 
-    /// CSV for a `.csv` name, tab-separated for anything else (the save panel offers both).
-    static func format(forPathExtension pathExtension: String) -> ConcordanceExportFormat {
-        pathExtension.lowercased() == "csv" ? .commaSeparated : .tabSeparated
-    }
-
     static func join(_ fields: [String], format: ConcordanceExportFormat) -> String {
         fields.map { field($0, format: format) }.joined(separator: format == .commaSeparated ? "," : "\t")
     }

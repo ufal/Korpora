@@ -15,13 +15,6 @@ import KorporaEngine
         #expect(text == "A\tB\r\nx y\tline break")
     }
 
-    @Test func theFormatFollowsTheFileExtension() {
-        #expect(TableExporter.format(forPathExtension: "csv") == .commaSeparated)
-        #expect(TableExporter.format(forPathExtension: "CSV") == .commaSeparated)
-        #expect(TableExporter.format(forPathExtension: "tsv") == .tabSeparated)
-        #expect(TableExporter.format(forPathExtension: "txt") == .tabSeparated)
-    }
-
     @Test func aFrequencyTableKeepsItsRowOrderAndNamesNodeFields() {
         let table = FrequencyTable(
             fields: [FrequencyField(node: "a", attribute: "lemma"), FrequencyField(attribute: "upos")],

@@ -4746,3 +4746,19 @@ Earlier today and already pushed: #12 export tables, #15 sort by the structural 
   from this line of work; nothing since has been released. Bundle id stays `cz.cuni.mff.ufal.korpora`.
 - The user's priorities: a great Mac user experience (apply changes at once, no needless Apply buttons; no re-running searches for display-only
   changes); their own words for things: "line groups" are sometimes called "node groups", the metadata attribute "MD attribute".
+
+## Save and Export (2026-12-02)
+
+The File menu now follows Apple's apps for an app that autosaves (TextEdit, Preview, Pages). **Save… (⌘S)** writes only the
+concordance document itself (`.corpconc`: query, operations, display), and next to it are the standard `NSDocument` items:
+**Duplicate (⇧⌘S)** with **Save As… (⌥⇧⌘S)** as its ⌥ alternate, **Rename…**, **Move To…**, **Revert to Saved** (AppKit turns
+it into the Revert To submenu). Other formats are **Export**, which writes a copy and leaves the document as it is. Saving a CSV
+through Save's format pop-up, the pre-10.7 way, would make the autosaving document a CSV and lose its query and operations.
+
+**Export… (⌘E)** is one command in place of Export Concordance… (⌘E) and Export Table… (⇧⌘E), which did the same in different
+windows and so always left one of them disabled. Every window of results implements `ResultsExporting.exportResults(_:)` (concordance,
+frequencies, collocations), and the responder chain reaches the key one. `ExportPanel` (Controllers/ExportPanel.swift) is the save
+panel for all of them: a **Format** pop-up (CSV, Tab-Separated Text) that sets the name's extension (`.csv`, `.tsv`; before, the format
+was guessed from the extension typed), remembered across exports (`ExportFormat` in the defaults), and for a concordance the Include
+Inline Attributes checkbox. Frequency and collocation windows are not documents, so Save stays disabled there and Export is their
+one way out. Tests: `ExportPanelTests`. ⇧⌘E is free again.

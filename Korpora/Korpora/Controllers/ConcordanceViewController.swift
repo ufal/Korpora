@@ -524,25 +524,15 @@ final class ConcordanceViewController: NSViewController {
         }
     }
 
-    /// File-menu action (see `AppDelegate.makeMainMenu`) - resolved via the
-    /// responder chain rather than a direct target, so it's only enabled
-    /// while a concordance window is key.
-    @objc func exportConcordance(_ sender: Any?) {
+    /// File > Export… (`ResultsExporting`, see `AppDelegate.makeMainMenu`): every row of the view as CSV or
+    /// tab-separated text. The inline attributes are included at first when the table shows some.
+    @objc func exportResults(_ sender: Any?) {
         guard let window = view.window else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.commaSeparatedText, .plainText]
-        panel.nameFieldStringValue = document.corpusName.isEmpty ? "Concordance.csv" : "\(document.corpusName).csv"
-        let accessory = ExportAccessoryView()
-        // Defaults to whatever's currently shown inline in the table, so
-        // the export matches what the user is looking at unless they say
-        // otherwise.
-        accessory.includeInlineAttributes = !document.inlineAttributes.isEmpty
-        panel.accessoryView = accessory
-        panel.beginSheetModal(for: window) { [weak self] response in
-            guard let self, response == .OK, let url = panel.url else { return }
-            let format = TableExporter.format(forPathExtension: url.pathExtension)
-            let inlineAttributes = accessory.includeInlineAttributes ? self.document.inlineAttributes : []
-            self.export(to: url, format: format, inlineAttributes: inlineAttributes)
+        ExportPanel.run(in: window, suggestedName: document.corpusName.isEmpty ? "Concordance" : document.corpusName,
+                        inlineAttributes: !document.inlineAttributes.isEmpty) { [weak self] choice in
+            guard let self else { return }
+            self.export(to: choice.url, format: choice.format,
+                        inlineAttributes: choice.includeInlineAttributes ? self.document.inlineAttributes : [])
         }
     }
 
@@ -1401,34 +1391,6 @@ extension ConcordanceViewController: NSMenuDelegate {
             title: "Extended Context…", action: #selector(showExtendedContext(_:)), keyEquivalent: "")
         extendedContextItem.target = self
         menu.addItem(extendedContextItem)
-    }
-}
-
-/// The Export Concordance save panel's accessory view - one checkbox,
-/// self-contained rather than a separate file since it has no purpose
-/// outside `exportConcordance(_:)`.
-private final class ExportAccessoryView: NSView {
-    private let checkbox = NSButton(checkboxWithTitle: "Include Inline Attributes", target: nil, action: nil)
-
-    var includeInlineAttributes: Bool {
-        get { checkbox.state == .on }
-        set { checkbox.state = newValue ? .on : .off }
-    }
-
-    init() {
-        super.init(frame: NSRect(x: 0, y: 0, width: 260, height: 36))
-        checkbox.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(checkbox)
-        NSLayoutConstraint.activate([
-            checkbox.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
-            checkbox.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -18),
-            checkbox.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            checkbox.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
-        ])
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }
 

@@ -65,10 +65,10 @@ private final class CollocationViewController: NSViewController {
                            header: container.printHeader(context + spec.printLines), in: view.window)
     }
 
-    /// File > Export Table…: the rows as shown, in their current order.
-    @objc func exportTable(_ sender: Any?) {
+    /// File > Export… (`ResultsExporting`): the rows as shown, in their current order.
+    @objc func exportResults(_ sender: Any?) {
         let items = items
-        TableExportPanel.run(in: view.window, suggestedName: "Collocations") { TableExporter.export(items, format: $0) }
+        ExportPanel.run(in: view.window, suggestedName: "Collocations") { TableExporter.export(items, format: $0) }
     }
 
     override func viewDidLoad() {
@@ -153,3 +153,5 @@ extension CollocationSpec {
                 "At least \(minFrequency) in the corpus, \(minCollocateFrequency) co-occurrences; top \(maxItems)"]
     }
 }
+
+extension CollocationViewController: ResultsExporting {}
