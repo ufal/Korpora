@@ -13,6 +13,11 @@ final class ConcordanceViewController: NSViewController {
     /// `updateCompletionProvider`.
     private var completionCorpusName = ""
     private let statusLabel = NSTextField(labelWithString: "")
+    /// The structural (document/text) attribute shown in its own column, chosen directly in the window like the
+    /// frequency composer's property list (docs/concordance-nodes.md). Hidden for a corpus without such attributes.
+    private let metadataLabel = NSTextField(labelWithString: "Metadata")
+    private let metadataPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
+    private var metadataCorpusName = ""
     /// Right of the status while a search runs: the classic Mac cancel
     /// gesture, which is also Query > Cancel Search.
     let cancelHintLabel = NSTextField(labelWithString: "Press \u{2318}. to cancel")
@@ -106,8 +111,23 @@ final class ConcordanceViewController: NSViewController {
         cancelHintLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         cancelHintLabel.setContentHuggingPriority(.required, for: .horizontal)
 
+        metadataLabel.translatesAutoresizingMaskIntoConstraints = false
+        metadataLabel.font = .systemFont(ofSize: 11)
+        metadataLabel.textColor = .secondaryLabelColor
+        metadataPopUp.translatesAutoresizingMaskIntoConstraints = false
+        metadataPopUp.controlSize = .small
+        metadataPopUp.font = .systemFont(ofSize: 11)
+        metadataPopUp.target = self
+        metadataPopUp.action = #selector(metadataChosen(_:))
+        metadataPopUp.toolTip = "A document or text property to show as a column, and to sort by"
+        metadataPopUp.setAccessibilityLabel("Metadata attribute")
+        metadataLabel.isHidden = true
+        metadataPopUp.isHidden = true
+
         root.addSubview(statusLabel)
         root.addSubview(cancelHintLabel)
+        root.addSubview(metadataLabel)
+        root.addSubview(metadataPopUp)
         root.addSubview(scrollView)
 
         NSLayoutConstraint.activate([
@@ -122,8 +142,13 @@ final class ConcordanceViewController: NSViewController {
             statusLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 8),
             statusLabel.trailingAnchor.constraint(equalTo: cancelHintLabel.leadingAnchor, constant: -8),
             statusLabel.heightAnchor.constraint(equalToConstant: 16),
-            cancelHintLabel.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -8),
+            cancelHintLabel.trailingAnchor.constraint(equalTo: metadataLabel.leadingAnchor, constant: -8),
             cancelHintLabel.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor),
+            metadataLabel.trailingAnchor.constraint(equalTo: metadataPopUp.leadingAnchor, constant: -4),
+            metadataLabel.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor),
+            metadataPopUp.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -8),
+            metadataPopUp.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor),
+            metadataPopUp.widthAnchor.constraint(lessThanOrEqualToConstant: 220),
 
             scrollView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 6),
             scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
@@ -142,6 +167,7 @@ final class ConcordanceViewController: NSViewController {
         queryField.text = document.initialQuery
         queryField.onSubmit = { [weak self] in self?.runQuery() }
         updateCompletionProvider()
+        updateMetadataMenu()
 
         document.viewStateProvider = { [weak self] in self?.currentViewState() ?? .init() }
         document.onRestoreViewState = { [weak self] state in self?.restoreViewState(state) }
@@ -296,7 +322,56 @@ final class ConcordanceViewController: NSViewController {
         guard let column = tableView.tableColumn(withIdentifier: .init(Column.doc.rawValue)) else { return }
         column.isHidden = document.structuralAttributeToShow == nil
         column.title = document.structuralAttributeToShow ?? "Doc"
+        syncMetadataPopUp()
         syncSortIndicators()
+    }
+
+    /// Fills the Metadata pop-up from the corpus's structural attributes (once for each corpus: a document made with
+    /// Cmd-N has none until its corpus is chosen, as with `updateCompletionProvider`).
+    private func updateMetadataMenu() {
+        let corpusName = document.corpusName
+        guard corpusName != metadataCorpusName else { return }
+        metadataCorpusName = corpusName
+        metadataPopUp.removeAllItems()
+        metadataLabel.isHidden = true
+        metadataPopUp.isHidden = true
+        guard !corpusName.isEmpty else { return }
+        Task { @MainActor [weak self] in
+            guard let self, let corpus = try? await Engines.default.openCorpus(name: corpusName),
+                  let info = try? await corpus.info(), metadataCorpusName == corpusName else { return }
+            let names = info.structures.flatMap { structure in structure.attributes.map { "\(structure.name).\($0)" } }
+            guard !names.isEmpty else { return }
+            metadataPopUp.removeAllItems()
+            metadataPopUp.addItem(withTitle: "None")
+            metadataPopUp.menu?.addItem(.separator())
+            for name in names { metadataPopUp.addItem(withTitle: name) }
+            metadataLabel.isHidden = false
+            metadataPopUp.isHidden = false
+            syncMetadataPopUp()
+        }
+    }
+
+    /// Makes the pop-up show what the document shows (it can also be set from the Attributes popover).
+    private func syncMetadataPopUp() {
+        guard !metadataPopUp.isHidden else { return }
+        if let attribute = document.structuralAttributeToShow {
+            if metadataPopUp.indexOfItem(withTitle: attribute) >= 0 {
+                metadataPopUp.selectItem(withTitle: attribute)
+            } else {
+                // Saved with the document but not in the corpus's list (renamed, or the list is not loaded).
+                metadataPopUp.addItem(withTitle: attribute)
+                metadataPopUp.selectItem(withTitle: attribute)
+            }
+        } else {
+            metadataPopUp.selectItem(at: 0)
+        }
+    }
+
+    @objc private func metadataChosen(_ sender: NSPopUpButton) {
+        let attribute = sender.indexOfSelectedItem == 0 ? nil : sender.titleOfSelectedItem
+        guard attribute != document.structuralAttributeToShow else { return }
+        document.setStructuralAttributeDisplay(attribute)
+        updateStructuralColumn()
     }
 
     @objc func historyTapped(_ sender: Any?) {
@@ -1074,6 +1149,7 @@ final class ConcordanceViewController: NSViewController {
 
     private func refresh(animated: Bool = true) {
         updateCompletionProvider()
+        updateMetadataMenu()
         if queryField.text != document.initialQuery {
             queryField.text = document.initialQuery
         }
