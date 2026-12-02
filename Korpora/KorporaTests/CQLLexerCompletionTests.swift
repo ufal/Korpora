@@ -61,9 +61,10 @@ struct CQLLexerCompletionTests {
         #expect(context("<text genre=\"Book\" ti") == .regionAttribute(region: "text", prefix: "ti"))
     }
 
-    @Test func insideARegionTagsValueNothingIsOffered() {
-        #expect(context("<text genre=") == .value)
-        #expect(context("<text genre=\"Bo") == .value)
+    @Test func insideARegionTagsValueItIsThatAttributesValue() {
+        #expect(context("<text genre=") == .value, "no quote yet")
+        #expect(context("<text genre=\"Bo") == .attributeValue(attribute: "text_genre", typed: "Bo"))
+        #expect(context("<text genre = \"") == .attributeValue(attribute: "text_genre", typed: ""))
     }
 
     @Test func aFinishedTagIsOverAndATokenOrKeywordFollows() {

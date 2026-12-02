@@ -9,12 +9,8 @@ import KorporaEngine
 /// part that's actually easy to get wrong - is unit-testable without a live
 /// window or corpus (see `CQLCompletionContextTests`).
 ///
-/// Scope note: this deliberately does **not** complete attribute *values*
-/// from the corpus. Completion here is about the CQL language and the
-/// corpus's schema (attribute names), both of which are small, fixed and
-/// knowable up front - so everything stays synchronous. Value completion
-/// would mean reading a lexicon of up to ~700k entries from disk behind an
-/// actor, inside AppKit's synchronous completion callback.
+/// Values are completed too, inside quotes (`[upos="N`): see `CQLValues`, which fetches them from the corpus the
+/// first time they're wanted, so the popup for a new attribute comes a moment after the quote.
 enum CQLCompletionContext: Equatable {
     /// Not inside a token bracket - CQL's own keywords (`within`,
     /// `containing`, …) are all that makes sense.
@@ -25,13 +21,14 @@ enum CQLCompletionContext: Equatable {
     /// Inside `[…]`, right after an attribute name, where a comparison
     /// operator goes: the caret in `[word ` or `[doc.author `.
     case comparisonOperator(prefix: String)
-    /// The caret is where a *value* goes - either inside a quoted string,
-    /// or just after a comparison operator with the quote not yet typed.
-    /// Nothing is offered either way: values are corpus data (or a regex
-    /// over it), not language, so 6.8 deliberately doesn't complete them,
-    /// and offering keywords or attribute names here would be actively
-    /// wrong.
+    /// The caret is where a *value* goes but whose attribute isn't known (a regex, a quote not typed yet after `=`, the
+    /// `[` after `child `): nothing is offered, and keywords or attribute names here would be wrong.
     case value
+    /// Inside the quotes of a value of `attribute` (`[upos="NO`, `<text genre="Bo`, `[feats/Case="N`): `typed` is what
+    /// is between the opening quote and the caret.
+    case attributeValue(attribute: String, typed: String)
+    /// After `feats/`, where a UD feature's name goes (`[feats/Ca`).
+    case featureName(attribute: String, prefix: String)
     /// After `::`, where global conditions go (`:: distance(a,b) < 5`): pando's functions and the names given to tokens.
     case globalCondition(prefix: String)
     /// After `::`, right after a name and a dot (`:: a.le`): that token's attributes.
@@ -53,6 +50,8 @@ enum CQLCompletionContext: Equatable {
         let ns = text as NSString
         var start = max(0, min(partialWordRange.location, ns.length))
         var length = max(0, min(partialWordRange.length, ns.length - start))
+        // Inside quotes the whole value typed so far counts, whatever characters it has (`nsubj:pa`, `Case=N`).
+        if let value = valueContext(text: ns, caret: start + length) { return value }
 
         // AppKit's `rangeForUserCompletion` is *not* just the identifier
         // being typed: when the caret sits right after punctuation it
@@ -109,11 +108,79 @@ enum CQLCompletionContext: Equatable {
             // `[ & not `: another condition or restriction comes next, not an operator.
             if word == "not" { return .attributeName(prefix: prefix) }
         }
+        // `[feats/Ca`: a UD feature's name. AppKit gives the partial word as `Ca`, or right after the slash as `feats/`.
+        if let slash = prefix.firstIndex(of: "/"), slash != prefix.startIndex, CQLLexer.openDepth(after: tokens) > 0 {
+            return .featureName(attribute: String(prefix[..<slash]), prefix: String(prefix[prefix.index(after: slash)...]))
+        }
+        if let last, last.kind == .other, ns.substring(with: last.range) == "/", tokens.count >= 2,
+           tokens[tokens.count - 2].kind == .identifier, tokens[tokens.count - 2].end == last.range.location {
+            return .featureName(attribute: ns.substring(with: tokens[tokens.count - 2].range), prefix: prefix)
+        }
         if prefix.isEmpty, let last, last.kind == .identifier || last.kind == .number {
             // `[word ` - a name was just finished, an operator comes next.
             return .comparisonOperator(prefix: prefix)
         }
         return .attributeName(prefix: prefix)
+    }
+
+    /// The caret inside the quotes of a value: of which attribute (`.attributeValue`), or of one that can't be told
+    /// (`.value`); nil when the caret is not in quotes.
+    private static func valueContext(text ns: NSString, caret: Int) -> CQLCompletionContext? {
+        guard let (quote, tokens) = openQuote(text: ns, caret: caret) else { return nil }
+        let typed = ns.substring(with: NSRange(location: quote + 1, length: caret - quote - 1))
+        guard let last = tokens.last else { return .value }
+        if case .regionTag = last.kind {
+            // `<text genre="Bo`: the region and the attribute before the quote.
+            let tag = ns.substring(with: NSRange(location: last.range.location, length: quote - last.range.location))
+            let body = tag.drop { $0 == "<" || $0 == "/" }
+            let region = body.prefix { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
+            let beforeQuote = tag.trimmingCharacters(in: .whitespaces)
+            guard !region.isEmpty, beforeQuote.hasSuffix("=") else { return .value }
+            let name = beforeQuote.dropLast().trimmingCharacters(in: .whitespaces).reversed()
+                .prefix { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
+            guard !name.isEmpty else { return .value }
+            return .attributeValue(attribute: "\(region)_\(String(name.reversed()))", typed: typed)
+        }
+        // `[upos="NO`, `[upos != "NO`, `[feats/Case="N`, `:: a.lemma = "c`.
+        guard last.kind == .comparison, ["=", "!="].contains(ns.substring(with: last.range)), tokens.count >= 2,
+              tokens[tokens.count - 2].kind == .identifier else { return .value }
+        var attribute = ns.substring(with: tokens[tokens.count - 2].range)
+        if tokens.count >= 4, tokens[tokens.count - 3].kind == .other, ns.substring(with: tokens[tokens.count - 3].range) == "/",
+           tokens[tokens.count - 4].kind == .identifier {
+            attribute = ns.substring(with: tokens[tokens.count - 4].range) + "/" + attribute
+        }
+        // A token's attribute in a global condition: `a.lemma` is `lemma`.
+        if CQLLexer.openDepth(after: tokens) == 0, let dot = attribute.lastIndex(of: ".") {
+            attribute = String(attribute[attribute.index(after: dot)...])
+        }
+        return .attributeValue(attribute: attribute, typed: typed)
+    }
+
+    /// Where the value the caret is in starts (its opening quote), with the tokens before that quote; nil when the
+    /// caret is not inside quotes. In a region tag the quote is inside the tag's own token.
+    static func openQuote(text ns: NSString, caret: Int) -> (quote: Int, tokensBefore: [CQLToken])? {
+        let caret = max(0, min(caret, ns.length))
+        let tokens = CQLLexer.tokens(in: ns.substring(to: caret))
+        guard let last = tokens.last, last.isUnterminated else { return nil }
+        switch last.kind {
+        case .string:
+            return (last.range.location, Array(tokens.dropLast()))
+        case .regionTag:
+            let tag = ns.substring(with: last.range)
+            let quote = (tag as NSString).range(of: "\"", options: .backwards).location
+            guard tag.filter({ $0 == "\"" }).count % 2 == 1, quote != NSNotFound else { return nil }
+            return (last.range.location + quote, tokens)
+        default:
+            return nil
+        }
+    }
+
+    /// The value typed so far when the caret is inside quotes - from just after the opening quote to the caret - which
+    /// is what a chosen value replaces. Nil elsewhere.
+    static func valueRange(text: String, caret: Int) -> NSRange? {
+        let ns = text as NSString
+        guard let (quote, _) = openQuote(text: ns, caret: caret) else { return nil }
+        return NSRange(location: quote + 1, length: max(0, min(caret, ns.length) - quote - 1))
     }
 
     /// What goes in a region tag still being typed: its name, or after the name one of its attributes (not in a value).
@@ -174,12 +241,19 @@ final class CQLCompletionProvider {
     nonisolated static let comparisonOperators = ["=", "!=", "<", ">"]
 
     private(set) var attributeNames: [String] = []
+    /// The corpus's values, fetched as they're wanted (shared with every field on the corpus); nil without a corpus.
+    private(set) var values: CQLValueIndex?
+    /// Called when values that were being fetched have come, so a field can show the popup it couldn't yet.
+    var onValuesLoaded: (() -> Void)?
+    /// Whether values are offered (Settings > Concordance).
+    var suggestsValues: () -> Bool = { AppSettings.shared.suggestsQueryValues }
     /// The attributes of each region (`text`: genre, title), for the tags `<text gen`.
     private(set) var structureAttributes: [String: [String]] = [:]
 
     /// For an owner that has to look the corpus up itself (the query bar,
     /// the Filter sheet).
     init(corpusName: String) {
+        if !corpusName.isEmpty { useValues(CQLValueIndex.shared(corpusName: corpusName)) }
         prefetchAttributeNames(corpusName: corpusName)
     }
 
@@ -189,6 +263,31 @@ final class CQLCompletionProvider {
     init(corpusInfo: CorpusInfo) {
         attributeNames = Self.attributeNames(from: corpusInfo)
         structureAttributes = Self.structureAttributes(from: corpusInfo)
+        if !corpusInfo.name.isEmpty { useValues(CQLValueIndex.shared(corpusName: corpusInfo.name)) }
+        prefetchFeatures(attributes: corpusInfo.attributes)
+    }
+
+    /// For tests: values from `index`.
+    init(attributeNames: [String], values index: CQLValueIndex) {
+        self.attributeNames = attributeNames
+        useValues(index)
+    }
+
+    private func useValues(_ index: CQLValueIndex) {
+        values = index
+        index.observe(owner: self) { [weak self] in self?.onValuesLoaded?() }
+    }
+
+    /// UD features are read up front (in milliseconds), so `feats/Case` is among the names by the time it's typed.
+    private func prefetchFeatures(attributes: [String]) {
+        if attributes.contains(CQLValues.featuresAttribute) { values?.prefetchFeatures() }
+    }
+
+    /// The attribute names, with a UD feature's own name (`feats/Case`) once the features are read.
+    private var namesWithFeatures: [String] {
+        guard let values, attributeNames.contains(CQLValues.featuresAttribute) else { return attributeNames }
+        let features = values.featureNames().map { "\(CQLValues.featuresAttribute)/\($0)" }
+        return features.isEmpty ? attributeNames : (attributeNames + features).sorted()
     }
 
     nonisolated static func structureAttributes(from info: CorpusInfo) -> [String: [String]] {
@@ -222,7 +321,13 @@ final class CQLCompletionProvider {
         case .keyword(let prefix):
             return Self.matching(Self.regionKeywords + Self.dependencyArrows, prefix: prefix)
         case .attributeName(let prefix):
-            return Self.matching(attributeNames + Self.restrictionWords, prefix: prefix)
+            return Self.matching(namesWithFeatures + Self.restrictionWords, prefix: prefix)
+        case .featureName(let attribute, let prefix):
+            return Self.matching(values?.featureNames(of: attribute) ?? [], prefix: prefix)
+        case .attributeValue(let attribute, let typed):
+            // Nil while they're fetched: `onValuesLoaded` brings the popup then.
+            guard suggestsValues(), let known = values?.values(of: attribute) else { return nil }
+            return CQLValues.candidates(known, typed: typed)
         case .globalCondition(let prefix):
             return Self.matching(nodeNames + Self.globalFunctions, prefix: prefix)
         case .comparisonOperator(let prefix):
@@ -256,6 +361,7 @@ final class CQLCompletionProvider {
                 let info = try await corpus.info()
                 self?.attributeNames = Self.attributeNames(from: info)
                 self?.structureAttributes = Self.structureAttributes(from: info)
+                self?.prefetchFeatures(attributes: info.attributes)
             } catch {
                 // Completion is an optional convenience - a corpus that
                 // can't be opened or read just means no attribute
@@ -270,6 +376,16 @@ final class CQLCompletionProvider {
 /// Auto-closing brackets and quotes for `CQLQueryField` (Phase 6.8): type
 /// `[` and get `[]` with the caret inside, type the closing character when
 /// it's already there and step over it instead of doubling it.
+///
+/// It closes only where a pair is being started, not where text is being taken apart (2026-12-02, after splitting
+/// `[form="something"]` into `[form="some"][form="thing"]` fought every keystroke):
+/// - a `"` inside a value closes it (steps over the closing quote when that is next), it doesn't open a pair;
+/// - inside a value nothing else pairs: it is data, or a regex;
+/// - an opener pairs only before the end, a space or a closer - not before a word or a quote, where a closer would
+///   land in the middle of what's there;
+/// - a `"` right after a letter or digit doesn't pair either.
+/// The field also deletes both halves only of a pair it has just made, puts the closer in its own undo step (⌘Z takes
+/// back just the closer), and has a switch in Settings > Concordance.
 ///
 /// Pure functions over (text, selection, typed character) so the rules are
 /// unit-testable without a text view - the same reason
@@ -311,21 +427,33 @@ enum CQLAutoPairing {
             return .insert(text: "\(character)\(selected)\(close)", caretOffset: 1 + selected.count)
         }
 
-        // Step over an existing closer. Checked before the opener case so
-        // that `"` closes a string it's sitting at the end of instead of
-        // opening a new one.
-        if closers.contains(character), caret < ns.length,
-           ns.character(at: caret) == character.utf16.first {
+        let next: Character? = caret < ns.length ? Character(utf16: ns.character(at: caret)) : nil
+        // Inside a value: a quote ends it, anything else is the value's own.
+        if CQLCompletionContext.openQuote(text: ns, caret: caret) != nil {
+            return character == "\"" && next == "\"" ? .moveOver : .passThrough
+        }
+
+        // Step over an existing closer rather than doubling it.
+        if character != "\"", closers.contains(character), next == character {
             return .moveOver
         }
 
-        if let close = pairs[character] {
-            // `<` opens a structure tag (`<s>`) only where an operand can start. After an operand it is an
-            // operator - a dependency (`[] < []`, `!<`, `<<`) or a comparison (`[freq < 5]`) - so no `>` follows.
-            if character == "<", followsOperand(text: ns, caret: caret) { return .passThrough }
-            return .insert(text: "\(character)\(close)", caretOffset: 1)
+        guard let close = pairs[character], opensBefore(next) else { return .passThrough }
+        if character == "\"", caret > 0, let previous = Character(utf16: ns.character(at: caret - 1)),
+           previous.isLetter || previous.isNumber {
+            return .passThrough
         }
-        return .passThrough
+        // `<` opens a structure tag (`<s>`) only where an operand can start. After an operand it is an
+        // operator - a dependency (`[] < []`, `!<`, `<<`) or a comparison (`[freq < 5]`) - so no `>` follows.
+        if character == "<", followsOperand(text: ns, caret: caret) { return .passThrough }
+        return .insert(text: "\(character)\(close)", caretOffset: 1)
+    }
+
+    /// Whether a pair can open before `next`: at the end, before a space, or before a closer or `;` - where its closer
+    /// won't land inside something already there.
+    private static func opensBefore(_ next: Character?) -> Bool {
+        guard let next else { return true }
+        return next.isWhitespace || next == "]" || next == ")" || next == ">" || next == ";"
     }
 
     /// Whether what is before the caret ends an operand: a token, a value, a name, or an operator half such as `!`

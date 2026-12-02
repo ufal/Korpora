@@ -44,6 +44,7 @@
 		49B364E4B81F45BFE9C5993A /* AnalysisSourceHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E36C8F2316C39795DE4D1F7 /* AnalysisSourceHeaderView.swift */; };
 		4AB1276625BB1338E6EEFCA0 /* UnicodeScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4BF85C4540BAB954E61CCC /* UnicodeScript.swift */; };
 		4B12DE00ECB62CF1B94A5E85 /* ExtendedContextWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20A93E62192681E88BFE51B2 /* ExtendedContextWindowController.swift */; };
+		4E25783AF98498C2C4FA670E /* CQLValuesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D3F9DFCFD363504E8A64712 /* CQLValuesTests.swift */; };
 		4EACCC5BFE236FE4B27AACC1 /* TransferProgressSheetController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E96AB4BAFAEB74DFB6DDF1 /* TransferProgressSheetController.swift */; };
 		52D5D1CD820E81DBBFF2B1AA /* ScriptFonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 947FCA743FF6733EB8925895 /* ScriptFonts.swift */; };
 		5460A66C8408B07767556999 /* SamplePopoverController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A2B39864F42D3B7BF38A7 /* SamplePopoverController.swift */; };
@@ -83,6 +84,7 @@
 		A40489B556EC0F24714E0377 /* CorpusListSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580379B16410CA4C2D7CA4D0 /* CorpusListSettingsTests.swift */; };
 		A71069EAF5B4FC51B64D1DE8 /* EngineSeamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33523E2968DE7282B8143137 /* EngineSeamTests.swift */; };
 		ABB771AD9CD40A0BB1F5332E /* ConcordanceDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BA396783428D5410E30C0F8 /* ConcordanceDocument.swift */; };
+		AE644200720A0C4B11D46488 /* CQLValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78EC247A78691DE87AB886EA /* CQLValues.swift */; };
 		AEAACF157ADF3C9E631B3A24 /* BarChartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65D6B6A3CFABE26AD74F85D5 /* BarChartTests.swift */; };
 		AEDD02E8CB49FEDD9B1227A4 /* CQLLexerCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A998DA8E363F315379DD0A /* CQLLexerCompletionTests.swift */; };
 		B185E021B6523F9EDA23520D /* ScriptFontsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1110D794920D23CFD5CF78 /* ScriptFontsTests.swift */; };
@@ -145,6 +147,7 @@
 		16B0CD5CB7FBE2BC4564AF4D /* QueryHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryHistoryStore.swift; sourceTree = "<group>"; };
 		194EBAFB6892689A6B616369 /* AttributeDisplayPopoverController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplayPopoverController.swift; sourceTree = "<group>"; };
 		1C6D69E0BF30F27DFD1B34DB /* AttributeDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplay.swift; sourceTree = "<group>"; };
+		1D3F9DFCFD363504E8A64712 /* CQLValuesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLValuesTests.swift; sourceTree = "<group>"; };
 		206361B4B6C7135D9E8D6D48 /* Korpora.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Korpora.entitlements; sourceTree = "<group>"; };
 		20A93E62192681E88BFE51B2 /* ExtendedContextWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtendedContextWindowController.swift; sourceTree = "<group>"; };
 		2228F90D33D19B13E69ABAC5 /* CQLAutoPairingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLAutoPairingTests.swift; sourceTree = "<group>"; };
@@ -186,6 +189,7 @@
 		70FB534B3DA110729D774A9B /* LaunchRestoration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchRestoration.swift; sourceTree = "<group>"; };
 		712827F20614CE4E88A28D46 /* DispersionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispersionView.swift; sourceTree = "<group>"; };
 		73CC906E25B06673D997CBD4 /* CorpusImportSheetController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorpusImportSheetController.swift; sourceTree = "<group>"; };
+		78EC247A78691DE87AB886EA /* CQLValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLValues.swift; sourceTree = "<group>"; };
 		7EC95A179DFFA46D1C19AA43 /* CQLCompletionContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLCompletionContextTests.swift; sourceTree = "<group>"; };
 		7F2DB228AD53B0694A7A7C2C /* ConcordanceOperationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcordanceOperationTests.swift; sourceTree = "<group>"; };
 		7F74892CDE3F550C94B79B31 /* NewSubcorpusPopoverController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewSubcorpusPopoverController.swift; sourceTree = "<group>"; };
@@ -353,6 +357,7 @@
 				7EC95A179DFFA46D1C19AA43 /* CQLCompletionContextTests.swift */,
 				F2A998DA8E363F315379DD0A /* CQLLexerCompletionTests.swift */,
 				F7B4A1DC93D5DF6251665F15 /* CQLPatternTests.swift */,
+				1D3F9DFCFD363504E8A64712 /* CQLValuesTests.swift */,
 				24BB2E68E54F740A40A1DF52 /* DispersionTests.swift */,
 				33523E2968DE7282B8143137 /* EngineSeamTests.swift */,
 				62D5F48E34FCD6CF0AA181F1 /* ExportCoverageTests.swift */,
@@ -390,6 +395,7 @@
 				DA90C45CF4B5BD7C43B5398D /* CQLCompletion.swift */,
 				C3BE7AC76198AF6B7E6BE406 /* CQLPatterns.swift */,
 				CF1FD3479E35618789EA56FC /* CQLQueryField.swift */,
+				78EC247A78691DE87AB886EA /* CQLValues.swift */,
 				712827F20614CE4E88A28D46 /* DispersionView.swift */,
 				36AD3505A6B115D835CFF1D6 /* KWICCellView.swift */,
 				E0E7CC814A0C5B9AE1E4A322 /* NodeColors.swift */,
@@ -582,6 +588,7 @@
 				C6212C93C0C81D9DD271EBD5 /* CQLCompletionContextTests.swift in Sources */,
 				AEDD02E8CB49FEDD9B1227A4 /* CQLLexerCompletionTests.swift in Sources */,
 				650935436FE97247095EE3DE /* CQLPatternTests.swift in Sources */,
+				4E25783AF98498C2C4FA670E /* CQLValuesTests.swift in Sources */,
 				319D9C33DB962719BA07A843 /* CollocationComposerTests.swift in Sources */,
 				C402FCCB69C646D7D3C8E729 /* ConcordanceDocumentCancelTests.swift in Sources */,
 				97CB75829A78ECC1D477B9CE /* ConcordanceExporterTests.swift in Sources */,
@@ -636,6 +643,7 @@
 				13E3136A6E77E54771C201BB /* CQLCompletion.swift in Sources */,
 				2A4E2002EDDF6EA61BE77E75 /* CQLPatterns.swift in Sources */,
 				B6EEF2C1FAA3E75434B49D69 /* CQLQueryField.swift in Sources */,
+				AE644200720A0C4B11D46488 /* CQLValues.swift in Sources */,
 				B576413B507A62D77C175AFA /* CollocationComposerController.swift in Sources */,
 				F2A45E9E1E451D9DAC934FF9 /* CollocationWindowController.swift in Sources */,
 				ABB771AD9CD40A0BB1F5332E /* ConcordanceDocument.swift in Sources */,

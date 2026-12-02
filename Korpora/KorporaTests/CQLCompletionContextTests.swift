@@ -101,22 +101,47 @@ struct CQLCompletionContextTests {
         #expect(context("[word") == .attributeName(prefix: "word"))
     }
 
-    // MARK: - inside a quoted value: nothing
+    // MARK: - inside a quoted value: that attribute's values
 
-    @Test func insideAnOpenQuoteOffersNothing() {
-        #expect(context(#"[word="fo"#) == .value)
-        #expect(context(#"[lemma=""#) == .value)
+    @Test func insideAnOpenQuoteItIsThatAttributesValue() {
+        #expect(context(#"[word="fo"#) == .attributeValue(attribute: "word", typed: "fo"))
+        #expect(context(#"[lemma=""#) == .attributeValue(attribute: "lemma", typed: ""))
+        #expect(context(#"[upos != "NO"#) == .attributeValue(attribute: "upos", typed: "NO"))
+        #expect(context(#"[deprel="nsubj:pa"#) == .attributeValue(attribute: "deprel", typed: "nsubj:pa"),
+                "the whole value counts, punctuation and all")
+        #expect(context(#"[feats/Case="N"#) == .attributeValue(attribute: "feats/Case", typed: "N"))
+        #expect(context(#"a:[] :: a.lemma = "c"#) == .attributeValue(attribute: "lemma", typed: "c"))
+    }
+
+    /// Where the attribute can't be told, or it isn't `=`, nothing is offered.
+    @Test func aValueWithoutAnAttributeOffersNothing() {
+        #expect(context(#"[word < ""#) == .value)
+        #expect(context(#"[upos="NOUN" & child ""#) == .value)
+        #expect(context("[word=") == .value, "no quote yet")
     }
 
     /// An escaped quote inside a value doesn't close it - otherwise
     /// everything after it would be misread as language.
     @Test func escapedQuoteInsideAValueDoesNotCloseIt() {
-        #expect(context(#"[word="say \"he"#) == .value)
+        #expect(context(#"[word="say \"he"#) == .attributeValue(attribute: "word", typed: #"say \"he"#))
     }
 
-    /// The unbracketed form the "New Subcorpus…" popover uses.
-    @Test func unbracketedQuotedValueOffersNothing() {
-        #expect(context(#"author="Tw"#) == .value)
+    /// The unbracketed form the "New Subcorpus…" popover uses (which has no provider, so offers nothing).
+    @Test func unbracketedQuotedValue() {
+        #expect(context(#"author="Tw"#) == .attributeValue(attribute: "author", typed: "Tw"))
+    }
+
+    @Test func afterAFeatureSlashItIsAFeaturesName() {
+        #expect(context("[feats/Ca") == .featureName(attribute: "feats", prefix: "Ca"))
+        #expect(context("[feats/") == .featureName(attribute: "feats", prefix: ""))
+    }
+
+    /// What a chosen value replaces: everything between the opening quote and the caret.
+    @Test func theValueRangeIsFromTheQuoteToTheCaret() {
+        #expect(CQLCompletionContext.valueRange(text: #"[deprel="nsubj:"]"#, caret: 15) == NSRange(location: 9, length: 6))
+        #expect(CQLCompletionContext.valueRange(text: #"[deprel=""]"#, caret: 9) == NSRange(location: 9, length: 0))
+        #expect(CQLCompletionContext.valueRange(text: #"[deprel="x"]"#, caret: 12) == nil, "past the value")
+        #expect(CQLCompletionContext.valueRange(text: #"<text genre="Bo"#, caret: 15) == NSRange(location: 13, length: 2))
     }
 
     // MARK: - robustness

@@ -11,9 +11,7 @@ import KorporaEngine
 /// `CQLCompletionContext`). Brackets and quotes also auto-close, with the
 /// caret left between them (`CQLAutoPairing`).
 ///
-/// It deliberately does **not** complete attribute values from the corpus:
-/// everything here is small, fixed and knowable up front, which is what
-/// keeps it synchronous and predictable.
+/// Inside quotes it offers the corpus's own values of that attribute, most frequent first (`CQLValues`).
 ///
 /// Without a `completionProvider` it still completes keywords and
 /// operators and still auto-pairs, so a field with no corpus context is
@@ -22,7 +20,12 @@ final class CQLQueryField: NSView {
     /// Supplies language and attribute-name candidates for one corpus. Set
     /// by whichever controller owns this field and knows which corpus is
     /// being queried; nil means no attribute names.
-    var completionProvider: CQLCompletionProvider?
+    var completionProvider: CQLCompletionProvider? {
+        didSet {
+            // Values come a moment after the quote the first time: show them then, if the caret is still there.
+            completionProvider?.onValuesLoaded = { [weak self] in self?.textView.autoCompleteIfUseful() }
+        }
+    }
 
     private static let minHeight: CGFloat = 22
     private static let maxHeight: CGFloat = 160
@@ -222,6 +225,26 @@ final class CQLQueryField: NSView {
         /// Set while `autoCompleteIfUseful` opens the popup, as opposed to
         /// the user asking for completion (Escape/F5). See `completions`.
         private var isAutoTriggered = false
+        /// Where the opener of the pair this field just closed is: backspace right after it takes both halves. Any
+        /// other empty pair (one typed, or left from before) loses one character, like any text.
+        private(set) var autoPairOpener: Int?
+        /// Whether brackets and quotes close themselves (Settings > Concordance).
+        var closesBrackets: () -> Bool = { AppSettings.shared.closesQueryBrackets }
+
+        /// Inside quotes, the value typed so far is what a completion replaces, whatever it has in it (`nsubj:pa`).
+        override var rangeForUserCompletion: NSRange {
+            let selection = selectedRange()
+            if selection.length == 0, let range = CQLCompletionContext.valueRange(text: string, caret: selection.location) {
+                return range
+            }
+            return super.rangeForUserCompletion
+        }
+
+        override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting: Bool) {
+            super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
+            // Moving out of the pair forgets it.
+            if let opener = autoPairOpener, selectedRange().location <= opener { autoPairOpener = nil }
+        }
 
         override func insertNewline(_ sender: Any?) {
             if NSApp.currentEvent?.modifierFlags.contains(.shift) == true {
@@ -267,7 +290,7 @@ final class CQLQueryField: NSView {
                     CQLCompletionProvider.comparisonOperators, prefix: prefix)
             case .attributeName(let prefix):
                 return CQLCompletionProvider.matching(CQLCompletionProvider.restrictionWords, prefix: prefix)
-            case .value, .nodeAttribute, .regionName, .regionAttribute:
+            case .value, .nodeAttribute, .regionName, .regionAttribute, .attributeValue, .featureName:
                 // Attribute and region names come from a corpus; without one there is nothing to offer.
                 return nil
             }
@@ -288,7 +311,7 @@ final class CQLQueryField: NSView {
         /// empty popup, and never on deletion or while accepting a
         /// completion.
         func autoCompleteIfUseful() {
-            guard lastEditWasInsertion, !isInsertingCompletion, !isAutoPairing else { return }
+            guard lastEditWasInsertion, !isInsertingCompletion, !isAutoPairing, window?.firstResponder === self else { return }
             let range = rangeForUserCompletion
             guard range.location != NSNotFound else { return }
             guard let candidates = candidates(forPartialWordRange: range), !candidates.isEmpty else {
@@ -318,8 +341,30 @@ final class CQLQueryField: NSView {
         override func insertText(_ string: Any, replacementRange: NSRange) {
             lastEditWasInsertion = true
             let input = (string as? String) ?? (string as? NSAttributedString)?.string ?? ""
+            guard closesBrackets() else {
+                super.insertText(string, replacementRange: replacementRange)
+                return
+            }
             switch CQLAutoPairing.action(
                 forTyping: input, text: self.string, selectedRange: selectedRange()) {
+            case .insert(let text, let caretOffset) where selectedRange().length == 0 && text.count == 2:
+                // A new pair: the opener as typed, then the closer as a step of its own, so ⌘Z takes back only it.
+                let start = selectedRange().location
+                isAutoPairing = true
+                super.insertText(String(text.prefix(1)), replacementRange: replacementRange)
+                breakUndoCoalescing()
+                // A keystroke's changes share the undo group of its event: close it after the opener, so the closer
+                // gets one of its own.
+                if let undo = undoManager, undo.groupingLevel == 1 {
+                    undo.endUndoGrouping()
+                    undo.beginUndoGrouping()
+                }
+                super.insertText(String(text.suffix(1)), replacementRange: NSRange(location: NSNotFound, length: 0))
+                breakUndoCoalescing()
+                setSelectedRange(NSRange(location: start + caretOffset, length: 0))
+                autoPairOpener = start
+                isAutoPairing = false
+                autoCompleteIfUseful()
             case .insert(let text, let caretOffset):
                 let start = selectedRange().location
                 isAutoPairing = true
@@ -334,17 +379,21 @@ final class CQLQueryField: NSView {
             }
         }
 
-        /// Backspacing out of a freshly auto-paired `[|]` removes both
-        /// halves - otherwise auto-pairing leaves litter behind every time
-        /// someone changes their mind.
+        /// Backspacing out of a pair this field has just made (`[|]`) removes both halves - otherwise
+        /// auto-pairing leaves litter behind every time someone changes their mind. An empty pair it didn't make
+        /// (typed, or left over from editing) loses one character, like any text.
         override func deleteBackward(_ sender: Any?) {
             lastEditWasInsertion = false
-            guard CQLAutoPairing.deletesEmptyPair(text: string, selectedRange: selectedRange()) else {
+            let caret = selectedRange().location
+            guard closesBrackets(), autoPairOpener == caret - 1,
+                  CQLAutoPairing.deletesEmptyPair(text: string, selectedRange: selectedRange()) else {
                 super.deleteBackward(sender)
                 return
             }
-            let caret = selectedRange().location
-            replaceCharacters(in: NSRange(location: caret - 1, length: 2), with: "")
+            autoPairOpener = nil
+            let range = NSRange(location: caret - 1, length: 2)
+            guard shouldChangeText(in: range, replacementString: "") else { return }
+            replaceCharacters(in: range, with: "")
             didChangeText()
         }
     }

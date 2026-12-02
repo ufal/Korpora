@@ -5,6 +5,7 @@ import KorporaEngine
 /// per-document overrides, which stay on the concordance window's own
 /// toolbar popovers (Context). Changing a value
 /// here never affects an already-open window, only the next one created.
+/// The query editor's two switches (closing brackets, suggesting values) are the exception: they apply at once.
 final class ConcordanceSettingsViewController: NSViewController {
     private let leftContextField = NSTextField(string: "")
     private let rightContextField = NSTextField(string: "")
@@ -21,9 +22,11 @@ final class ConcordanceSettingsViewController: NSViewController {
     private let allowMultipleExtendedContextsButton = NSButton(
         checkboxWithTitle: "Allow several at once (adds a disclosure triangle per line)",
         target: nil, action: nil)
+    let closesBracketsButton = NSButton(checkboxWithTitle: "Close brackets and quotes as you type", target: nil, action: nil)
+    let suggestsValuesButton = NSButton(checkboxWithTitle: "Suggest the corpus\u{2019}s values inside quotes", target: nil, action: nil)
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 250))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 330))
 
         let contextLabel = NSTextField(labelWithString: "Default context width:")
         let leftLabel = NSTextField(labelWithString: "Left:")
@@ -51,6 +54,15 @@ final class ConcordanceSettingsViewController: NSViewController {
         extendedContextDisplayControl.action = #selector(extendedContextDisplayModeChanged)
         allowMultipleExtendedContextsButton.target = self
         allowMultipleExtendedContextsButton.action = #selector(allowMultipleExtendedContextsChanged)
+        let queryLabel = NSTextField(labelWithString: "Query editor:")
+        closesBracketsButton.target = self
+        closesBracketsButton.action = #selector(closesBracketsChanged)
+        closesBracketsButton.toolTip = "Typing [ ( < or \" adds its closing half, where a pair is being started. "
+            + "Off: every character is typed as it is."
+        suggestsValuesButton.target = self
+        suggestsValuesButton.action = #selector(suggestsValuesChanged)
+        suggestsValuesButton.toolTip = "Inside quotes, offer the values the corpus has for that attribute (upos, deprel, "
+            + "feats/Case, lemma, …), most frequent first."
 
         let settings = AppSettings.shared
         leftContextField.stringValue = String(settings.defaultLeftContext)
@@ -60,12 +72,15 @@ final class ConcordanceSettingsViewController: NSViewController {
         viewModeControl.selectedSegment = settings.defaultViewMode == .sentence ? 1 : 0
         extendedContextDisplayControl.selectedSegment = settings.extendedContextDisplayMode == .inline ? 1 : 0
         allowMultipleExtendedContextsButton.state = settings.allowMultipleExtendedContexts ? .on : .off
+        closesBracketsButton.state = settings.closesQueryBrackets ? .on : .off
+        suggestsValuesButton.state = settings.suggestsQueryValues ? .on : .off
 
         let views: [NSView] = [
             contextLabel, leftLabel, leftContextField, rightLabel, rightContextField,
             viewModeLabel, viewModeControl, maxLinesLabel, maxLinesField, extendedLabel, extendedContextField,
             extendedDisplayLabel, extendedContextDisplayControl,
             allowMultipleExtendedContextsButton,
+            queryLabel, closesBracketsButton, suggestsValuesButton,
         ]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -118,11 +133,20 @@ final class ConcordanceSettingsViewController: NSViewController {
                 equalTo: extendedDisplayLabel.leadingAnchor, constant: 16),
             allowMultipleExtendedContextsButton.trailingAnchor.constraint(
                 lessThanOrEqualTo: root.trailingAnchor, constant: -20),
+
+            queryLabel.topAnchor.constraint(equalTo: allowMultipleExtendedContextsButton.bottomAnchor, constant: 20),
+            queryLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
+            closesBracketsButton.topAnchor.constraint(equalTo: queryLabel.bottomAnchor, constant: 8),
+            closesBracketsButton.leadingAnchor.constraint(equalTo: queryLabel.leadingAnchor, constant: 16),
+            closesBracketsButton.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -20),
+            suggestsValuesButton.topAnchor.constraint(equalTo: closesBracketsButton.bottomAnchor, constant: 6),
+            suggestsValuesButton.leadingAnchor.constraint(equalTo: closesBracketsButton.leadingAnchor),
+            suggestsValuesButton.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -20),
         ])
 
         // A form: nothing here can use extra room, so it stays centered.
         view = SettingsLayout.centeredRoot(around: root, width: 460)
-        preferredContentSize = NSSize(width: 460, height: 290)
+        preferredContentSize = NSSize(width: 460, height: 370)
     }
 
     @objc private func viewModeChanged() {
@@ -131,6 +155,14 @@ final class ConcordanceSettingsViewController: NSViewController {
 
     @objc private func extendedContextDisplayModeChanged() {
         AppSettings.shared.extendedContextDisplayMode = extendedContextDisplayControl.selectedSegment == 1 ? .inline : .sheet
+    }
+
+    @objc private func closesBracketsChanged() {
+        AppSettings.shared.closesQueryBrackets = closesBracketsButton.state == .on
+    }
+
+    @objc private func suggestsValuesChanged() {
+        AppSettings.shared.suggestsQueryValues = suggestsValuesButton.state == .on
     }
 
     @objc private func allowMultipleExtendedContextsChanged() {

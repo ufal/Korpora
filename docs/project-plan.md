@@ -3486,6 +3486,9 @@ so there is nothing to click-test for this item.
 ("Attribute-name/tag-value completion needs corpus registry
 introspection, which isn't in the shim yet"). 6.7 made it possible.
 
+(**Values are completed after all since 2026-12-02** - see "Completing values, and pairing that lets a query be taken
+apart" at the end.)
+
 **Scope narrowed by the user (2026-09-09), after a first version shipped
 with corpus value completion.** The original sketch (and that first
 implementation) completed attribute *values* out of the corpus lexicon via
@@ -4831,3 +4834,57 @@ opened in Excel or Numbers by hand.
 
 Tests: `AnalysisSourceTests` (source lines, titles following a rename, the header, CSV rows, the workbook's sheets and cells, RTF/Word
 read back, the extended attribute), `ExportPanelTests`.
+
+## Completing values, and pairing that lets a query be taken apart (2026-12-02)
+
+**Values (user, reversing 6.8's scope).** 6.8 left values out on purpose (2026-09-09, Manatee era: a 700k lexicon on
+disk behind an actor). The user now wants them: "fill in values where we can", UD's above all, perhaps with an index
+built after import. **No index is needed**: pando keeps each attribute's distinct values, and `show values` lists them
+with counts, most frequent first, fast enough to ask when wanted - measured with the CLI, which includes loading the
+corpus: SYN2025 `upos` 0.08 s, `lemma` 0.17 s, `form` (1.7 M distinct) 0.6 s; the whole UD collection `upos`/`deprel`
+0.01 s, `feats` (54,000 combinations) 0.05 s, `form` (3.1 M) 1.0 s. So:
+
+- `CQLCompletionContext.attributeValue(attribute:typed:)` - the caret inside quotes after `attr=` / `attr !=` in a token
+  (`[upos="NO`), a region tag (`<text genre="Bo` → `text_genre`), a feature (`[feats/Case="N`), or a global condition
+  (`:: a.lemma = "c` → `lemma`). The whole value typed so far counts (`nsubj:pa`), and `rangeForUserCompletion` is
+  overridden to that range, so a chosen value replaces it. Where the attribute can't be told (`<`, after `child `, no
+  quote yet) it is still `.value`, nothing offered.
+- `CQLValueIndex` (`Views/CQLValues.swift`) - one per corpus, shared by every field on it, kept while the app runs.
+  An attribute's values are fetched (`topAttributeValues`, at most 20,000: all of a closed set, the most frequent of an
+  open one) the first time the caret is in one; the popup then comes a moment later (`onValuesLoaded` →
+  `autoCompleteIfUseful`, only if the field still has focus and the caret is still in a value). A fetch is one call on
+  the corpus actor, so lazy rather than everything up front: a 1 s `form` list never stands in front of a search.
+- Offered most frequent first (case ignored for the match), at most 200 in the popup; not when what's typed is a pattern
+  (an unescaped regex character); **inserted escaped** (`.` → `\.`), since a quoted value with regex characters is a
+  regex in pando-CQL.
+- **UD features**: pando queries `[feats/Case="Nom"]` (`kv_pipe` attributes), but `show values feats/Case` isn't
+  supported, so `feats` is read whole (up to 200,000 combinations, read up front when the corpus has `feats`: 0.05 s for
+  all of UD) and split: `feats/Case` etc. join the attribute names, `[feats/` offers the feature names, and each
+  feature its values by how many tokens have them. Only the attribute named `feats` (pando doesn't say which are
+  `kv_pipe`; corpora come from CoNLL-U).
+- Settings > Concordance > Query editor: **Suggest the corpus's values inside quotes** (on by default).
+
+**Pairing (user: rewriting `[form="something"]` as `[form="some"][form="thing"]` fought every keystroke; "maybe a
+magic key that disables the smarts, like ctrl?").** No modifier key: on the Czech keyboard the brackets already need
+⌥, and ⌃[ is Escape, so a modifier can't mean "this character, plainly" reliably. Instead the rules no longer get in
+the way of taking text apart (`CQLAutoPairing`):
+
+- a `"` inside a value **closes** it (steps over the closing quote when that is next); it never opens a pair there,
+  and inside a value nothing else pairs or steps over (it's data, or a regex);
+- an opener pairs only **before the end, a space, `]`, `)`, `>` or `;`** - not before a word or a quote, where its
+  closer would land inside what's there - and a `"` right after a letter or digit doesn't pair;
+- backspace deletes both halves **only of a pair the field has just made** (`autoPairOpener`; forgotten when the
+  caret moves before it); any other empty `""` loses one character;
+- the closer is **its own undo step**: ⌘Z right after `[` leaves `[` (the event's undo group is closed after the
+  opener and a new one opened for the closer);
+- Settings > Concordance > Query editor: **Close brackets and quotes as you type** (on by default); off, every
+  character is typed as it is (no pairing, no stepping over, no pair deletion).
+
+With these, the split above types as it reads: `"`, `]`, `[`, `form=`, `"` give `[form="some"][form="thing"]`
+(`CQLValuesTests.splittingAValueTypesAsItReads`). Tests: `CQLValuesTests` (quoting, matching, features, the index with
+a fake fetch, a pando corpus end to end, the pairing rules and the field's undo/backspace/switch), and the context
+tests updated where quotes used to offer nothing.
+
+**Not yet seen in the app** (for Xcode's agent / the user): the popup arriving a moment after the first quote, its
+length for `form`, and the two new checkboxes in the Concordance pane (370 pt high now).
+

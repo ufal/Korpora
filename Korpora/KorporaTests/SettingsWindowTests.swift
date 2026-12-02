@@ -33,7 +33,7 @@ import Testing
         let designed: [SettingsWindowController.Pane: NSSize] = [
             .corpora: NSSize(width: 840, height: 470),
             .appearance: NSSize(width: 460, height: 620),
-            .concordance: NSSize(width: 460, height: 290),
+            .concordance: NSSize(width: 460, height: 370),
         ]
         for pane in SettingsWindowController.Pane.allCases {
             SettingsWindowController.shared.showPane(pane)

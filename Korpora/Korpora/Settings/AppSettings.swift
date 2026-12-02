@@ -54,6 +54,8 @@ final class AppSettings {
         static let extendedContextDisplayMode = "extendedContextDisplayMode"
         static let allowMultipleExtendedContexts = "allowMultipleExtendedContexts"
         static let coloursQueryNodes = "coloursQueryNodes"
+        static let closesQueryBrackets = "closesQueryBrackets"
+        static let suggestsQueryValues = "suggestsQueryValues"
         static let corporaDirectory = "corporaDirectory"
     }
 
@@ -335,6 +337,18 @@ final class AppSettings {
     /// Whether the words each token of a query matched are drawn in that token's colour (and the tokens tinted in the
     /// query field), as in the frequency composer, when the query has two or more tokens
     /// (docs/concordance-nodes.md). Off: the whole match in the match colour. On unless switched off.
+    /// The query field closes `[`, `(`, `<` and `"` as they're typed (Settings > Concordance). On by default.
+    var closesQueryBrackets: Bool {
+        get { defaults.object(forKey: Key.closesQueryBrackets) == nil ? true : defaults.bool(forKey: Key.closesQueryBrackets) }
+        set { defaults.set(newValue, forKey: Key.closesQueryBrackets) }
+    }
+
+    /// The query field offers the corpus's values inside quotes (`[upos="N` → `NOUN`). On by default.
+    var suggestsQueryValues: Bool {
+        get { defaults.object(forKey: Key.suggestsQueryValues) == nil ? true : defaults.bool(forKey: Key.suggestsQueryValues) }
+        set { defaults.set(newValue, forKey: Key.suggestsQueryValues) }
+    }
+
     var coloursQueryNodes: Bool {
         get {
             defaults.object(forKey: Key.coloursQueryNodes) == nil ? true : defaults.bool(forKey: Key.coloursQueryNodes)
