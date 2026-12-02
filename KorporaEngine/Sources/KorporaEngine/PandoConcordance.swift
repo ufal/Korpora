@@ -269,6 +269,9 @@ public actor PandoConcordance: ConcordanceHandle {
         switch level.anchor {
         case .kwic:
             parts = [line.match.first?[attribute] ?? ""]
+        case .region:
+            // Read from the region values, not the line (see `sort`).
+            parts = []
         case .left, .right:
             guard attribute == "form" else {
                 throw PandoError.unsupported("Sorting by \u{201C}\(attribute)\u{201D} of the words around the hit")
@@ -287,6 +290,7 @@ public actor PandoConcordance: ConcordanceHandle {
         if level.caseInsensitive { sort += " %c" }
         switch level.anchor {
         case .kwic: break
+        case .region: return nil
         case .left: sort += " on match[-1]..match[-\(level.span)]"
         case .right: sort += " on matchend[1]..matchend[\(level.span)]"
         }
@@ -311,8 +315,20 @@ public actor PandoConcordance: ConcordanceHandle {
         try ensureLoaded(window: Self.minimumWindow)
         let levels = criteria.levels
         let locale = Locale.current
+        // A region attribute is not on the tokens: tabulate it once for the loaded hits.
+        var regions: [String: [String]] = [:]
+        for level in levels where level.anchor == .region { regions[level.attribute] = try loadedRegionValues(level.attribute) }
         var keys: [Int: [String]] = [:]
-        for index in view { keys[index] = try levels.map { try sortKey(lines[index], $0) } }
+        for index in view {
+            keys[index] = try levels.map { level in
+                if level.anchor == .region {
+                    let values = regions[level.attribute] ?? []
+                    let value = values.indices.contains(index) ? values[index] : ""
+                    return value == "_" ? "" : value
+                }
+                return try sortKey(lines[index], level)
+            }
+        }
         func compare(_ a: Int, _ b: Int) -> ComparisonResult {
             for (position, level) in levels.enumerated() {
                 let order = keys[a]![position].compare(
@@ -444,12 +460,18 @@ public actor PandoConcordance: ConcordanceHandle {
             }
             throw PandoError.unsupported("Region values of shuffled or sampled hits in a result this large")
         }
+        let values = try loadedRegionValues(attribute)
+        return rows.map { values.indices.contains(view[$0]) ? values[view[$0]] : "" }
+    }
+
+    /// The region attribute's value of every loaded hit (index into `lines`), read once.
+    private func loadedRegionValues(_ attribute: String) throws -> [String] {
+        let name = PandoNames.attribute(attribute)
         if regionValues[name] == nil {
             regionValues[name] = try tabulate(offset: 0, count: lines.count, fields: [name])
                 .map { $0.map { $0.first ?? "" } } ?? [String](repeating: "", count: lines.count)
         }
-        let values = regionValues[name] ?? []
-        return rows.map { values.indices.contains(view[$0]) ? values[view[$0]] : "" }
+        return regionValues[name] ?? []
     }
 
     public func structureInfo(forViewRow row: Int) throws -> [(structure: String, attribute: String, value: String)] {

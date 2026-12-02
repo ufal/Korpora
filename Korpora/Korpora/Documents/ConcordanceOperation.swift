@@ -46,12 +46,13 @@ enum ConcordanceOperation: Codable {
                 case .left: anchor = "Left"
                 case .kwic: anchor = "Match"
                 case .right: anchor = "Right"
+                case .region: anchor = ""
                 }
                 var qualifiers: [String] = []
                 if level.caseInsensitive { qualifiers.append("ignore case") }
                 if level.reverse { qualifiers.append("by word ending") }
                 let qualifierSuffix = qualifiers.isEmpty ? "" : " (\(qualifiers.joined(separator: ", ")))"
-                return "\(level.attribute) at \(anchor)\(qualifierSuffix)"
+                return (anchor.isEmpty ? level.attribute : "\(level.attribute) at \(anchor)") + qualifierSuffix
             }.joined(separator: ", ")
             var suffix = descending ? "descending" : "ascending"
             if unique { suffix += ", unique" }

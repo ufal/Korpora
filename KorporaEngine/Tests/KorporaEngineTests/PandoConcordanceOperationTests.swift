@@ -85,6 +85,26 @@ final class PandoConcordanceOperationTests: XCTestCase {
         XCTAssertEqual(lefts, ["Sleeps", "big", "my", "one", "small"])
     }
 
+    func testSortsByARegionAttributeOfTheText() async throws {
+        let live = try await cats()
+        // First away from document order, then by the genre of the document: fiction (d1), then news report (d2).
+        try await live.sort(SortCriteria(SortLevel(attribute: "form", anchor: .right, span: 1, caseInsensitive: true)))
+        let byRight = try await order(live)
+        XCTAssertNotEqual(byRight, corpusOrder)
+        try await live.sort(SortCriteria(SortLevel(attribute: "doc.genre", anchor: .region)))
+        let sorted = try await order(live)
+        XCTAssertEqual(sorted, corpusOrder, "equal genres keep the order they had before (corpus order here)")
+        let genres = try await live.structureValues(attribute: "doc.genre")
+        XCTAssertEqual(genres, ["fiction", "fiction", "fiction", "news report", "news report"])
+        // Two levels: the genre, then the word to the right within it.
+        try await live.sort(SortCriteria(levels: [
+            SortLevel(attribute: "doc.genre", anchor: .region),
+            SortLevel(attribute: "form", anchor: .right, span: 1, caseInsensitive: true),
+        ]))
+        let both = try await order(live)
+        XCTAssertEqual(both, ["small|cat|eats", "one|cat|runs", "big|cat|sleeps", "Sleeps|cat|", "my|cat|Sleeps"])
+    }
+
     func testASortedBigResultKnowsItsRegionsAndWideContext() async throws {
         let live = try await big()
         try await live.sort(SortCriteria(SortLevel(attribute: "form", anchor: .right, span: 1, caseInsensitive: true)))

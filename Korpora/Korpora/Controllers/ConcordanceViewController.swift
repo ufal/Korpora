@@ -296,6 +296,7 @@ final class ConcordanceViewController: NSViewController {
         guard let column = tableView.tableColumn(withIdentifier: .init(Column.doc.rawValue)) else { return }
         column.isHidden = document.structuralAttributeToShow == nil
         column.title = document.structuralAttributeToShow ?? "Doc"
+        syncSortIndicators()
     }
 
     @objc func historyTapped(_ sender: Any?) {
@@ -655,6 +656,7 @@ final class ConcordanceViewController: NSViewController {
         doc.width = 120
         doc.minWidth = 0
         doc.isHidden = document.structuralAttributeToShow == nil
+        doc.sortDescriptorPrototype = NSSortDescriptor(key: Column.doc.rawValue, ascending: true)
 
         // Left/Right both auto-resize (and start at equal widths) while
         // Match only resizes by manual drag - combined with
@@ -747,15 +749,18 @@ final class ConcordanceViewController: NSViewController {
               let descriptor = descriptors.first,
               let key = descriptor.key,
               let column = Column(rawValue: key) else { return }
-        let anchor: SortAnchor
+        let level: SortLevel
         switch column {
-        case .left: anchor = .left
-        case .kwic: anchor = .kwic
-        case .right: anchor = .right
-        case .disclosure, .group, .doc: return
-        }
+        case .left: level = SortLevel(attribute: document.textAttribute, anchor: .left, span: 1)
         // The words around a hit can only be sorted by their spelling; the hit itself by what is shown.
-        let level = SortLevel(attribute: anchor == .kwic ? document.kwicAttr : document.textAttribute, anchor: anchor, span: 1)
+        case .kwic: level = SortLevel(attribute: document.kwicAttr, anchor: .kwic, span: 1)
+        case .right: level = SortLevel(attribute: document.textAttribute, anchor: .right, span: 1)
+        case .doc:
+            // The structural attribute column (doc.title, text.treebank, ...) sorts by its value.
+            guard let attribute = document.structuralAttributeToShow else { return }
+            level = SortLevel(attribute: attribute, anchor: .region, span: 1)
+        case .disclosure, .group: return
+        }
         document.performSort(SortCriteria(level), descending: !descriptor.ascending)
     }
 
@@ -770,19 +775,20 @@ final class ConcordanceViewController: NSViewController {
 
         var matchedColumn: Column?
         var matchedAscending = true
-        if let (level, descending) = document.operations.last(where: { $0.singleLevelSort != nil })?.singleLevelSort,
-           level.attribute == document.kwicAttr || level.attribute == document.textAttribute {
+        if let (level, descending) = document.operations.last(where: { $0.singleLevelSort != nil })?.singleLevelSort {
             switch level.anchor {
-            case .left: matchedColumn = .left
-            case .kwic: matchedColumn = .kwic
-            case .right: matchedColumn = .right
+            case .left where level.attribute == document.textAttribute: matchedColumn = .left
+            case .kwic where level.attribute == document.kwicAttr: matchedColumn = .kwic
+            case .right where level.attribute == document.textAttribute: matchedColumn = .right
+            case .region where level.attribute == document.structuralAttributeToShow: matchedColumn = .doc
+            default: break
             }
             matchedAscending = !descending
         }
 
         for column in tableView.tableColumns {
             guard let identifier = Column(rawValue: column.identifier.rawValue),
-                  identifier != .group, identifier != .doc else { continue }
+                  identifier != .group else { continue }
             if identifier == matchedColumn {
                 tableView.setIndicatorImage(
                     NSImage(named: matchedAscending ? "NSAscendingSortIndicator" : "NSDescendingSortIndicator"),

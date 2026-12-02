@@ -1,9 +1,11 @@
 import Foundation
 
 /// Where a sort key is read from, relative to a concordance hit: the match
-/// itself, the tokens to its left (nearest first) or to its right.
+/// itself, the tokens to its left (nearest first) or to its right - or, for
+/// `region`, the value of a structural attribute (`doc.title`) of the text
+/// the hit is in (`SortLevel.attribute` names it).
 public enum SortAnchor: Sendable, Codable, Equatable {
-    case left, kwic, right
+    case left, kwic, right, region
 }
 
 /// One level of a (possibly multi-level) sort. `span` is how many tokens of
