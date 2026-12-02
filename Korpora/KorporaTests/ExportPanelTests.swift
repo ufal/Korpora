@@ -38,30 +38,56 @@ import UniformTypeIdentifiers
 
     @Test func theFormatPopUpSetsTheFileType() {
         let panel = NSSavePanel()
-        let accessory = ExportAccessoryView(panel: panel, format: .tabSeparated, inlineAttributes: nil)
-        #expect(accessory.format == .tabSeparated)
+        let accessory = ExportAccessoryView(panel: panel, formats: ExportFormatOption.tables, format: .tsv,
+                                            includeSource: true, inlineAttributes: nil)
+        #expect(accessory.format == .tsv)
         #expect(panel.allowedContentTypes == [.tabSeparatedText])
         accessory.formatPopUp.selectItem(at: 0)
         _ = accessory.formatPopUp.sendAction(accessory.formatPopUp.action, to: accessory.formatPopUp.target)
-        #expect(accessory.format == .commaSeparated)
+        #expect(accessory.format == .csv)
         #expect(panel.allowedContentTypes == [.commaSeparatedText])
+        accessory.formatPopUp.selectItem(at: 2)
+        _ = accessory.formatPopUp.sendAction(accessory.formatPopUp.action, to: accessory.formatPopUp.target)
+        #expect(accessory.format == .xlsx)
+        #expect(panel.allowedContentTypes.first?.preferredFilenameExtension == "xlsx")
     }
 
-    @Test func theInlineAttributesCheckboxIsForTheConcordanceOnly() {
-        let table = ExportAccessoryView(panel: NSSavePanel(), format: .commaSeparated, inlineAttributes: nil)
+    @Test func tablesOfferAWorkbookButAConcordanceDoesNot() {
+        #expect(ExportFormatOption.tables == [.csv, .tsv, .xlsx])
+        #expect(ExportFormatOption.concordance == [.csv, .tsv])
+        #expect(ExportFormatOption.text.map { $0.contentType.preferredFilenameExtension } == ["txt", "rtf", "docx"])
+    }
+
+    @Test func theCheckboxes() {
+        let table = ExportAccessoryView(panel: NSSavePanel(), formats: ExportFormatOption.tables, format: .csv,
+                                        includeSource: true, inlineAttributes: nil)
         #expect(table.inlineCheckbox.isHidden)
         #expect(!table.includeInlineAttributes)
-        let concordance = ExportAccessoryView(panel: NSSavePanel(), format: .commaSeparated, inlineAttributes: true)
+        #expect(table.includeSource)
+        table.sourceCheckbox.state = .off
+        #expect(!table.includeSource)
+        let concordance = ExportAccessoryView(panel: NSSavePanel(), formats: ExportFormatOption.concordance, format: .csv,
+                                              includeSource: false, inlineAttributes: true)
         #expect(!concordance.inlineCheckbox.isHidden)
         #expect(concordance.includeInlineAttributes)
+        #expect(!concordance.includeSource)
     }
 
-    @Test func theLastFormatIsRemembered() {
-        let before = UserDefaults.standard.string(forKey: ExportPanel.formatDefaultsKey)
-        defer { UserDefaults.standard.set(before, forKey: ExportPanel.formatDefaultsKey) }
-        ExportPanel.lastFormat = .tabSeparated
-        #expect(ExportPanel.lastFormat == .tabSeparated)
-        ExportPanel.lastFormat = .commaSeparated
-        #expect(ExportPanel.lastFormat == .commaSeparated)
+    @Test func theLastFormatIsRememberedPerKindOfExport() {
+        let key = "ExportPanelTests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        #expect(ExportPanel.lastFormat(of: ExportFormatOption.tables, defaultsKey: key) == .csv)
+        UserDefaults.standard.set("xlsx", forKey: key)
+        #expect(ExportPanel.lastFormat(of: ExportFormatOption.tables, defaultsKey: key) == .xlsx)
+        #expect(ExportPanel.lastFormat(of: ExportFormatOption.concordance, defaultsKey: key) == .csv, "not one of these: the first")
+    }
+
+    @Test func sourceInformationIsOnUnlessTurnedOff() {
+        let before = UserDefaults.standard.object(forKey: ExportPanel.includeSourceDefaultsKey)
+        defer { UserDefaults.standard.set(before, forKey: ExportPanel.includeSourceDefaultsKey) }
+        UserDefaults.standard.removeObject(forKey: ExportPanel.includeSourceDefaultsKey)
+        #expect(ExportPanel.includesSource)
+        ExportPanel.includesSource = false
+        #expect(!ExportPanel.includesSource)
     }
 }

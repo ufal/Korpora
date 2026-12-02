@@ -7,17 +7,15 @@ import KorporaEngine
 /// (see docs/project-plan.md's Phase 3 writeup). Closing it just discards
 /// the snapshot; re-run via the toolbar's Collocations button anytime.
 final class CollocationWindowController: NSWindowController {
-    convenience init(spec: CollocationSpec, items: [CollocationItem], context: [String] = []) {
-        var lines = context
-        let measure = CollocationComposerController.displayName(spec.measure)
-        lines.append("Collocates by \(spec.attribute), \(measure), window \(spec.leftWindow) to \(spec.rightWindow)"
-            + (spec.anchor.map { " around node \($0)" } ?? " around the whole match"))
-        let viewController = CollocationViewController(spec: spec, items: items, context: lines)
+    convenience init(spec: CollocationSpec, items: [CollocationItem], source: AnalysisSource? = nil) {
+        let kind = "Collocations: \(spec.attribute)" + (spec.anchor.map { " (around \($0))" } ?? "")
+        let viewController = CollocationViewController(spec: spec, items: items, source: source, kind: kind)
         let window = NSWindow(contentViewController: viewController)
-        window.setContentSize(NSSize(width: 480, height: 360))
+        window.setContentSize(NSSize(width: 480, height: source == nil ? 360 : 430))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.title = "Collocations: \(spec.attribute)" + (spec.anchor.map { " (around \($0))" } ?? "")
+        window.title = source?.title(kind) ?? kind
         self.init(window: window)
+        source?.onNameChange { [weak window] in window?.title = source?.title(kind) ?? kind }
     }
 }
 
@@ -27,11 +25,14 @@ private final class CollocationViewController: NSViewController {
     private let spec: CollocationSpec
     private var items: [CollocationItem]
     private let tableView = SortableTableView()
-    private let context: [String]
+    /// Where the collocates come from (nil: from no concordance, as in tests).
+    private let origin: AnalysisSource?
+    private let kind: String
     private let scrollView = NSScrollView()
 
-    init(spec: CollocationSpec, items: [CollocationItem], context: [String]) {
-        self.context = context
+    init(spec: CollocationSpec, items: [CollocationItem], source: AnalysisSource?, kind: String) {
+        origin = source
+        self.kind = kind
         self.spec = spec
         self.items = items
         super.init(nibName: nil, bundle: nil)
@@ -56,19 +57,46 @@ private final class CollocationViewController: NSViewController {
                 (self?.items ?? []).map { BarChartView.Bar(label: $0.word, value: Double($0.freq)) }
             },
         ])
-        view = container
+        guard let origin else {
+            view = container
+            return
+        }
+        let root = NSView()
+        let header = AnalysisSourceHeaderView(source: origin, details: spec.sourceLines)
+        for subview in [header, container] as [NSView] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(subview)
+        }
+        NSLayoutConstraint.activate([
+            header.topAnchor.constraint(equalTo: root.topAnchor, constant: 10),
+            header.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 12),
+            header.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -12),
+            container.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 4),
+            container.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            container.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            container.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+        ])
+        view = root
     }
 
     /// File > Print… (see `WindowPrinting`): the chart or the table, whichever shows.
     @objc func printWindowContents(_ sender: Any?) {
         WindowPrinting.run(container.printableView, jobTitle: view.window?.title ?? "Collocation",
-                           header: container.printHeader(context + spec.printLines), in: view.window)
+                           header: container.printHeader(printLines), in: view.window)
     }
 
-    /// File > Export… (`ResultsExporting`): the rows as shown, in their current order.
+    /// The printout's header: where the collocates come from and what was asked for.
+    private var printLines: [String] {
+        origin.map { [$0.title(kind)] + $0.allLines(spec.sourceLines).map(\.text) } ?? [kind] + spec.sourceLines.map(\.text)
+    }
+
+    /// File > Export… (`ResultsExporting`): the rows as shown, in their current order, after where they come from.
     @objc func exportResults(_ sender: Any?) {
         let items = items
-        ExportPanel.run(in: view.window, suggestedName: "Collocations") { TableExporter.export(items, format: $0) }
+        ExportPanel.runTable(in: view.window, suggestedName: "Collocations",
+                             source: origin?.allLines(spec.sourceLines) ?? spec.sourceLines) {
+            TableExporter.table(items)
+        }
     }
 
     override func viewDidLoad() {
@@ -146,11 +174,15 @@ extension CollocationViewController: NSTableViewDataSource, NSTableViewDelegate 
 }
 
 extension CollocationSpec {
-    /// What was asked for, as header lines for a printout.
-    var printLines: [String] {
-        let window = "\(leftWindow)\u{2026}+\(rightWindow) tokens"
-        return ["Collocates by \(attribute), measure \(measure), window \(window)",
-                "At least \(minFrequency) in the corpus, \(minCollocateFrequency) co-occurrences; top \(maxItems)"]
+    /// What was asked for: for the window's header, a printout and an export.
+    var sourceLines: [AnalysisSource.Line] {
+        let measure = CollocationComposerController.displayName(self.measure)
+        return [
+            AnalysisSource.Line(label: "Collocates of", value: "\(attribute), \(measure), window \(leftWindow) to +\(rightWindow)"
+                + (anchor.map { " around node \($0)" } ?? " around the whole match")),
+            AnalysisSource.Line(label: "Limits", value: "at least \(minFrequency) in the corpus, "
+                + "\(minCollocateFrequency) co-occurrences; top \(maxItems)"),
+        ]
     }
 }
 

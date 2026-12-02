@@ -473,7 +473,7 @@ final class ConcordanceViewController: NSViewController {
             Task { @MainActor in
                 do {
                     let items = try await self.document.collocations(spec)
-                    self.show(CollocationWindowController(spec: spec, items: items, context: self.document.printContext("Collocations")),
+                    self.show(CollocationWindowController(spec: spec, items: items, source: self.document.analysisSource()),
                               state: .collocation(spec))
                 } catch {
                     self.showErrorAlert(error)
@@ -501,7 +501,7 @@ final class ConcordanceViewController: NSViewController {
                 do {
                     let table = try await self.document.frequencyTable(fields, minFrequency: minFrequency)
                     self.show(FrequencyWindowController(table: table, sortKeys: sortKeys, minFrequency: minFrequency, nodes: nodes,
-                                                        context: self.document.printContext("Frequencies")),
+                                                        source: self.document.analysisSource()),
                               state: .frequency(fields: fields, sortKeys: sortKeys, minFrequency: minFrequency))
                 } catch {
                     self.showErrorAlert(error)
@@ -516,7 +516,7 @@ final class ConcordanceViewController: NSViewController {
         Task { @MainActor in
             do {
                 let distribution = try await document.hitDistribution()
-                show(DispersionWindowController(query: document.initialQuery, distribution: distribution, context: document.printContext("Dispersion")),
+                show(DispersionWindowController(query: document.initialQuery, distribution: distribution, source: document.analysisSource()),
                      state: .dispersion)
             } catch {
                 showErrorAlert(error)
@@ -529,16 +529,21 @@ final class ConcordanceViewController: NSViewController {
     @objc func exportResults(_ sender: Any?) {
         guard let window = view.window else { return }
         ExportPanel.run(in: window, suggestedName: document.corpusName.isEmpty ? "Concordance" : document.corpusName,
+                        formats: ExportFormatOption.concordance,
                         inlineAttributes: !document.inlineAttributes.isEmpty) { [weak self] choice in
             guard let self else { return }
-            self.export(to: choice.url, format: choice.format,
-                        inlineAttributes: choice.includeInlineAttributes ? self.document.inlineAttributes : [])
+            let source = [AnalysisSource.Line(label: "Concordance", value: self.document.displayName)] + self.document.sourceLines
+            self.export(to: choice.url, format: ConcordanceExportFormat(choice.format),
+                        inlineAttributes: choice.includeInlineAttributes ? self.document.inlineAttributes : [],
+                        source: source, includeSource: choice.includeSource)
         }
     }
 
     /// Writes every row of the view, a chunk at a time (a result can have millions of rows, which are
     /// never all in memory), to a temporary file that then replaces `url`; the status line counts along.
-    private func export(to url: URL, format: ConcordanceExportFormat, inlineAttributes: [String]) {
+    /// `source` goes into the file's metadata, and as rows above the table when `includeSource`.
+    private func export(to url: URL, format: ConcordanceExportFormat, inlineAttributes: [String],
+                        source: [AnalysisSource.Line], includeSource: Bool) {
         let total = document.rowCount
         let partial = FileManager.default.temporaryDirectory
             .appendingPathComponent("Korpora export \(UUID().uuidString)")
@@ -548,7 +553,8 @@ final class ConcordanceViewController: NSViewController {
                 FileManager.default.createFile(atPath: partial.path, contents: nil)
                 let handle = try FileHandle(forWritingTo: partial)
                 defer { try? handle.close() }
-                try handle.write(contentsOf: Data(ConcordanceExporter.header(format: format).utf8))
+                let preamble = includeSource ? TableExporter.sourceRows(source, format: format) : ""
+                try handle.write(contentsOf: Data((preamble + ConcordanceExporter.header(format: format)).utf8))
                 var written = 0
                 try await document.forEachRow { rows in
                     let text = ConcordanceExporter.lines(for: rows, format: format, inlineAttributes: inlineAttributes)
@@ -562,6 +568,7 @@ final class ConcordanceViewController: NSViewController {
                 } else {
                     try FileManager.default.moveItem(at: partial, to: url)
                 }
+                ExportMetadata.write(source, to: url)
                 statusLabel.stringValue = document.status
             } catch {
                 statusLabel.stringValue = document.status
@@ -655,17 +662,17 @@ final class ConcordanceViewController: NSViewController {
                         let table = try await document.frequencyTable(fields, minFrequency: minimum)
                         show(FrequencyWindowController(table: table, sortKeys: sortKeys, minFrequency: minimum,
                                                        nodes: QueryNodes(document.initialQuery),
-                                                       context: document.printContext("Frequencies")),
+                                                       source: document.analysisSource()),
                              state: state, frame: state.visibleFrame)
                     case .collocation:
                         guard let spec = state.collocation else { continue }
                         let items = try await document.collocations(spec)
-                        show(CollocationWindowController(spec: spec, items: items, context: document.printContext("Collocations")),
+                        show(CollocationWindowController(spec: spec, items: items, source: document.analysisSource()),
                              state: state, frame: state.visibleFrame)
                     case .dispersion:
                         let distribution = try await document.hitDistribution()
                         show(DispersionWindowController(query: document.initialQuery, distribution: distribution,
-                                                        context: document.printContext("Dispersion")),
+                                                        source: document.analysisSource()),
                              state: state, frame: state.visibleFrame)
                     }
                 } catch {
@@ -1269,7 +1276,7 @@ final class ConcordanceViewController: NSViewController {
                     }
                     show(ExtendedContextWindowController(
                         info: info, before: text.before, match: text.match, after: text.after, matchNodes: text.matchNodes,
-                        context: self.document.printContext("Extended context"), language: self.contextLanguage(text.all)))
+                        source: self.document.analysisSource(), language: self.contextLanguage(text.all)))
                 } catch {
                     self.showErrorAlert(error)
                 }

@@ -322,14 +322,6 @@ final class ConcordanceDocument: NSDocument {
         return "\(corpusName), subcorpus \u{201C}\(subcorpus.name)\u{201D}"
     }
 
-    /// What every printout says about where it came from: what it is, the
-    /// corpus, the query, and how many hits (`status`).
-    func printContext(_ what: String) -> [String] {
-        var lines = ["\(what) \u{2013} \(corpusLabel)", "Query: \(initialQuery)"]
-        if !status.isEmpty { lines.append(status) }
-        return lines
-    }
-
     /// The `ConcordanceHandle` behind the most recently *successful* replay -
     /// kept around (rather than discarded once `rows` is fetched, as before)
     /// so Phase 3 features (collocations, frequency distributions) have a
@@ -991,9 +983,14 @@ final class ConcordanceDocument: NSDocument {
         let sentenceLabel: String?
 
         var headerLines: [String] {
-            var lines = ["Corpus: \(corpusName)"]
-            if let documentLabel { lines.append("Document: \(documentLabel)") }
-            if let sentenceLabel { lines.append("Sentence: \(sentenceLabel)") }
+            ["Corpus: \(corpusName)"] + detailLines.map(\.text)
+        }
+
+        /// Which hit: its document and sentence (the corpus is in the concordance's `sourceLines`).
+        var detailLines: [AnalysisSource.Line] {
+            var lines: [AnalysisSource.Line] = []
+            if let documentLabel { lines.append(.init(label: "Document", value: documentLabel)) }
+            if let sentenceLabel { lines.append(.init(label: "Sentence", value: sentenceLabel)) }
             return lines
         }
     }

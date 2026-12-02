@@ -4762,3 +4762,35 @@ panel for all of them: a **Format** pop-up (CSV, Tab-Separated Text) that sets t
 was guessed from the extension typed), remembered across exports (`ExportFormat` in the defaults), and for a concordance the Include
 Inline Attributes checkbox. Frequency and collocation windows are not documents, so Save stays disabled there and Export is their
 one way out. Tests: `ExportPanelTests`. ⇧⌘E is free again.
+
+## Where results come from (2026-12-02)
+
+With several concordances open, their frequency, collocation, dispersion and extended-context windows looked alike ("Frequencies:
+lemma"), and exports of them said nothing about where they came from. Now `AnalysisSource` (Documents/AnalysisSource.swift) goes with
+each of these windows: the concordance - a weak reference, so the name follows a save or rename (KVO on `fileURL`) - and its corpus,
+query and hits as they were when the results were made (the results are a snapshot: sorting the concordance afterwards doesn't change
+them). It is used in five places:
+- **Window title**, kind first: "Frequencies: lemma — Untitled 3" (the Window menu shows it whole).
+- **Header above the results** (`AnalysisSourceHeaderView`): Concordance, Corpus, Query, Hits, then what the window shows ("Frequencies
+  of: lemma, frequency at least 2"; the collocation settings; the hit's document and sentence), small and selectable, with a
+  **Show Concordance** button, disabled once the concordance is closed.
+- **Printouts**: the same lines as the page header (replaces `ConcordanceDocument.printContext`).
+- **Exports**, with **Include Source Information** in the Export panel (on by default, remembered): label-value rows and an empty row
+  above a CSV or tab-separated table (as KonText's exports have them); in a workbook a sheet of its own, "Source", so the table stays
+  clean for other programs. Unticked, the file has the data only. The concordance's own export gets the same rows.
+- **File metadata, always** (`ExportMetadata`): the lines go into the file's extended attributes as `kMDItemWhereFroms` (Finder's Get
+  Info shows them as "Where from"; Spotlight indexes them) and `kMDItemFinderComment` (Spotlight finds it, but Finder's own Comments
+  box may not show it - Finder keeps those itself, and writing there would mean scripting Finder, with an Automation prompt). Extended
+  attributes don't survive every copy (mail, some archivers, git, other systems), so they don't replace the rows.
+
+**Formats.** Tables (frequencies, collocations): CSV, Tab-Separated Text and **Excel Workbook (.xlsx)**, written by `XLSXWriter`
+(no library: inline strings, a bold first row, column widths, numbers as numbers so "007" stays text and counts sum; a ZIP of stored
+entries, `StoredZip`). Numbers and LibreOffice open it; Pages has no table format of its own another app can write. A concordance stays
+CSV/TSV: it is written a chunk at a time and can have millions of lines, more than a sheet holds (1,048,576); a workbook for it would
+need a streaming writer. **Extended Context** now has Export… too: Plain Text, Rich Text (RTF) and Word (.docx) (`PassageExporter`;
+the match and node colours kept, fixed as in light mode so no white text on a white page; RTF and Word also carry the title and the
+source in their document properties). Verified: the workbook passes Python's `zipfile` check and macOS's Quick Look renders it (bold
+header, numbers right-aligned, escaping intact); not yet opened in Excel or Numbers by hand.
+
+Tests: `AnalysisSourceTests` (source lines, titles following a rename, the header, CSV rows, the workbook's sheets and cells, RTF/Word
+read back, the extended attribute), `ExportPanelTests`.

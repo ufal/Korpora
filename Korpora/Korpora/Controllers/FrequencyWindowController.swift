@@ -7,21 +7,25 @@ import KorporaEngine
 /// many of the hits its rows cover.
 final class FrequencyWindowController: NSWindowController {
     convenience init(table: FrequencyTable, sortKeys: [FrequencySortKey], minFrequency: Int = 1,
-                     nodes: QueryNodes = QueryNodes(""), context: [String] = []) {
+                     nodes: QueryNodes = QueryNodes(""), source: AnalysisSource? = nil) {
         let names = table.fields.map { field in
             field.node.map { "\($0).\(field.attribute)" } ?? field.attribute
         }
-        var lines = context
-        lines.append("Frequencies of \(names.joined(separator: ", "))"
-            + (table.fields.contains { $0.ignoreCase } ? ", ignoring case" : "")
-            + (minFrequency > 1 ? ", frequency at least \(minFrequency)" : ""))
-        let viewController = FrequencyViewController(table: table, sortKeys: sortKeys, nodes: nodes, context: lines)
+        let details = [AnalysisSource.Line(
+            label: "Frequencies of",
+            value: names.joined(separator: ", ")
+                + (table.fields.contains { $0.ignoreCase } ? ", ignoring case" : "")
+                + (minFrequency > 1 ? ", frequency at least \(minFrequency)" : ""))]
+        let kind = "Frequencies: \(names.joined(separator: ", "))"
+        let viewController = FrequencyViewController(table: table, sortKeys: sortKeys, nodes: nodes, source: source,
+                                                     details: details, kind: kind)
         let window = NSWindow(contentViewController: viewController)
         let width = CGFloat(max(1, table.fields.count)) * 150 + 280
         window.setContentSize(NSSize(width: min(width, 900), height: 420))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.title = "Frequencies: \(names.joined(separator: ", "))"
+        window.title = source?.title(kind) ?? kind
         self.init(window: window)
+        source?.onNameChange { [weak window] in window?.title = source?.title(kind) ?? kind }
     }
 }
 
@@ -31,7 +35,12 @@ final class FrequencyViewController: NSViewController {
     private var source: FrequencyTable
     private var shown: FrequencyTable
     private let nodes: QueryNodes
-    private let context: [String]
+    /// Where the table comes from (nil: from no concordance, as in tests).
+    private let origin: AnalysisSource?
+    /// What the table counts, for the header, the printout and an export.
+    private let details: [AnalysisSource.Line]
+    private let kind: String
+    private(set) var sourceHeader: AnalysisSourceHeaderView?
     let tableView = SortableTableView()
     private let scrollView = NSScrollView()
     let footer = NSTextField(labelWithString: "")
@@ -40,11 +49,14 @@ final class FrequencyViewController: NSViewController {
     private var sortGeneration = 0
     private var applyingDescriptors = false
 
-    init(table: FrequencyTable, sortKeys: [FrequencySortKey], nodes: QueryNodes, context: [String]) {
+    init(table: FrequencyTable, sortKeys: [FrequencySortKey], nodes: QueryNodes, source: AnalysisSource?,
+         details: [AnalysisSource.Line], kind: String) {
         self.source = table
         self.shown = table
         self.nodes = nodes
-        self.context = context
+        self.origin = source
+        self.details = details
+        self.kind = kind
         self.initialKeys = sortKeys
         super.init(nibName: nil, bundle: nil)
     }
@@ -77,8 +89,21 @@ final class FrequencyViewController: NSViewController {
         container.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(container)
         root.addSubview(footer)
+        var top = root.topAnchor
+        if let origin {
+            let header = AnalysisSourceHeaderView(source: origin, details: details)
+            header.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(header)
+            NSLayoutConstraint.activate([
+                header.topAnchor.constraint(equalTo: root.topAnchor, constant: 10),
+                header.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 12),
+                header.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -12),
+            ])
+            top = header.bottomAnchor
+            sourceHeader = header
+        }
         NSLayoutConstraint.activate([
-            container.topAnchor.constraint(equalTo: root.topAnchor),
+            container.topAnchor.constraint(equalTo: top, constant: origin == nil ? 0 : 4),
             container.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             container.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             footer.topAnchor.constraint(equalTo: container.bottomAnchor, constant: 4),
@@ -92,13 +117,20 @@ final class FrequencyViewController: NSViewController {
     /// File > Print… (see `WindowPrinting`): the chart or the table, whichever shows.
     @objc func printWindowContents(_ sender: Any?) {
         WindowPrinting.run(container.printableView, jobTitle: view.window?.title ?? "Frequencies",
-                           header: container.printHeader(context), in: view.window)
+                           header: printHeader, in: view.window)
     }
 
-    /// File > Export… (`ResultsExporting`): the rows as shown, in their current order.
+    /// The printout's header: where the table comes from, what it counts, and the chart's note when it shows.
+    private var printHeader: [NSAttributedString] {
+        let lines = (origin.map { [$0.title(kind)] + $0.allLines(details).map(\.text) } ?? [kind] + details.map(\.text))
+        return container.printHeader(lines)
+    }
+
+    /// File > Export… (`ResultsExporting`): the rows as shown, in their current order, after where they come from.
     @objc func exportResults(_ sender: Any?) {
         let table = shown
-        ExportPanel.run(in: view.window, suggestedName: "Frequencies") { TableExporter.export(table, format: $0) }
+        ExportPanel.runTable(in: view.window, suggestedName: "Frequencies",
+                             source: origin?.allLines(details) ?? details) { TableExporter.table(table) }
     }
 
     override func viewDidLoad() {

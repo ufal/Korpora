@@ -4,26 +4,31 @@ import Cocoa
 /// (`DispersionView`). A disposable snapshot window like Collocations and
 /// Frequencies: re-run it from the toolbar to refresh it.
 final class DispersionWindowController: NSWindowController {
-    convenience init(query: String, distribution: HitDistribution, context: [String] = []) {
-        let viewController = DispersionViewController(distribution: distribution, context: context)
+    convenience init(query: String, distribution: HitDistribution, source: AnalysisSource? = nil) {
+        let shown = query.count > 48 ? query.prefix(47) + "\u{2026}" : Substring(query)
+        let kind = query.isEmpty ? "Dispersion" : "Dispersion: \(shown)"
+        let viewController = DispersionViewController(distribution: distribution, source: source, kind: kind)
         let window = NSWindow(contentViewController: viewController)
         window.setContentSize(NSSize(width: 640, height: 340))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.contentMinSize = NSSize(width: 360, height: 240)
-        let shown = query.count > 48 ? query.prefix(47) + "\u{2026}" : Substring(query)
-        window.title = query.isEmpty ? "Dispersion" : "Dispersion: \(shown)"
+        window.title = source?.title(kind) ?? kind
         self.init(window: window)
+        source?.onNameChange { [weak window] in window?.title = source?.title(kind) ?? kind }
     }
 }
 
 private final class DispersionViewController: NSViewController {
     private let distribution: HitDistribution
-    private let context: [String]
+    /// Where the hits come from (nil: from no concordance, as in tests).
+    private let origin: AnalysisSource?
+    private let kind: String
     private let plot = DispersionView()
     private let summary = NSTextField(wrappingLabelWithString: "")
 
-    init(distribution: HitDistribution, context: [String]) {
-        self.context = context
+    init(distribution: HitDistribution, source: AnalysisSource?, kind: String) {
+        origin = source
+        self.kind = kind
         self.distribution = distribution
         super.init(nibName: nil, bundle: nil)
     }
@@ -35,7 +40,8 @@ private final class DispersionViewController: NSViewController {
     /// File > Print… (see `WindowPrinting`): the plot.
     @objc func printWindowContents(_ sender: Any?) {
         WindowPrinting.run(plot, jobTitle: view.window?.title ?? "Dispersion",
-                           header: PrintHeader.attributed(context + [distribution.summary]), in: view.window)
+                           header: origin?.printHeader(kind, details: [.init(label: "Dispersion", value: distribution.summary)])
+                               ?? PrintHeader.attributed([kind, distribution.summary]), in: view.window)
     }
 
     override func loadView() {
@@ -51,8 +57,20 @@ private final class DispersionViewController: NSViewController {
             view.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(view)
         }
+        var top = root.topAnchor
+        if let origin {
+            let header = AnalysisSourceHeaderView(source: origin)
+            header.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(header)
+            NSLayoutConstraint.activate([
+                header.topAnchor.constraint(equalTo: root.topAnchor, constant: 10),
+                header.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
+                header.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -16),
+            ])
+            top = header.bottomAnchor
+        }
         NSLayoutConstraint.activate([
-            summary.topAnchor.constraint(equalTo: root.topAnchor, constant: 10),
+            summary.topAnchor.constraint(equalTo: top, constant: origin == nil ? 10 : 6),
             summary.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             summary.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
             plot.topAnchor.constraint(equalTo: summary.bottomAnchor, constant: 4),
