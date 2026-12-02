@@ -31,7 +31,7 @@ enum ConcordanceExporter {
 
     /// The heading line (no line ending), for an export written a chunk at a time with `lines(for:)`.
     static func header(format: ConcordanceExportFormat) -> String {
-        join(["Group", "Left", "Match", "Right"], separator: format == .commaSeparated ? "," : "\t", format: format)
+        TableExporter.join(["Group", "Left", "Match", "Right"], format: format)
     }
 
     /// Each row as a line preceded by a CRLF, so chunks follow the header (or one another) directly.
@@ -40,11 +40,11 @@ enum ConcordanceExporter {
     }
 
     private static func line(for row: ConcordanceRow, format: ConcordanceExportFormat, inlineAttributes: [String]) -> String {
-        join([String(row.group),
-              text(for: row.line.leftTokens, inlineAttributes: inlineAttributes),
-              text(for: row.line.kwicTokens, inlineAttributes: inlineAttributes),
-              text(for: row.line.rightTokens, inlineAttributes: inlineAttributes)],
-             separator: format == .commaSeparated ? "," : "\t", format: format)
+        TableExporter.join([String(row.group),
+                             text(for: row.line.leftTokens, inlineAttributes: inlineAttributes),
+                             text(for: row.line.kwicTokens, inlineAttributes: inlineAttributes),
+                             text(for: row.line.rightTokens, inlineAttributes: inlineAttributes)],
+                            format: format)
     }
 
     private static func text(for tokens: [KWICToken], inlineAttributes: [String]) -> String {
@@ -56,27 +56,5 @@ enum ConcordanceExporter {
             guard !extras.isEmpty else { return token.word }
             return "\(token.word)[\(extras.joined(separator: "/"))]"
         }.joined(separator: " ")
-    }
-
-    private static func join(_ fields: [String], separator: String, format: ConcordanceExportFormat) -> String {
-        fields.map { field($0, format: format) }.joined(separator: separator)
-    }
-
-    private static func field(_ value: String, format: ConcordanceExportFormat) -> String {
-        switch format {
-        case .tabSeparated:
-            // TSV has no standard escaping convention the way CSV's
-            // quoting does - a literal tab/newline in real corpus text
-            // would silently break column alignment, so replace rather
-            // than try to escape it.
-            return value.replacingOccurrences(of: "\t", with: " ")
-                .replacingOccurrences(of: "\n", with: " ")
-                .replacingOccurrences(of: "\r", with: " ")
-        case .commaSeparated:
-            guard value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r") else {
-                return value
-            }
-            return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
-        }
     }
 }

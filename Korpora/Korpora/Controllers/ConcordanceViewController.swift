@@ -456,7 +456,7 @@ final class ConcordanceViewController: NSViewController {
         panel.accessoryView = accessory
         panel.beginSheetModal(for: window) { [weak self] response in
             guard let self, response == .OK, let url = panel.url else { return }
-            let format: ConcordanceExportFormat = url.pathExtension.lowercased() == "csv" ? .commaSeparated : .tabSeparated
+            let format = TableExporter.format(forPathExtension: url.pathExtension)
             let inlineAttributes = accessory.includeInlineAttributes ? self.document.inlineAttributes : []
             self.export(to: url, format: format, inlineAttributes: inlineAttributes)
         }

@@ -95,6 +95,12 @@ final class FrequencyViewController: NSViewController {
                            header: container.printHeader(context), in: view.window)
     }
 
+    /// File > Export Table…: the rows as shown, in their current order.
+    @objc func exportTable(_ sender: Any?) {
+        let table = shown
+        TableExportPanel.run(in: view.window, suggestedName: "Frequencies") { TableExporter.export(table, format: $0) }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         tableView.usesAlternatingRowBackgroundColors = true

@@ -146,6 +146,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         // selector, so AppKit's standard menu validation automatically
         // disables the item whenever no concordance window is key.
         fileMenu.addItem(withTitle: "Export Concordance…", action: #selector(ConcordanceViewController.exportConcordance(_:)), keyEquivalent: "e")
+        // Likewise, for the frequency and collocation windows (any results that are a table).
+        let exportTable = fileMenu.addItem(withTitle: "Export Table…", action: #selector(FrequencyViewController.exportTable(_:)), keyEquivalent: "E")
+        exportTable.keyEquivalentModifierMask = [.command, .shift]
         fileMenu.addItem(.separator())
         fileMenu.addItem(withTitle: "Print…", action: #selector(ConcordanceViewController.printWindowContents(_:)), keyEquivalent: "p")
 

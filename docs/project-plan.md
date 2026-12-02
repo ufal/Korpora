@@ -4674,3 +4674,20 @@ first. Another first-DMG finding fixed before this one: Sort, Shuffle and Sample
 launch (state was kept on item copies the toolbar had discarded).
 
 Open before publishing: the pando licence (redistribution), and the version tag / GitHub release itself.
+
+### Issues #12 (export tables) and #15 (sort by the structural column) - 2026-12-02
+
+- **#15**: the structural-attribute column (`doc.title`, `text.treebank`, ...) had no sort descriptor, so its
+  header did not react and a concordance sorted by Left/Match/Right could not be put back in document order
+  from it. The header now sorts by the attribute's value: `SortAnchor.region` (`SortLevel.attribute` names the
+  region attribute), keys read from the same tabulated region values the column shows
+  (`PandoConcordance.loadedRegionValues`), in memory like the other non-pando sorts, so a result larger than
+  `limit` sorts its first `limit` hits (as every in-memory sort does). Not sorted by pando itself: whether pando's
+  `sort` takes a region attribute is not tried yet. The indicator follows the document's sort (also after
+  undo and from the Operations list). Changing the shown attribute re-syncs the indicator. Engine test:
+  `testSortsByARegionAttributeOfTheText`. The question in the issue - are these "structural" attributes in the
+  sense of the overlay - is the user's to answer; the code calls them structural throughout.
+- **#12**: File > Export Table… (⇧⌘E) saves the frequency and collocation windows' tables as CSV or tab-separated
+  text (by the file's extension), rows in the order on screen. `TableExporter` holds the escaping that
+  `ConcordanceExporter` used to have; Excel opens the CSV (no `.xlsx`). The dispersion plot is a chart, not a
+  table, and has no export. Not click-tested in the app yet.
