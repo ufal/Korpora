@@ -121,3 +121,50 @@ extension LineGroupColumnTests {
         #expect(cell.textField?.stringValue == "2", "status: \(document.status)")
     }
 }
+
+extension LineGroupColumnTests {
+    private func plainDocument(_ engine: PandoEngine) -> ConcordanceDocument {
+        let document = ConcordanceDocument()
+        document.engine = engine
+        document.corpusName = Self.corpusName
+        document.historyDefaults = UserDefaults(suiteName: "LineGroupColumnTests-\(UUID().uuidString)")!
+        return document
+    }
+
+    /// A line group is a mark on the result in hand: no new search (it used to replay the whole chain).
+    @Test func assigningALineGroupDoesNotSearchAgain() async throws {
+        guard let engine = try await groupEngine() ?? nil else { return }
+        let document = plainDocument(engine)
+        document.runQuery(#"[upos="NOUN"]"#)
+        await settle(document)
+        var searched = false
+        document.onResultsChanged = { _ in if document.isSearching { searched = true } }
+        document.performSetLineGroups([1], group: 3)
+        #expect(!document.isSearching, "no \"Searching\u{2026}\" state")
+        await settle(document)
+        #expect(!searched)
+        #expect(document.rows[1].group == 3)
+        #expect(document.rows[0].group == 0)
+        #expect(document.hasLineGroups && document.operations.count == 1, "still part of the saved chain")
+        // Undo takes it back (by replaying the chain).
+        document.undoManager?.undo()
+        await settle(document)
+        #expect(document.rows[1].group == 0)
+    }
+
+    /// After a descending sort the lines are shown in the reverse of the engine's order: the group goes to the
+    /// line that was clicked, not to the one at the same place in the engine's order.
+    @Test func theGroupGoesToTheClickedLineAfterADescendingSort() async throws {
+        guard let engine = try await groupEngine() ?? nil else { return }
+        let document = plainDocument(engine)
+        document.runQuery(#"[upos="NOUN"]"#)
+        await settle(document)
+        document.performSort(SortCriteria(SortLevel(attribute: "form", anchor: .kwic)), descending: true)
+        await settle(document)
+        let shown = document.rows.map(\.line.kwic)
+        #expect(shown == ["dog", "cat"], "\(shown)")
+        document.performSetLineGroups([0], group: 4)
+        await settle(document)
+        #expect(document.rows.map(\.group) == [4, 0], "the first displayed line (dog) is the one in group 4")
+    }
+}

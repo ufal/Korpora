@@ -571,19 +571,55 @@ final class ConcordanceDocument: NSDocument {
     }
 
     func performSetLineGroup(rangeStart: Int, rangeLen: Int, group: Int) {
-        appendOperation(.setLineGroup(rangeStart: rangeStart, rangeLen: rangeLen, group: group))
+        performSetLineGroups(Array(rangeStart..<(rangeStart + max(rangeLen, 1))), group: group)
     }
 
-    /// Assigns every given row to `group` as a single operation-chain update.
-    /// Must be used instead of calling `performSetLineGroup` once per row -
-    /// each call to `appendOperation` triggers its own `replay()`, and
-    /// `replay()` opens a brand-new `Corpus`/`ConcordanceHandle` (a fresh
-    /// engine handle) - firing one per selected row let multiple overlapping
-    /// handles hit the engine concurrently and crashed it.
-    func performSetLineGroups(_ rangeStarts: [Int], group: Int) {
-        guard !rangeStarts.isEmpty else { return }
-        let ops = rangeStarts.map { ConcordanceOperation.setLineGroup(rangeStart: $0, rangeLen: 1, group: group) }
-        setOperations(operations + ops)
+    /// Assigns every given (displayed) row to `group` as a single operation-chain update.
+    ///
+    /// A line group is only a mark on lines of the result in hand, so it is **not** run as a new search: the
+    /// operation is added to the chain (saved with the document, undoable) and applied to the result that is already
+    /// there, and the lines are read again. The one at a time `replay()` this used to do opened a new engine handle
+    /// and ran the query again for every assignment - seconds on a big corpus. Only while a search is still running
+    /// (or none has finished) does it fall back to a replay of the chain.
+    ///
+    /// The operation stores the engine's own row, not the displayed one: they differ after a descending sort.
+    func performSetLineGroups(_ rows: [Int], group: Int) {
+        guard !rows.isEmpty else { return }
+        let ops = rows.map {
+            ConcordanceOperation.setLineGroup(rangeStart: viewIndex(forRow: $0), rangeLen: 1, group: group)
+        }
+        guard liveConcordance != nil, !isSearching else {
+            setOperations(operations + ops)
+            return
+        }
+        let previous = operations
+        undoManager?.registerUndo(withTarget: self) { doc in
+            doc.setOperations(previous)
+        }
+        operations = previous + ops
+        markChanged()
+        let generation = replayGeneration
+        let previousReplay = currentReplayTask
+        currentReplayTask = Task { @MainActor in
+            await previousReplay?.value
+            // A search started meanwhile replays the whole chain, these operations included.
+            guard generation == replayGeneration, let live = liveConcordance else { return }
+            do {
+                for op in ops { try await op.apply(to: live) }
+                let first = try await firstRows(live: live, descending: Self.descendingSort(in: operations))
+                guard generation == replayGeneration else { return }
+                setRows(first.rows, count: first.count, source: first.source)
+                // The first line group loads the hits in memory, which a big result can only do for its first ones.
+                status = Self.statusLine(
+                    shown: rowCount, total: totalHits, corpusTokens: corpusTokens, corpusName: corpusName,
+                    subcorpus: subcorpus,
+                    operationLimit: await live.viewIsPartial ? AppSettings.shared.maxConcordanceLines : nil,
+                    sampled: operations.contains { if case .sample = $0 { return true } else { return false } })
+            } catch {
+                status = "\(error)"
+            }
+            onResultsChanged?(false)
+        }
     }
 
     /// Drops every `.setLineGroup` operation assigning `group` specifically

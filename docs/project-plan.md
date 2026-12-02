@@ -4699,3 +4699,11 @@ two or more tokens draw each node's word in the composer's colours (setting in A
 query field; the Attributes popover edits the attributes of the match, the context and each node separately (the context and nodes
 follow the match unless set); a Metadata pop-up in the window sets the structural attribute column. Tests added in the engine
 (`HitNodesTests`) and the app (`NodeColouringTests`, `AttributeDisplayTests`). Not looked at in a running window yet.
+
+### Line groups no longer search again (2026-12-02)
+
+`ConcordanceDocument.performSetLineGroups` used to append the operation and `replay()` the whole chain: a new engine handle and
+the query run again for every assignment. It now applies the operation to the result in hand and reads the lines again (the
+operation is still in the saved chain; undo still replays). Falls back to a replay only while a search is running. The operation now
+stores the engine's row, not the displayed one: after a descending header sort the two are reversed and the group went to the wrong
+line (found while doing this). Tests: `LineGroupColumnTests`.
