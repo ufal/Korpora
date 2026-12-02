@@ -93,7 +93,10 @@ while a name is being edited.
 - Old `.corpconc` documents (format 1-2) don't open: a message says why. Old Manatee corpora are not read.
 
 ### Asks for pando (Maarten)
-Open: attributes on context tokens; region attribute values in hit pages (then the Document column and info also work for
+Open: attributes on context tokens (the Attributes popover has a Context setting that shows nothing until pando can: a hit's `context`
+is plain words, `tabulate` rejects offsets such as `match[-1].lemma` or `matchend[1].upos`, and `[]; tabulate Last N k match.lemma`, where
+every token is a hit, does give the attributes of k consecutive tokens - but costs time in proportion to the position, 1-2 s at 20-30 M
+in the 38 M-token UD index, per line, so it is not used; checked 2026-12-02 with pando 0.4.4); region attribute values in hit pages (then the Document column and info also work for
 shuffled and sampled hits of a big result); collation for sorting (pando sorts by code point); several sort keys; a
 hit-position histogram. Done in 0.4.2-0.4.4: `sentence`, `shuffle`, `sample`, `seed` in `pando_query`, `cat` paging of a sorted
 set, CoNLL-U metadata values with spaces, the MIT licence (ufal/pando#1 and #3; draft docs/pando-issue-c-api-options.md).

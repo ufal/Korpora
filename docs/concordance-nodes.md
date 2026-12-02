@@ -80,3 +80,9 @@ The concordance draws the whole match column in one colour and knows nothing of 
   also asks the engine for the hit's tokens (`hitNodes`) and returns which word of the match is which node
   (`ExtendedContextText.matchNodes`); `KWICCellView.styledMatch` colours them, a word between the nodes is plain. Tooltips ("node a")
   are not there (the text is one field). Tests: `ExtendedContextNodeColouringTests`.
+- **Attributes on the context words do not show yet** (found 2026-12-02): the model, the document and the popover's "Context" choice are
+  there and saved, but pando's hit page gives attributes for the tokens of the match only; the words around it are plain text, so
+  nothing can be drawn (the same limit that keeps the sort by an attribute of the left or right word from working). The popover says so
+  under the Context choice. What was tried and why it is not used is in docs/pando-gui-plan.md ("Asks for pando"). When pando returns
+  attributes for context tokens, `PandoConcordance.kwicLine` (the `plain(...)` words) is the one place to fill them in.
+
