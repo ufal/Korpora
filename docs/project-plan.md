@@ -4729,7 +4729,7 @@ Earlier today and already pushed: #12 export tables, #15 sort by the structural 
    findings, cost and design in docs/concordance-nodes.md, "Attributes on the context words"). Engine 208 tests, app 397, all green.
    **Hand-test it**: Attributes popover > Edit for Context (and "Same as the match"), in a big corpus, windowed and after an in-memory
    sort (a sorted view reads a chunk of scattered rows in ~0.5-0.8 s). Still open: the sort by an attribute of the left/right word
-   (`sortKey`), and export, which uses the match's inline list for every part.
+   (`sortKey`). Export now follows each part's attributes ("Where results come from").
 3. The user has not looked at #13/#16 in a big corpus yet (colours, the Metadata pop-up in a narrow window, the popover with several nodes).
    Export still uses the match's inline list for every part. The query field re-tints only on the next edit after the setting changes.
 4. Possibly file an upstream ask on ufal/pando: `kwic_view` in the C API (HTTP only now, checked 2026-11-12), see the same section.
@@ -4799,6 +4799,16 @@ many would be left out; CSV and tab-separated text hold them all), with **Export
 format pop-up back. A remembered workbook format isn't chosen on its own for a result that big (the panel opens on CSV), so the
 question only comes when the user picks it. The status line counts to the limit, and only that many lines are read
 (`ConcordanceDocument.forEachRow(limit:)`). Formats are remembered separately for concordances, tables and passages.
+
+**Attributes and styling follow the table (fixed 2026-12-02 after the user's report).** An export now shows each part's own
+inline attributes (`AttributeDisplay`: the match's, the context's - or the match's when it has none of its own - and each query
+token's), as the table does; before, every part had the match's list, so attributes shown on the match only also came out on the
+context. The panel's Include Inline Attributes is on at first when any part shows some. CSV/TSV keep `word[NOUN]` (unambiguous for
+scripts); a workbook's cells read like the table (`ConcordanceExporter.styledCells`, built from `KWICFormatter.displayLine`): the
+match's words bold in the match colour, or each in its query token's colour when the match is drawn in node colours; a word between
+them plain; `/NOUN` after its word in the attribute colour; colours fixed as in light mode (`PassageExporter.hex`); the left column
+right-aligned and the match centred. Rich text is inline (`XLSXWriter.Run`; run properties in Excel's own order). Quick Look shows
+the alignment but not rich text within a cell, so the colours are checked by the tests only, not yet in Excel or Numbers.
 
 **Extended Context** now has Export… too: Plain Text, Rich Text (RTF) and Word (.docx) (`PassageExporter`;
 the match and node colours kept, fixed as in light mode so no white text on a white page; RTF and Word also carry the title and the

@@ -67,6 +67,71 @@ import Testing
                 == [[.number(2), .text("the[DET]"), .text("cat[NOUN]"), .text("")]])
     }
 
+    /// "the big" | "cat sleeps" (cat node 0, sleeps node 1) | "here", each word with its upos and lemma.
+    private var styledRow: ConcordanceRow {
+        func token(_ word: String, _ upos: String, node: Int? = nil) -> KWICToken {
+            KWICToken(word: word, secondaryAttributes: ["upos": upos, "lemma": word], node: node)
+        }
+        let line = KWICLine(leftTokens: [token("the", "DET"), token("big", "ADJ")],
+                            kwicTokens: [token("cat", "NOUN", node: 0), token("sleeps", "VERB", node: 1)],
+                            rightTokens: [token("here", "ADV")], position: 0)
+        return ConcordanceRow(id: 0, line: line, group: 0)
+    }
+
+    @Test func eachPartExportsTheAttributesItShows() {
+        // Attributes on the match only: the context's own list is empty.
+        let matchOnly = AttributeDisplay(match: .init(inline: ["upos"]), context: .init())
+        let text = ConcordanceExporter.export(rows: [styledRow], format: .tabSeparated, display: matchOnly)
+        #expect(text.components(separatedBy: "\r\n")[1] == "0\tthe big\tcat[NOUN] sleeps[VERB]\there")
+        // The context follows the match when it has no list of its own; a query token's own list wins in the match.
+        let following = AttributeDisplay(match: .init(inline: ["upos"]), nodes: [1: .init(inline: ["lemma"])])
+        let both = ConcordanceExporter.export(rows: [styledRow], format: .tabSeparated, display: following)
+        #expect(both.components(separatedBy: "\r\n")[1] == "0\tthe[DET] big[ADJ]\tcat[NOUN] sleeps[sleeps]\there[ADV]")
+        #expect(ConcordanceExporter.export(rows: [styledRow], format: .tabSeparated, display: nil)
+            .components(separatedBy: "\r\n")[1] == "0\tthe big\tcat sleeps\there")
+    }
+
+    @Test func workbookCellsLookLikeTheTable() {
+        let colours = ConcordanceExporter.Colours(match: "FF0000", attribute: "888888", nodes: nil)
+        let matchOnly = AttributeDisplay(match: .init(inline: ["upos"]), context: .init())
+        let cells = ConcordanceExporter.styledCells(for: [styledRow], display: matchOnly, colours: colours)[0]
+        #expect(cells[1] == .text("the big"), "context without attributes is plain")
+        #expect(cells[2] == .rich([.init("cat", bold: true, color: "FF0000"), .init("/NOUN", color: "888888"),
+                                   .init(" "), .init("sleeps", bold: true, color: "FF0000"), .init("/VERB", color: "888888")]))
+        #expect(cells[3] == .text("here"))
+        // In node colours, each word of the match in its token's.
+        let nodes = ConcordanceExporter.Colours(match: "FF0000", attribute: "888888", nodes: ["0000FF", "00FF00"])
+        let coloured = ConcordanceExporter.styledCells(for: [styledRow], display: nil, colours: nodes)[0]
+        #expect(coloured[2] == .rich([.init("cat", bold: true, color: "0000FF"), .init(" "),
+                                      .init("sleeps", bold: true, color: "00FF00")]))
+        // The context's own attributes, in the attribute colour.
+        let contextOwn = AttributeDisplay(match: .init(), context: .init(inline: ["upos"]))
+        let context = ConcordanceExporter.styledCells(for: [styledRow], display: contextOwn, colours: colours)[0]
+        #expect(context[1] == .rich([.init("the"), .init("/DET", color: "888888"), .init(" big"), .init("/ADJ", color: "888888")]))
+    }
+
+    @Test func richCellsAndAlignmentInTheSheet() throws {
+        let data = try XLSXWriter.data([XLSXWriter.Sheet(
+            name: "Concordance",
+            rows: [ConcordanceExporter.headerCells,
+                   [.number(0), .text("the"), .rich([.init("cat", bold: true, color: "FF0000"), .init("/NOUN", color: "888888")]),
+                    .text("")]],
+            alignments: ConcordanceExporter.workbookAlignments)])
+        let files = try AnalysisSourceTests.unzip(data)
+        let sheet = try #require(files["xl/worksheets/sheet1.xml"])
+        #expect(sheet.contains(#"<c r="B2" s="4" t="inlineStr"><is><t xml:space="preserve">the</t></is></c>"#), "left context aligned right")
+        #expect(sheet.contains(#"<c r="C2" s="3" t="inlineStr"><is><r><rPr><b/><sz val="12"/><color rgb="FFFF0000"/>"#))
+        #expect(sheet.contains(#"<sz val="12"/><color rgb="FF888888"/><rFont val="Calibri"/></rPr><t xml:space="preserve">/NOUN</t></r></is></c>"#))
+        #expect(sheet.contains(#"<c r="B1" s="1""#), "the header stays bold")
+        #expect(files["xl/styles.xml"]?.contains(#"<alignment horizontal="right"/>"#) == true)
+    }
+
+    @Test func coloursAreWrittenAsTheyLookInLightMode() {
+        #expect(PassageExporter.hex(NSColor(srgbRed: 1, green: 0, blue: 0.5, alpha: 1)) == "FF0080")
+        #expect(PassageExporter.hex(.labelColor).hasPrefix("0") || PassageExporter.hex(.labelColor).hasPrefix("1"),
+                "label colour is dark, not white")
+    }
+
     @Test func cancellingTheLineLimitQuestionPutsTheFormatBack() {
         let panel = NSSavePanel()
         let accessory = ExportAccessoryView(panel: panel, formats: ExportFormatOption.concordance, format: .tsv,
@@ -154,7 +219,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: url) }
         let source = [AnalysisSource.Line(label: "Concordance", value: document.displayName ?? "")] + document.sourceLines
         await viewController.export(.init(url: url, format: .csv, includeInlineAttributes: false, includeSource: true, lineLimit: nil),
-                                    inlineAttributes: [], source: source, title: "Concordance").value
+                                    display: nil, source: source, title: "Concordance").value
         let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\r\n")
         #expect(lines.first?.hasPrefix("Concordance,") == true)
         #expect(lines.contains("Corpus,\(Self.corpus)"))
@@ -171,7 +236,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: url) }
         let source = [AnalysisSource.Line(label: "Concordance", value: document.displayName ?? "")] + document.sourceLines
         await viewController.export(.init(url: url, format: .xlsx, includeInlineAttributes: false, includeSource: true, lineLimit: 5),
-                                    inlineAttributes: [], source: source, title: "Concordance \u{2014} test").value
+                                    display: nil, source: source, title: "Concordance \u{2014} test").value
         let files = try AnalysisSourceTests.unzip(Data(contentsOf: url))
         let sheet = try #require(files["xl/worksheets/sheet1.xml"])
         #expect(sheet.components(separatedBy: "<row ").count - 1 == 6, "the header and 5 lines")

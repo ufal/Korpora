@@ -531,10 +531,10 @@ final class ConcordanceViewController: NSViewController {
         guard let window = view.window else { return }
         ExportPanel.run(in: window, suggestedName: document.corpusName.isEmpty ? "Concordance" : document.corpusName,
                         formats: ExportFormatOption.concordance, formatDefaultsKey: "ExportConcordanceFormat",
-                        inlineAttributes: !document.inlineAttributes.isEmpty, lineCount: document.rowCount) { [weak self] choice in
+                        inlineAttributes: document.attributeDisplay.hasInline, lineCount: document.rowCount) { [weak self] choice in
             guard let self else { return }
             let source = [AnalysisSource.Line(label: "Concordance", value: self.document.displayName)] + self.document.sourceLines
-            self.export(choice, inlineAttributes: choice.includeInlineAttributes ? self.document.inlineAttributes : [],
+            self.export(choice, display: choice.includeInlineAttributes ? self.document.attributeDisplay : nil,
                         source: source, title: window.title)
         }
     }
@@ -544,8 +544,13 @@ final class ConcordanceViewController: NSViewController {
     /// along. `source` goes into the file's metadata, and into the file when the user chose so: rows above a CSV or
     /// tab-separated table, a "Source" sheet in a workbook (which also has it as its Comments, with `title`).
     @discardableResult
-    func export(_ choice: ExportPanel.Choice, inlineAttributes: [String], source: [AnalysisSource.Line],
+    func export(_ choice: ExportPanel.Choice, display: AttributeDisplay?, source: [AnalysisSource.Line],
                 title: String) -> Task<Void, Never> {
+        let nodeCount = nodeNamesForColouring().count
+        let colours = ConcordanceExporter.Colours(
+            match: PassageExporter.hex(AppSettings.shared.matchColor),
+            attribute: PassageExporter.hex(AppSettings.shared.positionalAttributeColor),
+            nodes: nodeCount == 0 ? nil : (0..<nodeCount).map { PassageExporter.hex(NodeColors.color(at: $0)) })
         let url = choice.url
         let count = min(document.rowCount, choice.lineLimit ?? document.rowCount)
         let partial = FileManager.default.temporaryDirectory
@@ -559,10 +564,11 @@ final class ConcordanceViewController: NSViewController {
                     statusLabel.stringValue = "Exporting \(written.formatted()) of \(count.formatted()) lines…"
                 }
                 if choice.format == .xlsx {
-                    let sheet = try XLSXWriter.SheetStream(name: "Concordance", widths: ConcordanceExporter.workbookWidths)
+                    let sheet = try XLSXWriter.SheetStream(name: "Concordance", widths: ConcordanceExporter.workbookWidths,
+                                                           alignments: ConcordanceExporter.workbookAlignments)
                     try sheet.append([ConcordanceExporter.headerCells])
                     try await document.forEachRow(limit: count) { rows in
-                        try sheet.append(ConcordanceExporter.cells(for: rows, inlineAttributes: inlineAttributes))
+                        try sheet.append(ConcordanceExporter.styledCells(for: rows, display: display, colours: colours))
                         progress(rows.count)
                     }
                     try XLSXWriter.write(sheet, then: choice.includeSource ? [TableExporter.sourceSheet(source)] : [],
@@ -576,7 +582,7 @@ final class ConcordanceViewController: NSViewController {
                     let preamble = choice.includeSource ? TableExporter.sourceRows(source, format: format) : ""
                     try handle.write(contentsOf: Data((preamble + ConcordanceExporter.header(format: format)).utf8))
                     try await document.forEachRow(limit: count) { rows in
-                        let text = ConcordanceExporter.lines(for: rows, format: format, inlineAttributes: inlineAttributes)
+                        let text = ConcordanceExporter.lines(for: rows, format: format, display: display)
                         try handle.write(contentsOf: Data(text.utf8))
                         progress(rows.count)
                     }

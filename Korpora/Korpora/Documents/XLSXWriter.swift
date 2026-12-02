@@ -13,11 +13,41 @@ enum XLSXWriter {
     enum Cell: Equatable {
         case text(String)
         case number(Double)
+        /// Text in pieces that look different (rich text).
+        case rich([Run])
+    }
+
+    /// A piece of rich text: bold or not, in a colour (`RRGGBB`) or the default.
+    struct Run: Equatable {
+        var text: String
+        var bold = false
+        var color: String?
+
+        init(_ text: String, bold: Bool = false, color: String? = nil) {
+            self.text = text
+            self.bold = bold
+            self.color = color
+        }
+    }
+
+    /// How a column's cells (not its header) are aligned.
+    enum Alignment: Equatable {
+        case left, center, right
+
+        /// The cell format (`styles`) with this alignment.
+        var style: Int {
+            switch self {
+            case .left: 2
+            case .center: 3
+            case .right: 4
+            }
+        }
     }
 
     struct Sheet {
         var name: String
         var rows: [[Cell]]
+        var alignments: [Alignment?] = []
     }
 
     /// What Excel shows in a workbook's properties.
@@ -96,7 +126,7 @@ enum XLSXWriter {
         for (index, sheet) in sheets.enumerated() {
             let name = "xl/worksheets/sheet\(index + 1).xml"
             switch sheet {
-            case .whole(let whole): entries.append(.data(name, Data(worksheet(whole.rows).utf8)))
+            case .whole(let whole): entries.append(.data(name, Data(worksheet(whole.rows, alignments: whole.alignments).utf8)))
             case .streamed(let stream):
                 entries.append(.deflatedFile(name, stream.url, crc: stream.crc, size: stream.size,
                                              compressedSize: stream.compressedSize))
@@ -123,10 +153,12 @@ enum XLSXWriter {
         private var finished = false
         /// The most rows it takes, the header included.
         let maxRows: Int
+        private let alignments: [Alignment?]
 
-        init(name: String, widths: [Int], maxRows: Int = XLSXWriter.maxRows) throws {
+        init(name: String, widths: [Int], alignments: [Alignment?] = [], maxRows: Int = XLSXWriter.maxRows) throws {
             self.name = name
             self.maxRows = maxRows
+            self.alignments = alignments
             url = FileManager.default.temporaryDirectory.appendingPathComponent("Korpora sheet \(UUID().uuidString).xml")
             FileManager.default.createFile(atPath: url.path, contents: nil)
             handle = try FileHandle(forWritingTo: url)
@@ -144,7 +176,7 @@ enum XLSXWriter {
             guard room > 0 else { return }
             var xml = ""
             for row in rows.prefix(room) {
-                xml += XLSXWriter.row(row, index: rowCount)
+                xml += XLSXWriter.row(row, index: rowCount, alignments: alignments)
                 rowCount += 1
             }
             try write(xml)
@@ -239,29 +271,34 @@ enum XLSXWriter {
             + "</Relationships>"
     }
 
-    /// Two cell formats: 0 plain, 1 bold (the first row).
+    /// Cell formats: 0 plain, 1 bold (the first row), 2-4 aligned left, centre, right (`Alignment.style`).
     private static let styles = header + #"<styleSheet xmlns="\#(main)">"#
         + #"<fonts count="2"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts>"#
         + #"<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>"#
         + #"<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"#
         + #"<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>"#
-        + #"<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>"#
-        + #"<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>"#
+        + #"<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>"#
+        + #"<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>"#
+        + ["left", "center", "right"].map {
+            #"<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="\#($0)"/></xf>"#
+        }.joined()
+        + "</cellXfs>"
         + "</styleSheet>"
 
-    private static func worksheet(_ rows: [[Cell]]) -> String {
+    private static func worksheet(_ rows: [[Cell]], alignments: [Alignment?] = []) -> String {
         header + #"<worksheet xmlns="\#(main)">"# + columns(widths(rows)) + "<sheetData>"
-            + rows.enumerated().map { row($1, index: $0) }.joined()
+            + rows.enumerated().map { row($1, index: $0, alignments: alignments) }.joined()
             + "</sheetData></worksheet>"
     }
 
-    /// Row `index` (from 0; the first is the header, bold).
-    fileprivate static func row(_ cells: [Cell], index: Int) -> String {
+    /// Row `index` (from 0; the first is the header, bold; the others aligned as `alignments` says).
+    fileprivate static func row(_ cells: [Cell], index: Int, alignments: [Alignment?] = []) -> String {
         let r = index + 1
         var xml = #"<row r="\#(r)">"#
         for (columnIndex, cell) in cells.enumerated() {
             let reference = column(columnIndex) + String(r)
-            let style = index == 0 ? #" s="1""# : ""
+            let alignment = alignments.indices.contains(columnIndex) ? alignments[columnIndex] : nil
+            let style = index == 0 ? #" s="1""# : alignment.map { #" s="\#($0.style)""# } ?? ""
             switch cell {
             case .text(let text):
                 guard !text.isEmpty else { continue }
@@ -269,6 +306,17 @@ enum XLSXWriter {
             case .number(let value):
                 guard value.isFinite else { continue }
                 xml += #"<c r="\#(reference)"\#(style)><v>\#(number(value))</v></c>"#
+            case .rich(let runs):
+                guard runs.contains(where: { !$0.text.isEmpty }) else { continue }
+                xml += #"<c r="\#(reference)"\#(style) t="inlineStr"><is>"#
+                for run in runs where !run.text.isEmpty {
+                    // A run's own font has to say everything, or Excel falls back to its default for the rest.
+                    // In the order Excel writes them: b, sz, color, rFont.
+                    xml += "<r><rPr>" + (run.bold ? "<b/>" : "") + #"<sz val="12"/>"#
+                        + (run.color.map { #"<color rgb="FF\#($0)"/>"# } ?? "")
+                        + #"<rFont val="Calibri"/></rPr><t xml:space="preserve">\#(escape(run.text))</t></r>"#
+                }
+                xml += "</is></c>"
             }
         }
         return xml + "</row>"
@@ -286,6 +334,7 @@ enum XLSXWriter {
                 switch cell {
                 case .text(let text): length = text.count
                 case .number(let value): length = number(value).count
+                case .rich(let runs): length = runs.reduce(0) { $0 + $1.text.count }
                 }
                 widths[index] = max(widths[index], min(length + 2, 60))
             }

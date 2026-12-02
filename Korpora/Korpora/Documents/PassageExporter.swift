@@ -35,6 +35,17 @@ enum PassageExporter {
         return try document.data(from: range, documentAttributes: properties)
     }
 
+    /// A colour as `RRGGBB`, as it looks in light mode (for a workbook's styled cells).
+    static func hex(_ colour: NSColor) -> String {
+        var result = "000000"
+        (NSAppearance(named: .aqua) ?? NSAppearance.currentDrawing()).performAsCurrentDrawingAppearance {
+            guard let rgb = colour.usingColorSpace(.sRGB) else { return }
+            func byte(_ value: CGFloat) -> Int { Int((max(0, min(1, value)) * 255).rounded()) }
+            result = String(format: "%02X%02X%02X", byte(rgb.redComponent), byte(rgb.greenComponent), byte(rgb.blueComponent))
+        }
+        return result
+    }
+
     /// Dynamic colours (label colour, accent) as they are in light mode.
     static func fixedColours(_ text: NSAttributedString) -> NSAttributedString {
         let result = NSMutableAttributedString(attributedString: text)

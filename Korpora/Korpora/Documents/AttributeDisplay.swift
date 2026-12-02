@@ -28,6 +28,11 @@ struct AttributeDisplay: Equatable {
         return placements.flatMap { $0.inline + $0.tooltip }.filter { seen.insert($0).inserted }
     }
 
+    /// Whether any part shows an attribute beside its words (what an export includes when asked to).
+    var hasInline: Bool {
+        !match.inline.isEmpty || !(context?.inline.isEmpty ?? true) || nodes.values.contains { !$0.inline.isEmpty }
+    }
+
     /// The same with every attribute `isAvailable` refuses taken out (a corpus that no longer has it).
     func keeping(_ isAvailable: (String) -> Bool) -> AttributeDisplay {
         func keep(_ placement: AttributePlacement) -> AttributePlacement {
