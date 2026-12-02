@@ -52,7 +52,7 @@ final class ConcordanceViewController: NSViewController {
     // never hold more than one entry - `collapseAllExpansions` runs first -
     // so the one-at-a-time default is preserved exactly.
     private var expandedRowIDs: Set<Int> = []
-    private var expandedContexts: [Int: (before: String, match: String, after: String)] = [:]
+    private var expandedContexts: [Int: ConcordanceDocument.ExtendedContextText] = [:]
 
     /// Governs both presentations - see `AppSettings
     /// .allowMultipleExtendedContexts`. Read fresh rather than cached, so
@@ -1093,7 +1093,7 @@ final class ConcordanceViewController: NSViewController {
         let overlay = existing ?? makeOverlayField(in: rowView)
         overlay.attributedStringValue = KWICCellView.extendedContextParagraph(
             before: context.before, match: context.match, after: context.after,
-            language: contextLanguage(context.before + context.match + context.after))
+            language: contextLanguage(context.all), matchNodes: context.matchNodes)
         // Re-applied on every call, not just at creation: the structural
         // attribute column can be shown/hidden or dragged wider at any
         // time, and a recycled overlay carries the previous row's inset.
@@ -1263,7 +1263,7 @@ final class ConcordanceViewController: NSViewController {
         guard AppSettings.shared.extendedContextDisplayMode == .inline else {
             Task { @MainActor in
                 do {
-                    let (before, match, after) = try await document.extendedContext(at: row)
+                    let text = try await document.extendedContext(at: row)
                     let info = try await document.extendedContextInfo(at: row)
                     // Unless several are allowed (6.6a), a new Extended
                     // Context replaces the open one instead of stacking -
@@ -1275,8 +1275,9 @@ final class ConcordanceViewController: NSViewController {
                     if !allowsMultipleExtendedContexts {
                         closeExtendedContextWindows()
                     }
-                    show(ExtendedContextWindowController(info: info, before: before, match: match, after: after, context: self.document.printContext("Extended context"),
-                        language: self.contextLanguage(before + match + after)))
+                    show(ExtendedContextWindowController(
+                        info: info, before: text.before, match: text.match, after: text.after, matchNodes: text.matchNodes,
+                        context: self.document.printContext("Extended context"), language: self.contextLanguage(text.all)))
                 } catch {
                     self.showErrorAlert(error)
                 }
@@ -1335,7 +1336,7 @@ extension ConcordanceViewController: NSTableViewDelegate {
         }
         let paragraph = KWICCellView.extendedContextParagraph(
             before: context.before, match: context.match, after: context.after,
-            language: contextLanguage(context.before + context.match + context.after))
+            language: contextLanguage(context.all), matchNodes: context.matchNodes)
         let available = tableView.bounds.width - overlayLeadingInset() - 8
         let height = KWICCellView.extendedContextHeight(for: paragraph, width: max(available, 100))
         return max(tableView.rowHeight, height + 8)

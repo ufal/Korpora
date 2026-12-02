@@ -52,7 +52,7 @@ The concordance draws the whole match column in one colour and knows nothing of 
 
 ## Not doing
 
-- Colours in the extended-context overlay and in printing/PDF beyond what the table's own drawing gives.
+- Colours in printing/PDF of the table beyond what its own drawing gives.
 - Several metadata columns.
 - Offsets from a node.
 
@@ -74,3 +74,7 @@ The concordance draws the whole match column in one colour and knows nothing of 
   Node a ...) and a "Same as the match" checkbox. Tests: `AttributeDisplayTests`, `NodeColouringTests`.
 - **Not tried by eye yet:** the colours in a real concordance window, the pop-up's room in a narrow window, the popover with
   several nodes. Export still uses the match's inline list for every part.
+- **Extended context** (the inline paragraph and the window) draws the match the same way: `ConcordanceDocument.extendedContext(at:)`
+  also asks the engine for the hit's tokens (`hitNodes`) and returns which word of the match is which node
+  (`ExtendedContextText.matchNodes`); `KWICCellView.styledMatch` colours them, a word between the nodes is plain. Tooltips ("node a")
+  are not there (the text is one field). Tests: `ExtendedContextNodeColouringTests`.

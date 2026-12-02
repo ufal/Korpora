@@ -887,11 +887,37 @@ final class ConcordanceDocument: NSDocument {
 
     /// One hit's match plus much wider surrounding context than its table row shows
     /// (`AppSettings.defaultExtendedContextTokens` each side).
-    func extendedContext(at rowID: Int) async throws -> (before: String, match: String, after: String) {
+    func extendedContext(at rowID: Int) async throws -> ExtendedContextText {
         guard let liveConcordance else { throw AnalysisError.noResultsYet }
         guard rowID >= 0, rowID < rowCount else { throw AnalysisError.noResultsYet }
-        return try await liveConcordance.extendedContext(
-            forViewRow: viewIndex(forRow: rowID), tokens: AppSettings.shared.defaultExtendedContextTokens)
+        let viewRow = viewIndex(forRow: rowID)
+        let text = try await liveConcordance.extendedContext(
+            forViewRow: viewRow, tokens: AppSettings.shared.defaultExtendedContextTokens)
+        // Which words of the match belong to which token of the query, as in the table (docs/concordance-nodes.md):
+        // only for two or more tokens, and only when the hit has one word for each of them.
+        var matchNodes: [Int?] = []
+        let nodes = QueryNodes(initialQuery)
+        if nodes.unsupportedReason == nil, nodes.nodes.count >= 2, nodes.nodes.allSatisfy(\.isPickable),
+           let hit = try? await liveConcordance.hitNodes(forViewRow: viewRow, context: 0, attributes: []),
+           hit.tokens.count == nodes.nodes.count {
+            matchNodes = [Int?](repeating: nil, count: hit.matchRange.count)
+            for (node, token) in hit.tokens.enumerated() {
+                let offset = token.wordIndex - hit.matchRange.lowerBound
+                if matchNodes.indices.contains(offset) { matchNodes[offset] = node }
+            }
+        }
+        return ExtendedContextText(before: text.before, match: text.match, after: text.after, matchNodes: matchNodes)
+    }
+
+    /// The words around one hit, and which token of the query each word of the match matched (empty when that
+    /// isn't known).
+    struct ExtendedContextText {
+        let before: String
+        let match: String
+        let after: String
+        var matchNodes: [Int?] = []
+
+        var all: String { before + match + after }
     }
 
     struct ExtendedContextInfo {

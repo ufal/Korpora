@@ -16,9 +16,10 @@ import KorporaEngine
 /// window belongs to which line.
 final class ExtendedContextWindowController: NSWindowController {
     convenience init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String,
-                     context: [String] = [], language: String? = nil) {
+                     matchNodes: [Int?] = [], context: [String] = [], language: String? = nil) {
         let viewController = ExtendedContextDetailViewController(
-            info: info, before: before, match: match, after: after, context: context, language: language)
+            info: info, before: before, match: match, after: after, matchNodes: matchNodes, context: context,
+            language: language)
         let window = NSWindow(contentViewController: viewController)
         window.setContentSize(NSSize(width: 520, height: 340))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
@@ -32,11 +33,12 @@ private final class ExtendedContextDetailViewController: NSViewController {
     private let attributedText: NSAttributedString
     private let context: [String]
 
-    init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String, context: [String],
-         language: String? = nil) {
+    init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String,
+         matchNodes: [Int?], context: [String], language: String? = nil) {
         self.context = context
         self.info = info
-        attributedText = Self.makeAttributedString(before: before, match: match, after: after, language: language)
+        attributedText = Self.makeAttributedString(
+            before: before, match: match, after: after, matchNodes: matchNodes, language: language)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -100,13 +102,15 @@ private final class ExtendedContextDetailViewController: NSViewController {
         WindowPrinting.run(page, jobTitle: view.window?.title ?? "Extended Context", header: header, in: view.window)
     }
 
-    private static func makeAttributedString(before: String, match: String, after: String, language: String?) -> NSAttributedString {
+    private static func makeAttributedString(
+        before: String, match: String, after: String, matchNodes: [Int?], language: String?
+    ) -> NSAttributedString {
         let result = NSMutableAttributedString()
         if !before.isEmpty {
             result.append(KWICCellView.styledText(before, bold: false, color: .labelColor, language: language))
             result.append(NSAttributedString(string: " ", attributes: [.font: AppSettings.shared.resultsFont]))
         }
-        result.append(KWICCellView.styledText(match, bold: true, color: AppSettings.shared.matchColor, language: language))
+        result.append(KWICCellView.styledMatch(match, nodes: matchNodes, language: language))
         if !after.isEmpty {
             result.append(NSAttributedString(string: " ", attributes: [.font: AppSettings.shared.resultsFont]))
             result.append(KWICCellView.styledText(after, bold: false, color: .labelColor, language: language))

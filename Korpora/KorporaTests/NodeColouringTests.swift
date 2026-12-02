@@ -53,3 +53,31 @@ import KorporaEngine
         #expect(!AppSettings(defaults: defaults).coloursQueryNodes)
     }
 }
+
+/// The extended context (the inline paragraph and the window) colours the words of the match like the table does.
+@MainActor @Suite struct ExtendedContextNodeColouringTests {
+    private func colours(_ text: NSAttributedString, of words: [String]) -> [NSColor?] {
+        let ns = text.string as NSString
+        return words.map { word in
+            let range = ns.range(of: word)
+            return text.attribute(.foregroundColor, at: range.location, effectiveRange: nil) as? NSColor
+        }
+    }
+
+    @Test func eachNodeWordTakesItsColourAndAGapWordIsPlain() {
+        let text = KWICCellView.styledMatch("eats and fish", nodes: [0, nil, 1])
+        #expect(colours(text, of: ["eats", "and", "fish"]) == [NodeColors.color(at: 0), .labelColor, NodeColors.color(at: 1)])
+    }
+
+    @Test func withoutNodesTheWholeMatchHasTheMatchColour() {
+        let text = KWICCellView.styledMatch("eats and fish", nodes: [])
+        #expect(colours(text, of: ["eats", "fish"]) == [AppSettings.shared.matchColor, AppSettings.shared.matchColor])
+    }
+
+    @Test func theParagraphCarriesTheNodeColoursToo() {
+        let paragraph = KWICCellView.extendedContextParagraph(
+            before: "the", match: "cat eats", after: "fish", matchNodes: [1, 0])
+        #expect(colours(paragraph, of: ["cat", "eats"]) == [NodeColors.color(at: 1), NodeColors.color(at: 0)])
+        #expect(colours(paragraph, of: ["the", "fish"]) == [.labelColor, .labelColor])
+    }
+}

@@ -107,7 +107,8 @@ final class KWICCellView: NSTableCellView {
     /// part of a normal sentence rather than as three disconnected
     /// fragments. Lives here (not on the overlay field itself) purely to
     /// reuse this file's font/color conventions.
-    static func extendedContextParagraph(before: String, match: String, after: String, language: String? = nil) -> NSAttributedString {
+    static func extendedContextParagraph(before: String, match: String, after: String, language: String? = nil,
+                                         matchNodes: [Int?] = []) -> NSAttributedString {
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.lineBreakMode = .byWordWrapping
         paragraphStyle.alignment = .left
@@ -122,8 +123,40 @@ final class KWICCellView: NSTableCellView {
             result.append(styledText(text, bold: bold, color: color, paragraphStyle: paragraphStyle, language: language))
         }
         append(before, bold: false, color: .labelColor)
-        append(match, bold: true, color: AppSettings.shared.matchColor)
+        if !match.isEmpty {
+            if result.length > 0 {
+                result.append(NSAttributedString(
+                    string: " ", attributes: [.font: AppSettings.shared.resultsFont, .paragraphStyle: paragraphStyle]))
+            }
+            result.append(styledMatch(match, nodes: matchNodes, paragraphStyle: paragraphStyle, language: language))
+        }
         append(after, bold: false, color: .labelColor)
+        return result
+    }
+
+    /// The match as `styledText` draws it (bold, in the match colour) - or, when its words are known to belong to the
+    /// tokens of a query of two or more and the setting is on, each of those words in its token's colour and a word
+    /// between them as plain context, as in the table's match column (docs/concordance-nodes.md).
+    static func styledMatch(_ match: String, nodes: [Int?], paragraphStyle: NSParagraphStyle? = nil,
+                            language: String? = nil) -> NSAttributedString {
+        let whole = styledText(match, bold: true, color: AppSettings.shared.matchColor,
+                               paragraphStyle: paragraphStyle, language: language)
+        guard AppSettings.shared.coloursQueryNodes, nodes.contains(where: { $0 != nil }) else { return whole }
+        let result = NSMutableAttributedString(attributedString: whole)
+        var location = 0
+        for (index, word) in match.split(separator: " ", omittingEmptySubsequences: true).enumerated() {
+            let range = NSRange(location: location, length: (String(word) as NSString).length)
+            location += range.length + 1
+            if nodes.indices.contains(index), let node = nodes[index] {
+                result.addAttribute(.foregroundColor, value: NodeColors.color(at: node), range: range)
+            } else {
+                result.addAttribute(.foregroundColor, value: NSColor.labelColor, range: range)
+                if let font = result.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont {
+                    result.addAttribute(
+                        .font, value: NSFontManager.shared.convert(font, toNotHaveTrait: .boldFontMask), range: range)
+                }
+            }
+        }
         return result
     }
 
