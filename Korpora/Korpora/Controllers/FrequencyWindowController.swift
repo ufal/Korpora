@@ -129,7 +129,7 @@ final class FrequencyViewController: NSViewController {
     /// File > Export… (`ResultsExporting`): the rows as shown, in their current order, after where they come from.
     @objc func exportResults(_ sender: Any?) {
         let table = shown
-        ExportPanel.runTable(in: view.window, suggestedName: "Frequencies",
+        ExportPanel.runTable(in: view.window, suggestedName: "Frequencies", title: view.window?.title ?? kind,
                              source: origin?.allLines(details) ?? details) { TableExporter.table(table) }
     }
 

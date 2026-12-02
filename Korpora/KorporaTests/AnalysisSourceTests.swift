@@ -94,6 +94,39 @@ import KorporaEngine
         #expect(noSource["xl/worksheets/sheet2.xml"] == nil)
     }
 
+    @Test func aWorkbookHasTitleAndCommentsInItsProperties() throws {
+        let data = try ExportPanel.data(TableExporter.table(table), name: "Frequencies", format: .xlsx, source: [],
+                                        properties: .init(title: "Frequencies: lemma \u{2014} Untitled 3",
+                                                          description: lines.map(\.text).joined(separator: "\n")))
+        let files = try Self.unzip(data)
+        let core = try #require(files["docProps/core.xml"])
+        #expect(core.contains("<dc:title>Frequencies: lemma \u{2014} Untitled 3</dc:title>"))
+        #expect(core.contains("<dc:description>Corpus: cats\nQuery: [lemma=&quot;cat&quot;]\nHits: 5 hits</dc:description>"))
+        #expect(core.contains("<dc:creator>Korpora</dc:creator>"))
+        #expect(files["[Content_Types].xml"]?.contains("/docProps/core.xml") == true)
+        #expect(files["_rels/.rels"]?.contains("docProps/core.xml") == true)
+        #expect(files["xl/worksheets/sheet2.xml"] == nil, "no Source sheet when it was left out")
+    }
+
+    @Test func aStreamedSheetStopsAtItsLimitAndPacksIntoAWorkbook() throws {
+        let sheet = try XLSXWriter.SheetStream(name: "Concordance", widths: ConcordanceExporter.workbookWidths, maxRows: 4)
+        try sheet.append([ConcordanceExporter.headerCells])
+        for chunk in 0..<3 {
+            try sheet.append([[.number(0), .text("left \(chunk)"), .text("cat"), .text("right")],
+                              [.number(1), .text("a<b"), .text("cat"), .text("")]])
+        }
+        #expect(sheet.rowCount == 4)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("korpora-\(UUID().uuidString).xlsx")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try XLSXWriter.write(sheet, then: [TableExporter.sourceSheet(lines)],
+                             properties: .init(title: "Concordance", description: "x"), to: url)
+        let files = try Self.unzip(Data(contentsOf: url))
+        let xml = try #require(files["xl/worksheets/sheet1.xml"])
+        #expect(xml.components(separatedBy: "<row ").count - 1 == 4)
+        #expect(xml.contains("<cols>") && xml.contains("a&lt;b") && xml.hasSuffix("</sheetData></worksheet>"))
+        #expect(files["xl/worksheets/sheet2.xml"]?.contains("Corpus") == true)
+    }
+
     @Test func zipChecksumsAndColumnNames() {
         #expect(StoredZip.crc32(Data("123456789".utf8)) == 0xCBF4_3926)
         #expect([0, 25, 26, 51, 52, 701, 702].map(XLSXWriter.column) == ["A", "Z", "AA", "AZ", "BA", "ZZ", "AAA"])
@@ -128,7 +161,7 @@ import KorporaEngine
         #expect(ExportMetadata.whereFroms(of: url) == lines.map(\.text))
     }
 
-    /// The entries of a stored ZIP (what `StoredZip` writes), as text.
+    /// The entries of the ZIP `StoredZip` writes (deflated), as text, each checked against its checksum.
     static func unzip(_ data: Data) throws -> [String: String] {
         var files: [String: String] = [:]
         var offset = 0
@@ -136,14 +169,16 @@ import KorporaEngine
         func u16(_ at: Int) -> Int { Int(bytes[at]) | Int(bytes[at + 1]) << 8 }
         func u32(_ at: Int) -> Int { u16(at) | u16(at + 2) << 16 }
         while offset + 30 <= bytes.count, u32(offset) == 0x0403_4B50 {
-            #expect(u16(offset + 8) == 0, "stored")
-            let size = u32(offset + 18), nameLength = u16(offset + 26), extra = u16(offset + 28)
+            #expect(u16(offset + 8) == 8, "deflated")
+            let compressed = u32(offset + 18), size = u32(offset + 22)
+            let nameLength = u16(offset + 26), extra = u16(offset + 28)
             let name = String(decoding: bytes[(offset + 30)..<(offset + 30 + nameLength)], as: UTF8.self)
             let start = offset + 30 + nameLength + extra
-            let content = Data(bytes[start..<(start + size)])
+            let content = try (Data(bytes[start..<(start + compressed)]) as NSData).decompressed(using: .zlib) as Data
+            #expect(content.count == size, "\(name)")
             #expect(StoredZip.crc32(content) == UInt32(u32(offset + 14)), "\(name)")
             files[name] = String(decoding: content, as: UTF8.self)
-            offset = start + size
+            offset = start + compressed
         }
         return files
     }

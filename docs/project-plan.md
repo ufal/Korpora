@@ -4783,14 +4783,28 @@ them). It is used in five places:
   box may not show it - Finder keeps those itself, and writing there would mean scripting Finder, with an Automation prompt). Extended
   attributes don't survive every copy (mail, some archivers, git, other systems), so they don't replace the rows.
 
-**Formats.** Tables (frequencies, collocations): CSV, Tab-Separated Text and **Excel Workbook (.xlsx)**, written by `XLSXWriter`
-(no library: inline strings, a bold first row, column widths, numbers as numbers so "007" stays text and counts sum; a ZIP of stored
-entries, `StoredZip`). Numbers and LibreOffice open it; Pages has no table format of its own another app can write. A concordance stays
-CSV/TSV: it is written a chunk at a time and can have millions of lines, more than a sheet holds (1,048,576); a workbook for it would
-need a streaming writer. **Extended Context** now has Export… too: Plain Text, Rich Text (RTF) and Word (.docx) (`PassageExporter`;
+**Formats.** Tables (frequencies, collocations) and concordances: CSV, Tab-Separated Text and **Excel Workbook (.xlsx)**, written by
+`XLSXWriter` (no library: inline strings, a bold first row, column widths, numbers as numbers so "007" stays text and counts sum; a
+ZIP deflated with Apple's Compression framework, `StoredZip`/`Deflater`). Like RTF and Word, a workbook carries its **document
+properties** (Excel's File > Properties): Title (the window's title), Comments (`dc:description`: the source lines), Author
+"Korpora", Created - in every workbook, whether or not the Source sheet is there. Numbers and LibreOffice open .xlsx. **Numbers'
+own format can't be written**: `.numbers` is Apple's closed binary IWA format (not XML since 2013, no published spec); Numbers opens
+.xlsx, so the workbook covers it. Pages has no table format another app can write either.
+
+**A concordance as a workbook.** It is written a chunk of rows at a time (`XLSXWriter.SheetStream`, deflated into a temporary file
+as it goes, then packed), so a million lines never sit in memory: 1,048,576 rows of test text took 4.5 s and made 20 MB (372 MB
+before deflating). A sheet holds 1,048,576 rows, so 1,048,575 lines under the header. **The limit, the Mac way:** picking Excel
+Workbook in the Export panel for more lines than that asks, in a sheet on the panel, "Export only the first 1,048,575 lines?" (how
+many would be left out; CSV and tab-separated text hold them all), with **Export First 1,048,575** and **Cancel**; Cancel puts the
+format pop-up back. A remembered workbook format isn't chosen on its own for a result that big (the panel opens on CSV), so the
+question only comes when the user picks it. The status line counts to the limit, and only that many lines are read
+(`ConcordanceDocument.forEachRow(limit:)`). Formats are remembered separately for concordances, tables and passages.
+
+**Extended Context** now has Export… too: Plain Text, Rich Text (RTF) and Word (.docx) (`PassageExporter`;
 the match and node colours kept, fixed as in light mode so no white text on a white page; RTF and Word also carry the title and the
-source in their document properties). Verified: the workbook passes Python's `zipfile` check and macOS's Quick Look renders it (bold
-header, numbers right-aligned, escaping intact); not yet opened in Excel or Numbers by hand.
+source in their document properties). Verified: workbooks pass Python's `zipfile` check (every entry inflated and its CRC checked,
+also at the full 1,048,576 rows) and macOS's Quick Look renders them (bold header, numbers right-aligned, escaping intact); not yet
+opened in Excel or Numbers by hand.
 
 Tests: `AnalysisSourceTests` (source lines, titles following a rename, the header, CSV rows, the workbook's sheets and cells, RTF/Word
 read back, the extended attribute), `ExportPanelTests`.

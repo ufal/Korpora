@@ -52,9 +52,10 @@ import UniformTypeIdentifiers
         #expect(panel.allowedContentTypes.first?.preferredFilenameExtension == "xlsx")
     }
 
-    @Test func tablesOfferAWorkbookButAConcordanceDoesNot() {
+    @Test func tablesAndConcordancesOfferAWorkbook() {
         #expect(ExportFormatOption.tables == [.csv, .tsv, .xlsx])
-        #expect(ExportFormatOption.concordance == [.csv, .tsv])
+        #expect(ExportFormatOption.concordance == [.csv, .tsv, .xlsx])
+        #expect(ExportFormatOption.xlsx.maxLines == 1_048_575, "a sheet's rows, less the header")
         #expect(ExportFormatOption.text.map { $0.contentType.preferredFilenameExtension } == ["txt", "rtf", "docx"])
     }
 
@@ -79,7 +80,30 @@ import UniformTypeIdentifiers
         #expect(ExportPanel.lastFormat(of: ExportFormatOption.tables, defaultsKey: key) == .csv)
         UserDefaults.standard.set("xlsx", forKey: key)
         #expect(ExportPanel.lastFormat(of: ExportFormatOption.tables, defaultsKey: key) == .xlsx)
-        #expect(ExportPanel.lastFormat(of: ExportFormatOption.concordance, defaultsKey: key) == .csv, "not one of these: the first")
+        #expect(ExportPanel.lastFormat(of: ExportFormatOption.text, defaultsKey: key) == .plainText, "not one of these: the first")
+    }
+
+    @Test func aRememberedWorkbookIsNotChosenForMoreLinesThanItHolds() {
+        let key = "ExportPanelTests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        UserDefaults.standard.set("xlsx", forKey: key)
+        #expect(ExportPanel.lastFormat(of: ExportFormatOption.concordance, defaultsKey: key, lineCount: 1_000) == .xlsx)
+        #expect(ExportPanel.lastFormat(of: ExportFormatOption.concordance, defaultsKey: key, lineCount: 2_000_000) == .csv)
+    }
+
+    @Test func pickingAWorkbookForTooManyLinesAsksAndLimits() {
+        let few = ExportAccessoryView(panel: NSSavePanel(), formats: ExportFormatOption.concordance, format: .xlsx,
+                                      includeSource: true, inlineAttributes: nil, lineCount: 1_000)
+        #expect(few.lineLimit == nil)
+        let many = ExportAccessoryView(panel: NSSavePanel(), formats: ExportFormatOption.concordance, format: .csv,
+                                       includeSource: true, inlineAttributes: nil, lineCount: 2_000_000)
+        #expect(many.lineLimit == nil, "CSV holds them all")
+        many.formatPopUp.selectItem(at: 2)
+        #expect(many.lineLimit == 1_048_575)
+        let alert = ExportAccessoryView.truncationAlert(format: .xlsx, limit: 1_048_575, lineCount: 2_000_000)
+        #expect(alert.messageText == "Export only the first \(1_048_575.formatted()) lines?")
+        #expect(alert.informativeText.contains((2_000_000 - 1_048_575).formatted()))
+        #expect(alert.buttons.map(\.title) == ["Export First \(1_048_575.formatted())", "Cancel"])
     }
 
     @Test func sourceInformationIsOnUnlessTurnedOff() {

@@ -47,6 +47,22 @@ enum ConcordanceExporter {
                             format: format)
     }
 
+    /// The heading row of a workbook (`header` as cells).
+    static let headerCells: [XLSXWriter.Cell] = ["Group", "Left", "Match", "Right"].map { .text($0) }
+
+    /// Column widths for a workbook: the context columns wide, the match narrower.
+    static let workbookWidths = [8, 50, 24, 50]
+
+    /// Rows as workbook cells (the group a number).
+    static func cells(for rows: [ConcordanceRow], inlineAttributes: [String] = []) -> [[XLSXWriter.Cell]] {
+        rows.map { row in
+            [.number(Double(row.group)),
+             .text(text(for: row.line.leftTokens, inlineAttributes: inlineAttributes)),
+             .text(text(for: row.line.kwicTokens, inlineAttributes: inlineAttributes)),
+             .text(text(for: row.line.rightTokens, inlineAttributes: inlineAttributes))]
+        }
+    }
+
     private static func text(for tokens: [KWICToken], inlineAttributes: [String]) -> String {
         guard !inlineAttributes.isEmpty else {
             return tokens.map(\.word).joined(separator: " ")

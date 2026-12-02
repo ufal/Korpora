@@ -1,8 +1,14 @@
+import Compression
 import Foundation
 
 /// A minimal Excel workbook (.xlsx, Office Open XML) for File > Export…: one sheet per table, the first row bold,
-/// numbers as numbers. Excel, Numbers and LibreOffice open it. Text cells are inline (no shared-string table), and
-/// the package is a ZIP of stored (uncompressed) entries - both valid, and no library needed.
+/// numbers as numbers, columns as wide as their contents, and the document properties Excel shows in File > Properties
+/// (title, and the source as Comments). Excel, Numbers and LibreOffice open it. Text cells are inline (no shared-string
+/// table), and the package is a ZIP of deflated entries (Apple's Compression framework) - no library needed.
+///
+/// A sheet is either built whole (`Sheet`, for a table of results) or written a chunk of rows at a time to a
+/// temporary file (`SheetStream`, for a concordance of up to a million lines), and the workbook is then written
+/// straight to its file.
 enum XLSXWriter {
     enum Cell: Equatable {
         case text(String)
@@ -12,6 +18,14 @@ enum XLSXWriter {
     struct Sheet {
         var name: String
         var rows: [[Cell]]
+    }
+
+    /// What Excel shows in a workbook's properties.
+    struct Properties {
+        var title: String
+        /// Shown as Comments (Excel) or Description: the source lines.
+        var description: String
+        var created = Date()
     }
 
     /// Excel's row limit, the header included.
@@ -25,8 +39,37 @@ enum XLSXWriter {
         }
     }
 
-    static func data(_ sheets: [Sheet]) throws -> Data {
+    /// A workbook of `sheets`, in memory.
+    static func data(_ sheets: [Sheet], properties: Properties? = nil) throws -> Data {
         for sheet in sheets where sheet.rows.count > maxRows { throw TooManyRows(rows: sheet.rows.count) }
+        var data = Data()
+        try write(sheets.map { .whole($0) }, properties: properties) { data.append($0) }
+        return data
+    }
+
+    /// A workbook whose first sheet was written as `stream` (finished here), then `sheets`, written to `url`.
+    static func write(_ stream: SheetStream, then sheets: [Sheet], properties: Properties?, to url: URL) throws {
+        try stream.finish()
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: url)
+        defer { try? handle.close() }
+        try write([.streamed(stream)] + sheets.map { .whole($0) }, properties: properties) { try handle.write(contentsOf: $0) }
+        try handle.close()
+    }
+
+    private enum SheetSource {
+        case whole(Sheet)
+        case streamed(SheetStream)
+
+        var name: String {
+            switch self {
+            case .whole(let sheet): sheet.name
+            case .streamed(let stream): stream.name
+            }
+        }
+    }
+
+    private static func write(_ sheets: [SheetSource], properties: Properties?, to sink: (Data) throws -> Void) throws {
         var names: [String] = []
         for sheet in sheets {
             var name = sheetName(sheet.name)
@@ -37,41 +80,149 @@ enum XLSXWriter {
             }
             names.append(name)
         }
-        var files: [(String, Data)] = [
-            ("[Content_Types].xml", Data(contentTypes(sheets.count).utf8)),
-            ("_rels/.rels", Data(rootRelationships.utf8)),
-            ("xl/workbook.xml", Data(workbook(names).utf8)),
-            ("xl/_rels/workbook.xml.rels", Data(workbookRelationships(sheets.count).utf8)),
-            ("xl/styles.xml", Data(styles.utf8)),
+        var entries: [StoredZip.Entry] = [
+            .data("[Content_Types].xml", Data(contentTypes(sheets.count, properties: properties != nil).utf8)),
+            .data("_rels/.rels", Data(rootRelationships(properties: properties != nil).utf8)),
+        ]
+        if let properties {
+            entries.append(.data("docProps/core.xml", Data(coreProperties(properties).utf8)))
+            entries.append(.data("docProps/app.xml", Data(appProperties.utf8)))
+        }
+        entries += [
+            .data("xl/workbook.xml", Data(workbook(names).utf8)),
+            .data("xl/_rels/workbook.xml.rels", Data(workbookRelationships(sheets.count).utf8)),
+            .data("xl/styles.xml", Data(styles.utf8)),
         ]
         for (index, sheet) in sheets.enumerated() {
-            files.append(("xl/worksheets/sheet\(index + 1).xml", Data(worksheet(sheet.rows).utf8)))
+            let name = "xl/worksheets/sheet\(index + 1).xml"
+            switch sheet {
+            case .whole(let whole): entries.append(.data(name, Data(worksheet(whole.rows).utf8)))
+            case .streamed(let stream):
+                entries.append(.deflatedFile(name, stream.url, crc: stream.crc, size: stream.size,
+                                             compressedSize: stream.compressedSize))
+            }
         }
-        return StoredZip.archive(files)
+        try StoredZip.write(entries, to: sink)
+    }
+
+    // MARK: A sheet written a chunk at a time
+
+    /// A worksheet written to a temporary file as rows arrive, deflated as it goes, its column widths given up front
+    /// (they come before the rows in the file). The first row is the header (bold). `finish` closes it; the file is
+    /// removed when this goes.
+    final class SheetStream {
+        let name: String
+        let url: URL
+        private let handle: FileHandle
+        private let deflater = Deflater()
+        private(set) var rowCount = 0
+        private var crcState = StoredZip.crcStart
+        /// Bytes of XML, and of the deflated file.
+        private(set) var size = 0
+        private(set) var compressedSize = 0
+        private var finished = false
+        /// The most rows it takes, the header included.
+        let maxRows: Int
+
+        init(name: String, widths: [Int], maxRows: Int = XLSXWriter.maxRows) throws {
+            self.name = name
+            self.maxRows = maxRows
+            url = FileManager.default.temporaryDirectory.appendingPathComponent("Korpora sheet \(UUID().uuidString).xml")
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            handle = try FileHandle(forWritingTo: url)
+            try write(XLSXWriter.header + #"<worksheet xmlns="\#(XLSXWriter.main)">"# + XLSXWriter.columns(widths) + "<sheetData>")
+        }
+
+        deinit {
+            try? handle.close()
+            try? FileManager.default.removeItem(at: url)
+        }
+
+        /// Rows that fit: at most `maxRows` in all; the rest are left out (the caller asked first).
+        func append(_ rows: [[Cell]]) throws {
+            let room = maxRows - rowCount
+            guard room > 0 else { return }
+            var xml = ""
+            for row in rows.prefix(room) {
+                xml += XLSXWriter.row(row, index: rowCount)
+                rowCount += 1
+            }
+            try write(xml)
+        }
+
+        var crc: UInt32 { crcState ^ 0xFFFF_FFFF }
+
+        func finish() throws {
+            guard !finished else { return }
+            finished = true
+            try write("</sheetData></worksheet>")
+            try output(deflater.finish())
+            try handle.close()
+        }
+
+        private func write(_ text: String) throws {
+            let data = Data(text.utf8)
+            crcState = StoredZip.crcUpdate(crcState, data)
+            size += data.count
+            try output(deflater.process(data))
+        }
+
+        private func output(_ data: Data) throws {
+            compressedSize += data.count
+            try handle.write(contentsOf: data)
+        }
     }
 
     // MARK: Parts
 
-    private static let header = #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"# + "\n"
-    private static let main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    fileprivate static let header = #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"# + "\n"
+    fileprivate static let main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     private static let relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    private static let packageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships"
 
-    private static func contentTypes(_ count: Int) -> String {
+    private static func contentTypes(_ count: Int, properties: Bool) -> String {
         header + #"<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">"#
             + #"<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>"#
             + #"<Default Extension="xml" ContentType="application/xml"/>"#
             + #"<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>"#
             + #"<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>"#
+            + (properties
+                ? #"<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>"#
+                    + #"<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>"#
+                : "")
             + (1...max(count, 1)).map {
                 #"<Override PartName="/xl/worksheets/sheet\#($0).xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>"#
             }.joined()
             + "</Types>"
     }
 
-    private static let rootRelationships = header
-        + #"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#
-        + #"<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>"#
-        + "</Relationships>"
+    private static func rootRelationships(properties: Bool) -> String {
+        header + #"<Relationships xmlns="\#(packageRelationships)">"#
+            + #"<Relationship Id="rId1" Type="\#(relationships)/officeDocument" Target="xl/workbook.xml"/>"#
+            + (properties
+                ? #"<Relationship Id="rId2" Type="\#(packageRelationships)/metadata/core-properties" Target="docProps/core.xml"/>"#
+                    + #"<Relationship Id="rId3" Type="\#(relationships)/extended-properties" Target="docProps/app.xml"/>"#
+                : "")
+            + "</Relationships>"
+    }
+
+    /// Title, Comments (the source), Author and Created, as Excel's File > Properties shows them.
+    private static func coreProperties(_ properties: Properties) -> String {
+        let created = ISO8601DateFormatter().string(from: properties.created)
+        return header
+            + #"<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" "#
+            + #"xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" "#
+            + #"xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">"#
+            + "<dc:title>\(escape(properties.title))</dc:title>"
+            + "<dc:description>\(escape(properties.description))</dc:description>"
+            + "<dc:creator>Korpora</dc:creator>"
+            + #"<dcterms:created xsi:type="dcterms:W3CDTF">\#(created)</dcterms:created>"#
+            + "</cp:coreProperties>"
+    }
+
+    private static let appProperties = header
+        + #"<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">"#
+        + "<Application>Korpora</Application></Properties>"
 
     private static func workbook(_ names: [String]) -> String {
         header + #"<workbook xmlns="\#(main)" xmlns:r="\#(relationships)"><sheets>"#
@@ -80,7 +231,7 @@ enum XLSXWriter {
     }
 
     private static func workbookRelationships(_ count: Int) -> String {
-        header + #"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#
+        header + #"<Relationships xmlns="\#(packageRelationships)">"#
             + (1...max(count, 1)).map {
                 #"<Relationship Id="rId\#($0)" Type="\#(relationships)/worksheet" Target="worksheets/sheet\#($0).xml"/>"#
             }.joined()
@@ -99,33 +250,35 @@ enum XLSXWriter {
         + "</styleSheet>"
 
     private static func worksheet(_ rows: [[Cell]]) -> String {
-        var xml = header + #"<worksheet xmlns="\#(main)">"# + columns(rows) + "<sheetData>"
-        for (rowIndex, row) in rows.enumerated() {
-            let r = rowIndex + 1
-            xml += #"<row r="\#(r)">"#
-            for (columnIndex, cell) in row.enumerated() {
-                let reference = column(columnIndex) + String(r)
-                let style = rowIndex == 0 ? #" s="1""# : ""
-                switch cell {
-                case .text(let text):
-                    guard !text.isEmpty else { continue }
-                    xml += #"<c r="\#(reference)"\#(style) t="inlineStr"><is><t xml:space="preserve">\#(escape(text))</t></is></c>"#
-                case .number(let value):
-                    guard value.isFinite else { continue }
-                    xml += #"<c r="\#(reference)"\#(style)><v>\#(number(value))</v></c>"#
-                }
+        header + #"<worksheet xmlns="\#(main)">"# + columns(widths(rows)) + "<sheetData>"
+            + rows.enumerated().map { row($1, index: $0) }.joined()
+            + "</sheetData></worksheet>"
+    }
+
+    /// Row `index` (from 0; the first is the header, bold).
+    fileprivate static func row(_ cells: [Cell], index: Int) -> String {
+        let r = index + 1
+        var xml = #"<row r="\#(r)">"#
+        for (columnIndex, cell) in cells.enumerated() {
+            let reference = column(columnIndex) + String(r)
+            let style = index == 0 ? #" s="1""# : ""
+            switch cell {
+            case .text(let text):
+                guard !text.isEmpty else { continue }
+                xml += #"<c r="\#(reference)"\#(style) t="inlineStr"><is><t xml:space="preserve">\#(escape(text))</t></is></c>"#
+            case .number(let value):
+                guard value.isFinite else { continue }
+                xml += #"<c r="\#(reference)"\#(style)><v>\#(number(value))</v></c>"#
             }
-            xml += "</row>"
         }
-        return xml + "</sheetData></worksheet>"
+        return xml + "</row>"
     }
 
     // MARK: Pieces
 
     /// Each column as wide as its longest value (in characters, as Excel counts width), within reason.
-    private static func columns(_ rows: [[Cell]]) -> String {
+    static func widths(_ rows: [[Cell]]) -> [Int] {
         let count = rows.map(\.count).max() ?? 0
-        guard count > 0 else { return "" }
         var widths = [Int](repeating: 6, count: count)
         for row in rows.prefix(5_000) {
             for (index, cell) in row.enumerated() {
@@ -137,6 +290,11 @@ enum XLSXWriter {
                 widths[index] = max(widths[index], min(length + 2, 60))
             }
         }
+        return widths
+    }
+
+    fileprivate static func columns(_ widths: [Int]) -> String {
+        guard !widths.isEmpty else { return "" }
         return "<cols>" + widths.enumerated().map { #"<col min="\#($0 + 1)" max="\#($0 + 1)" width="\#($1)" customWidth="1"/>"# }
             .joined() + "</cols>"
     }
@@ -183,42 +341,85 @@ enum XLSXWriter {
     }
 }
 
-/// A ZIP archive of stored (uncompressed) entries: what an .xlsx package needs, with nothing to link against.
+/// A ZIP archive for an .xlsx package, with nothing to link against: entries deflated (method 8) with Apple's
+/// Compression framework, whose ZLIB is raw DEFLATE as ZIP has it. An entry is data in memory (deflated here), or a
+/// file already deflated whose checksum and sizes are known (copied in pieces, never loaded whole). Without ZIP64, so
+/// each entry and the whole archive stay under 4 GB.
 enum StoredZip {
+    enum Entry {
+        case data(String, Data)
+        case deflatedFile(String, URL, crc: UInt32, size: Int, compressedSize: Int)
+    }
+
+    struct TooLarge: LocalizedError {
+        var errorDescription: String? { "The file would be larger than 4 GB. Export it as CSV or tab-separated text instead." }
+    }
+
     static func archive(_ files: [(name: String, data: Data)]) -> Data {
         var archive = Data()
+        try? write(files.map { .data($0.name, $0.data) }) { archive.append($0) }
+        return archive
+    }
+
+    static func write(_ entries: [Entry], to sink: (Data) throws -> Void) throws {
+        var offset = 0
         var central = Data()
+        func put(_ data: Data) throws {
+            try sink(data)
+            offset += data.count
+        }
         // 1 January 1980, the earliest MS-DOS date.
         let time: UInt16 = 0, date: UInt16 = (1 << 5) | 1
-        for (name, data) in files {
+        for entry in entries {
+            let name: String, crc: UInt32, size: Int, compressedSize: Int
+            var deflated: Data?
+            switch entry {
+            case .data(let entryName, let data):
+                let compressed = Deflater.deflate(data)
+                deflated = compressed
+                (name, crc, size, compressedSize) = (entryName, crc32(data), data.count, compressed.count)
+            case .deflatedFile(let entryName, _, let fileCRC, let fileSize, let fileCompressed):
+                (name, crc, size, compressedSize) = (entryName, fileCRC, fileSize, fileCompressed)
+            }
+            guard size < Int(UInt32.max), compressedSize < Int(UInt32.max), offset < Int(UInt32.max) else { throw TooLarge() }
             let nameBytes = Data(name.utf8)
-            let crc = crc32(data)
-            let offset = UInt32(archive.count)
-            archive.append(le32(0x0403_4B50))
-            archive.append(le16(20)); archive.append(le16(0x0800)); archive.append(le16(0))
-            archive.append(le16(time)); archive.append(le16(date))
-            archive.append(le32(crc)); archive.append(le32(UInt32(data.count))); archive.append(le32(UInt32(data.count)))
-            archive.append(le16(UInt16(nameBytes.count))); archive.append(le16(0))
-            archive.append(nameBytes)
-            archive.append(data)
+            let start = UInt32(offset)
+            func header(_ data: inout Data) {
+                data.append(le16(0x0800)); data.append(le16(8))
+                data.append(le16(time)); data.append(le16(date))
+                data.append(le32(crc)); data.append(le32(UInt32(compressedSize))); data.append(le32(UInt32(size)))
+                data.append(le16(UInt16(nameBytes.count))); data.append(le16(0))
+            }
+            var local = Data()
+            local.append(le32(0x0403_4B50)); local.append(le16(20))
+            header(&local)
+            local.append(nameBytes)
+            try put(local)
+            switch entry {
+            case .data:
+                try put(deflated ?? Data())
+            case .deflatedFile(_, let url, _, _, _):
+                let handle = try FileHandle(forReadingFrom: url)
+                defer { try? handle.close() }
+                while let chunk = try handle.read(upToCount: 4 << 20), !chunk.isEmpty { try put(chunk) }
+            }
 
-            central.append(le32(0x0201_4B50))
-            central.append(le16(20)); central.append(le16(20)); central.append(le16(0x0800)); central.append(le16(0))
-            central.append(le16(time)); central.append(le16(date))
-            central.append(le32(crc)); central.append(le32(UInt32(data.count))); central.append(le32(UInt32(data.count)))
-            central.append(le16(UInt16(nameBytes.count))); central.append(le16(0)); central.append(le16(0))
-            central.append(le16(0)); central.append(le16(0)); central.append(le32(0))
-            central.append(le32(offset))
+            central.append(le32(0x0201_4B50)); central.append(le16(20)); central.append(le16(20))
+            header(&central)
+            central.append(le16(0)); central.append(le16(0)); central.append(le16(0)); central.append(le32(0))
+            central.append(le32(start))
             central.append(nameBytes)
         }
-        let centralOffset = UInt32(archive.count)
-        archive.append(central)
-        archive.append(le32(0x0605_4B50))
-        archive.append(le16(0)); archive.append(le16(0))
-        archive.append(le16(UInt16(files.count))); archive.append(le16(UInt16(files.count)))
-        archive.append(le32(UInt32(central.count))); archive.append(le32(centralOffset))
-        archive.append(le16(0))
-        return archive
+        guard offset < Int(UInt32.max) else { throw TooLarge() }
+        let centralOffset = UInt32(offset)
+        try put(central)
+        var end = Data()
+        end.append(le32(0x0605_4B50))
+        end.append(le16(0)); end.append(le16(0))
+        end.append(le16(UInt16(entries.count))); end.append(le16(UInt16(entries.count)))
+        end.append(le32(UInt32(central.count))); end.append(le32(centralOffset))
+        end.append(le16(0))
+        try put(end)
     }
 
     private static let table: [UInt32] = (0..<256).map { n -> UInt32 in
@@ -227,12 +428,69 @@ enum StoredZip {
         return c
     }
 
-    static func crc32(_ data: Data) -> UInt32 {
-        var crc: UInt32 = 0xFFFF_FFFF
-        for byte in data { crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
-        return crc ^ 0xFFFF_FFFF
+    static let crcStart: UInt32 = 0xFFFF_FFFF
+
+    /// The running state of a CRC-32 after `data`; the checksum is the last state `^ 0xFFFFFFFF`.
+    static func crcUpdate(_ state: UInt32, _ data: Data) -> UInt32 {
+        var crc = state
+        data.withUnsafeBytes { buffer in
+            for byte in buffer { crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
+        }
+        return crc
     }
+
+    static func crc32(_ data: Data) -> UInt32 { crcUpdate(crcStart, data) ^ 0xFFFF_FFFF }
 
     private static func le16(_ value: UInt16) -> Data { withUnsafeBytes(of: value.littleEndian) { Data($0) } }
     private static func le32(_ value: UInt32) -> Data { withUnsafeBytes(of: value.littleEndian) { Data($0) } }
+}
+
+/// Raw DEFLATE (RFC 1951) a piece at a time, with the Compression framework's streaming API.
+final class Deflater {
+    private let stream = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
+    private let bufferSize = 1 << 16
+    private let buffer: UnsafeMutablePointer<UInt8>
+    private var open = false
+
+    init() {
+        buffer = .allocate(capacity: bufferSize)
+        open = compression_stream_init(stream, COMPRESSION_STREAM_ENCODE, COMPRESSION_ZLIB) == COMPRESSION_STATUS_OK
+    }
+
+    deinit {
+        if open { compression_stream_destroy(stream) }
+        stream.deallocate()
+        buffer.deallocate()
+    }
+
+    /// The deflated bytes `data` makes ready (possibly none yet).
+    func process(_ data: Data) -> Data { run(data, finalize: false) }
+
+    /// The rest, ending the stream.
+    func finish() -> Data { run(Data(), finalize: true) }
+
+    /// All of `data`, deflated.
+    static func deflate(_ data: Data) -> Data {
+        let deflater = Deflater()
+        return deflater.process(data) + deflater.finish()
+    }
+
+    private func run(_ data: Data, finalize: Bool) -> Data {
+        guard open else { return Data() }
+        var output = Data()
+        data.withUnsafeBytes { (input: UnsafeRawBufferPointer) in
+            stream.pointee.src_ptr = input.bindMemory(to: UInt8.self).baseAddress ?? UnsafePointer(buffer)
+            stream.pointee.src_size = input.count
+            while true {
+                stream.pointee.dst_ptr = buffer
+                stream.pointee.dst_size = bufferSize
+                let status = compression_stream_process(stream, finalize ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue) : 0)
+                output.append(buffer, count: bufferSize - stream.pointee.dst_size)
+                if status == COMPRESSION_STATUS_END || status == COMPRESSION_STATUS_ERROR { break }
+                // Not finalizing: done once the input is used and the output buffer wasn't filled.
+                if !finalize, stream.pointee.src_size == 0, stream.pointee.dst_size > 0 { break }
+            }
+        }
+        return output
+    }
 }

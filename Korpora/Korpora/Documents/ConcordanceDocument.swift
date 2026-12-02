@@ -300,12 +300,14 @@ final class ConcordanceDocument: NSDocument {
     }
 
     /// Every row in order, in chunks, for exporting: nothing is kept.
-    func forEachRow(chunkSize: Int = 2_000, _ body: ([ConcordanceRow]) throws -> Void) async throws {
+    /// `limit`: only the first that many rows.
+    func forEachRow(chunkSize: Int = 2_000, limit: Int? = nil, _ body: ([ConcordanceRow]) throws -> Void) async throws {
         guard let source = rowSource else { return }
+        let end = min(source.count, limit ?? source.count)
         var start = 0
-        while start < source.count {
+        while start < end {
             try Task.checkCancellation()
-            let rows = try await Self.fetchRows(start..<min(start + chunkSize, source.count), from: source)
+            let rows = try await Self.fetchRows(start..<min(start + chunkSize, end), from: source)
             try body(rows)
             start += chunkSize
         }

@@ -524,45 +524,62 @@ final class ConcordanceViewController: NSViewController {
         }
     }
 
-    /// File > Export… (`ResultsExporting`, see `AppDelegate.makeMainMenu`): every row of the view as CSV or
-    /// tab-separated text. The inline attributes are included at first when the table shows some.
+    /// File > Export… (`ResultsExporting`, see `AppDelegate.makeMainMenu`): every row of the view as CSV, tab-separated
+    /// text or a workbook (at most a sheet's worth of lines: the panel asks first). The inline attributes are included
+    /// at first when the table shows some.
     @objc func exportResults(_ sender: Any?) {
         guard let window = view.window else { return }
         ExportPanel.run(in: window, suggestedName: document.corpusName.isEmpty ? "Concordance" : document.corpusName,
-                        formats: ExportFormatOption.concordance,
-                        inlineAttributes: !document.inlineAttributes.isEmpty) { [weak self] choice in
+                        formats: ExportFormatOption.concordance, formatDefaultsKey: "ExportConcordanceFormat",
+                        inlineAttributes: !document.inlineAttributes.isEmpty, lineCount: document.rowCount) { [weak self] choice in
             guard let self else { return }
             let source = [AnalysisSource.Line(label: "Concordance", value: self.document.displayName)] + self.document.sourceLines
-            self.export(to: choice.url, format: ConcordanceExportFormat(choice.format),
-                        inlineAttributes: choice.includeInlineAttributes ? self.document.inlineAttributes : [],
-                        source: source, includeSource: choice.includeSource)
+            self.export(choice, inlineAttributes: choice.includeInlineAttributes ? self.document.inlineAttributes : [],
+                        source: source, title: window.title)
         }
     }
 
-    /// Writes every row of the view, a chunk at a time (a result can have millions of rows, which are
-    /// never all in memory), to a temporary file that then replaces `url`; the status line counts along.
-    /// `source` goes into the file's metadata, and as rows above the table when `includeSource`.
-    private func export(to url: URL, format: ConcordanceExportFormat, inlineAttributes: [String],
-                        source: [AnalysisSource.Line], includeSource: Bool) {
-        let total = document.rowCount
+    /// Writes the rows of the view (all, or `choice.lineLimit`), a chunk at a time (a result can have millions of rows,
+    /// which are never all in memory), to a temporary file that then replaces the chosen one; the status line counts
+    /// along. `source` goes into the file's metadata, and into the file when the user chose so: rows above a CSV or
+    /// tab-separated table, a "Source" sheet in a workbook (which also has it as its Comments, with `title`).
+    private func export(_ choice: ExportPanel.Choice, inlineAttributes: [String], source: [AnalysisSource.Line], title: String) {
+        let url = choice.url
+        let count = min(document.rowCount, choice.lineLimit ?? document.rowCount)
         let partial = FileManager.default.temporaryDirectory
             .appendingPathComponent("Korpora export \(UUID().uuidString)")
         Task { @MainActor in
             defer { try? FileManager.default.removeItem(at: partial) }
             do {
-                FileManager.default.createFile(atPath: partial.path, contents: nil)
-                let handle = try FileHandle(forWritingTo: partial)
-                defer { try? handle.close() }
-                let preamble = includeSource ? TableExporter.sourceRows(source, format: format) : ""
-                try handle.write(contentsOf: Data((preamble + ConcordanceExporter.header(format: format)).utf8))
                 var written = 0
-                try await document.forEachRow { rows in
-                    let text = ConcordanceExporter.lines(for: rows, format: format, inlineAttributes: inlineAttributes)
-                    try handle.write(contentsOf: Data(text.utf8))
-                    written += rows.count
-                    statusLabel.stringValue = "Exporting \(written.formatted()) of \(total.formatted()) lines…"
+                @MainActor func progress(_ rows: Int) {
+                    written += rows
+                    statusLabel.stringValue = "Exporting \(written.formatted()) of \(count.formatted()) lines…"
                 }
-                try handle.close()
+                if choice.format == .xlsx {
+                    let sheet = try XLSXWriter.SheetStream(name: "Concordance", widths: ConcordanceExporter.workbookWidths)
+                    try sheet.append([ConcordanceExporter.headerCells])
+                    try await document.forEachRow(limit: count) { rows in
+                        try sheet.append(ConcordanceExporter.cells(for: rows, inlineAttributes: inlineAttributes))
+                        progress(rows.count)
+                    }
+                    try XLSXWriter.write(sheet, then: choice.includeSource ? [TableExporter.sourceSheet(source)] : [],
+                                         properties: .init(title: title, description: source.map(\.text).joined(separator: "\n")),
+                                         to: partial)
+                } else {
+                    let format = ConcordanceExportFormat(choice.format)
+                    FileManager.default.createFile(atPath: partial.path, contents: nil)
+                    let handle = try FileHandle(forWritingTo: partial)
+                    defer { try? handle.close() }
+                    let preamble = choice.includeSource ? TableExporter.sourceRows(source, format: format) : ""
+                    try handle.write(contentsOf: Data((preamble + ConcordanceExporter.header(format: format)).utf8))
+                    try await document.forEachRow(limit: count) { rows in
+                        let text = ConcordanceExporter.lines(for: rows, format: format, inlineAttributes: inlineAttributes)
+                        try handle.write(contentsOf: Data(text.utf8))
+                        progress(rows.count)
+                    }
+                    try handle.close()
+                }
                 if FileManager.default.fileExists(atPath: url.path) {
                     _ = try FileManager.default.replaceItemAt(url, withItemAt: partial)
                 } else {

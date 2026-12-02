@@ -15,6 +15,8 @@ struct ExportFormatOption: Equatable {
     let contentType: UTType
     /// For remembering the last choice.
     let key: String
+    /// The most lines of data a file in this format holds (a workbook's sheet), or nil.
+    var maxLines: Int? = nil
 
     static let csv = ExportFormatOption(title: "CSV (Comma-Separated)", contentType: .commaSeparatedText, key: "csv")
     static let tsv = ExportFormatOption(title: "Tab-Separated Text", contentType: .tabSeparatedText, key: "tsv")
@@ -23,7 +25,7 @@ struct ExportFormatOption: Equatable {
     static let xlsx = ExportFormatOption(
         title: "Excel Workbook (.xlsx)",
         contentType: UTType("org.openxmlformats.spreadsheetml.sheet") ?? UTType(filenameExtension: "xlsx") ?? .data,
-        key: "xlsx")
+        key: "xlsx", maxLines: XLSXWriter.maxRows - 1)
     static let docx = ExportFormatOption(
         title: "Word (.docx)",
         contentType: UTType("org.openxmlformats.wordprocessingml.document") ?? UTType(filenameExtension: "docx") ?? .data,
@@ -32,8 +34,9 @@ struct ExportFormatOption: Equatable {
     /// The formats of a table of results. In a workbook the source information is a sheet of its own, so the table
     /// stays as it is for other programs; Numbers and LibreOffice open it too.
     static let tables: [ExportFormatOption] = [.csv, .tsv, .xlsx]
-    /// The formats of a concordance: written a chunk at a time, millions of lines (more than a workbook holds).
-    static let concordance: [ExportFormatOption] = [.csv, .tsv]
+    /// The formats of a concordance. A workbook holds at most `XLSXWriter.maxRows` - 1 lines: the panel asks before
+    /// leaving the rest out.
+    static let concordance: [ExportFormatOption] = [.csv, .tsv, .xlsx]
     /// The formats of a passage of text (Extended Context). Pages opens RTF and Word; it has no format of its own
     /// that another app can write.
     static let text: [ExportFormatOption] = [.plainText, .rtf, .docx]
@@ -54,6 +57,8 @@ enum ExportPanel {
         let format: ExportFormatOption
         let includeInlineAttributes: Bool
         let includeSource: Bool
+        /// Write only this many lines: the format holds no more, and the user agreed to leave the rest out.
+        let lineLimit: Int?
     }
 
     static let includeSourceDefaultsKey = "ExportIncludesSource"
@@ -64,21 +69,28 @@ enum ExportPanel {
         set { UserDefaults.standard.set(newValue, forKey: includeSourceDefaultsKey) }
     }
 
-    /// The format chosen last time from `formats` (remembered per kind of export), else the first.
-    static func lastFormat(of formats: [ExportFormatOption], defaultsKey: String) -> ExportFormatOption {
+    /// The format chosen last time from `formats` (remembered per kind of export), else the first. One that can't hold
+    /// `lineCount` lines isn't chosen on its own: the user is asked when picking it (`ExportAccessoryView`).
+    static func lastFormat(of formats: [ExportFormatOption], defaultsKey: String, lineCount: Int? = nil) -> ExportFormatOption {
         let key = UserDefaults.standard.string(forKey: defaultsKey)
-        return formats.first { $0.key == key } ?? formats[0]
+        guard let last = formats.first(where: { $0.key == key }) else { return formats[0] }
+        if let lineCount, let maxLines = last.maxLines, lineCount > maxLines {
+            return formats.first { $0.maxLines == nil } ?? formats[0]
+        }
+        return last
     }
 
     /// Asks where to save and in which format, then calls `completion` (not when cancelled).
-    /// `inlineAttributes`: the checkbox's first state, or nil for no checkbox.
+    /// `inlineAttributes`: the checkbox's first state, or nil for no checkbox. `lineCount`: how many lines there are to
+    /// export, for a format that holds fewer.
     static func run(in window: NSWindow?, suggestedName: String, formats: [ExportFormatOption] = ExportFormatOption.tables,
-                    formatDefaultsKey: String = "ExportFormat", inlineAttributes: Bool? = nil,
+                    formatDefaultsKey: String = "ExportFormat", inlineAttributes: Bool? = nil, lineCount: Int? = nil,
                     completion: @escaping (Choice) -> Void) {
         let panel = NSSavePanel()
         let accessory = ExportAccessoryView(
-            panel: panel, formats: formats, format: lastFormat(of: formats, defaultsKey: formatDefaultsKey),
-            includeSource: includesSource, inlineAttributes: inlineAttributes)
+            panel: panel, formats: formats,
+            format: lastFormat(of: formats, defaultsKey: formatDefaultsKey, lineCount: lineCount),
+            includeSource: includesSource, inlineAttributes: inlineAttributes, lineCount: lineCount)
         panel.accessoryView = accessory
         panel.nameFieldStringValue = suggestedName
         let finish: (NSApplication.ModalResponse) -> Void = { response in
@@ -86,7 +98,7 @@ enum ExportPanel {
             UserDefaults.standard.set(accessory.format.key, forKey: formatDefaultsKey)
             includesSource = accessory.includeSource
             completion(Choice(url: url, format: accessory.format, includeInlineAttributes: accessory.includeInlineAttributes,
-                              includeSource: accessory.includeSource))
+                              includeSource: accessory.includeSource, lineLimit: accessory.lineLimit))
         }
         if let window { panel.beginSheetModal(for: window, completionHandler: finish) } else { finish(panel.runModal()) }
     }
@@ -94,12 +106,19 @@ enum ExportPanel {
     /// A table of results: asks, then writes it in one go (the tables are small enough) with the source - rows above
     /// a CSV or tab-separated table, a sheet of its own in a workbook, when chosen - and the source into the file's
     /// metadata.
-    static func runTable(in window: NSWindow?, suggestedName: String, source: [AnalysisSource.Line],
+    static func runTable(in window: NSWindow?, suggestedName: String, title: String, source: [AnalysisSource.Line],
                          table: @escaping () -> TableExporter.ExportTable) {
-        run(in: window, suggestedName: suggestedName) { choice in
+        let rows = table()
+        run(in: window, suggestedName: suggestedName, lineCount: rows.rows.count) { choice in
             do {
-                try data(table(), name: suggestedName, format: choice.format,
-                         source: choice.includeSource ? source : []).write(to: choice.url, options: .atomic)
+                var rows = rows
+                if let limit = choice.lineLimit, rows.rows.count > limit {
+                    rows.rows.removeLast(rows.rows.count - limit)
+                    rows.cells.removeLast(rows.cells.count - limit)
+                }
+                try data(rows, name: suggestedName, format: choice.format, source: choice.includeSource ? source : [],
+                         properties: .init(title: title, description: source.map(\.text).joined(separator: "\n")))
+                    .write(to: choice.url, options: .atomic)
                 ExportMetadata.write(source, to: choice.url)
             } catch {
                 showError(error, in: window)
@@ -107,11 +126,13 @@ enum ExportPanel {
         }
     }
 
-    /// The file's contents for a table: `source` empty leaves the source out.
+    /// The file's contents for a table: `source` empty leaves the source out of the table (a workbook still has it in
+    /// its `properties`, as Excel's Title and Comments).
     static func data(_ table: TableExporter.ExportTable, name: String, format: ExportFormatOption,
-                     source: [AnalysisSource.Line]) throws -> Data {
+                     source: [AnalysisSource.Line], properties: XLSXWriter.Properties? = nil) throws -> Data {
         if format == .xlsx {
-            return try XLSXWriter.data([table.sheet(named: name)] + (source.isEmpty ? [] : [TableExporter.sourceSheet(source)]))
+            return try XLSXWriter.data([table.sheet(named: name)] + (source.isEmpty ? [] : [TableExporter.sourceSheet(source)]),
+                                       properties: properties)
         }
         let text = ConcordanceExportFormat(format)
         return Data((TableExporter.sourceRows(source, format: text) + table.text(text)).utf8)
@@ -156,6 +177,9 @@ enum ExportMetadata {
 final class ExportAccessoryView: NSView {
     private weak var panel: NSSavePanel?
     private let formats: [ExportFormatOption]
+    private let lineCount: Int?
+    /// The format shown before the last pick, to go back to when the user won't have lines left out.
+    private var previousIndex: Int
     let formatPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     let sourceCheckbox = NSButton(checkboxWithTitle: "Include Source Information", target: nil, action: nil)
     let inlineCheckbox = NSButton(checkboxWithTitle: "Include Inline Attributes", target: nil, action: nil)
@@ -163,11 +187,18 @@ final class ExportAccessoryView: NSView {
     var format: ExportFormatOption { formats[max(formatPopUp.indexOfSelectedItem, 0)] }
     var includeSource: Bool { sourceCheckbox.state == .on }
     var includeInlineAttributes: Bool { !inlineCheckbox.isHidden && inlineCheckbox.state == .on }
+    /// The lines the chosen format holds, when there are more (the user agreed to leave the rest out).
+    var lineLimit: Int? {
+        guard let lineCount, let maxLines = format.maxLines, lineCount > maxLines else { return nil }
+        return maxLines
+    }
 
     init(panel: NSSavePanel, formats: [ExportFormatOption], format: ExportFormatOption, includeSource: Bool,
-         inlineAttributes: Bool?) {
+         inlineAttributes: Bool?, lineCount: Int? = nil) {
         self.panel = panel
         self.formats = formats
+        self.lineCount = lineCount
+        previousIndex = formats.firstIndex(of: format) ?? 0
         super.init(frame: .zero)
         let label = NSTextField(labelWithString: "Format:")
         formatPopUp.addItems(withTitles: formats.map(\.title))
@@ -203,9 +234,39 @@ final class ExportAccessoryView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// The panel changes the name's extension to the format's.
+    /// The panel changes the name's extension to the format's. A format that holds fewer lines than there are asks
+    /// first whether to leave the rest out; No goes back to the format before.
     @objc private func formatChanged(_ sender: Any?) {
+        guard let limit = lineLimit, let lineCount else {
+            accept()
+            return
+        }
+        let alert = Self.truncationAlert(format: format, limit: limit, lineCount: lineCount)
+        let answer: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            guard let self else { return }
+            if response == .alertFirstButtonReturn {
+                accept()
+            } else {
+                formatPopUp.selectItem(at: previousIndex)
+            }
+        }
+        if let panel { alert.beginSheetModal(for: panel, completionHandler: answer) } else { answer(alert.runModal()) }
+    }
+
+    private func accept() {
+        previousIndex = formatPopUp.indexOfSelectedItem
         panel?.allowedContentTypes = [format.contentType]
+    }
+
+    static func truncationAlert(format: ExportFormatOption, limit: Int, lineCount: Int) -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = "Export only the first \(limit.formatted()) lines?"
+        alert.informativeText = "This has \(lineCount.formatted()) lines, and \(format.title) holds at most "
+            + "\(limit.formatted()). The other \((lineCount - limit).formatted()) would be left out. "
+            + "CSV and Tab-Separated Text hold them all."
+        alert.addButton(withTitle: "Export First \(limit.formatted())")
+        alert.addButton(withTitle: "Cancel")
+        return alert
     }
 }
 

@@ -93,7 +93,7 @@ private final class CollocationViewController: NSViewController {
     /// File > Export… (`ResultsExporting`): the rows as shown, in their current order, after where they come from.
     @objc func exportResults(_ sender: Any?) {
         let items = items
-        ExportPanel.runTable(in: view.window, suggestedName: "Collocations",
+        ExportPanel.runTable(in: view.window, suggestedName: "Collocations", title: view.window?.title ?? kind,
                              source: origin?.allLines(spec.sourceLines) ?? spec.sourceLines) {
             TableExporter.table(items)
         }
