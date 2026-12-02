@@ -180,6 +180,10 @@ final class ExportAccessoryView: NSView {
     private let lineCount: Int?
     /// The format shown before the last pick, to go back to when the user won't have lines left out.
     private var previousIndex: Int
+    /// Shows the question and passes on the answer: a sheet on the save panel (tests answer it themselves).
+    lazy var ask: (NSAlert, @escaping (NSApplication.ModalResponse) -> Void) -> Void = { [weak self] alert, answer in
+        if let panel = self?.panel { alert.beginSheetModal(for: panel, completionHandler: answer) } else { answer(alert.runModal()) }
+    }
     let formatPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     let sourceCheckbox = NSButton(checkboxWithTitle: "Include Source Information", target: nil, action: nil)
     let inlineCheckbox = NSButton(checkboxWithTitle: "Include Inline Attributes", target: nil, action: nil)
@@ -236,7 +240,7 @@ final class ExportAccessoryView: NSView {
 
     /// The panel changes the name's extension to the format's. A format that holds fewer lines than there are asks
     /// first whether to leave the rest out; No goes back to the format before.
-    @objc private func formatChanged(_ sender: Any?) {
+    @objc func formatChanged(_ sender: Any?) {
         guard let limit = lineLimit, let lineCount else {
             accept()
             return
@@ -250,7 +254,7 @@ final class ExportAccessoryView: NSView {
                 formatPopUp.selectItem(at: previousIndex)
             }
         }
-        if let panel { alert.beginSheetModal(for: panel, completionHandler: answer) } else { answer(alert.runModal()) }
+        ask(alert, answer)
     }
 
     private func accept() {

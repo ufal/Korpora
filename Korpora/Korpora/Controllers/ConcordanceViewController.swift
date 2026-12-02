@@ -543,12 +543,14 @@ final class ConcordanceViewController: NSViewController {
     /// which are never all in memory), to a temporary file that then replaces the chosen one; the status line counts
     /// along. `source` goes into the file's metadata, and into the file when the user chose so: rows above a CSV or
     /// tab-separated table, a "Source" sheet in a workbook (which also has it as its Comments, with `title`).
-    private func export(_ choice: ExportPanel.Choice, inlineAttributes: [String], source: [AnalysisSource.Line], title: String) {
+    @discardableResult
+    func export(_ choice: ExportPanel.Choice, inlineAttributes: [String], source: [AnalysisSource.Line],
+                title: String) -> Task<Void, Never> {
         let url = choice.url
         let count = min(document.rowCount, choice.lineLimit ?? document.rowCount)
         let partial = FileManager.default.temporaryDirectory
             .appendingPathComponent("Korpora export \(UUID().uuidString)")
-        Task { @MainActor in
+        return Task { @MainActor in
             defer { try? FileManager.default.removeItem(at: partial) }
             do {
                 var written = 0

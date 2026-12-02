@@ -4,7 +4,8 @@ import Testing
 import KorporaEngine
 @testable import Korpora
 
-@Suite struct KWICFormatterTests {
+/// On the main actor: it changes app settings (the match colour), which open concordance windows react to.
+@MainActor @Suite struct KWICFormatterTests {
     private let tokens = [
         KWICToken(word: "the", secondaryAttributes: ["lemma": "the", "tag": "DT"]),
         KWICToken(word: "fox", secondaryAttributes: ["lemma": "fox", "tag": "NN"]),
