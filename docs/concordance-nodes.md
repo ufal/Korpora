@@ -36,6 +36,8 @@ The concordance draws the whole match column in one colour and knows nothing of 
 6. **The Attributes popover** gets an "Edit for" pop-up (Match, Context, ● a, ● b ...; the nodes only when the query has
    two or more) with a "Same as the match" checkbox for every target but the match, over the same attribute grid as now.
    The structural-attribute radios stay (see 7).
+   There is no Apply button: a change is handed to the window 200 ms after the last click (and when the popover closes), as a
+   Mac popover does.
 7. **Metadata attribute pop-up (#14).** A pop-up in the bottom bar of the concordance window, like the composer's "Text or
    document property" list: None and every structural attribute of the corpus. It sets the same
    `structuralAttributeToShow` as the radios in the popover. **One attribute only**: several would mean several columns and

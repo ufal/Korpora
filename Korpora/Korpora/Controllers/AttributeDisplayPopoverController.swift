@@ -29,7 +29,10 @@ final class AttributeDisplayPopoverController: NSViewController {
     /// so this is a radio-button choice, not a checklist - see
     /// `populateStructuralRows`.
     var selectedStructuralAttribute: String?
-    var onApply: ((AttributeDisplay, String?) -> Void)?
+    /// Called with the whole choice each time something is changed (there is no Apply button): shortly after the last
+    /// click, and at once when the popover closes.
+    var onChange: ((AttributeDisplay, String?) -> Void)?
+    private var pendingApply: Task<Void, Never>?
 
     /// The part of a line the grid below is for.
     private enum Target: Equatable {
@@ -137,11 +140,7 @@ final class AttributeDisplayPopoverController: NSViewController {
         targetStack.alignment = .leading
         targetStack.spacing = 6
 
-        let applyButton = NSButton(title: "Apply", target: self, action: #selector(applyTapped))
-        applyButton.keyEquivalent = "\r"
-        applyButton.bezelStyle = .rounded
-
-        let views: [NSView] = [title, targetStack, scrollView, errorLabel, applyButton]
+        let views: [NSView] = [title, targetStack, scrollView, errorLabel]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(v)
@@ -168,9 +167,7 @@ final class AttributeDisplayPopoverController: NSViewController {
             errorLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             errorLabel.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
 
-            applyButton.topAnchor.constraint(greaterThanOrEqualTo: errorLabel.bottomAnchor, constant: 16),
-            applyButton.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
-            applyButton.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -16),
+            errorLabel.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -16),
         ])
 
         view = root
@@ -223,11 +220,11 @@ final class AttributeDisplayPopoverController: NSViewController {
             nameLabel.widthAnchor.constraint(equalToConstant: 90).isActive = true
 
             let shown = gridPlacement
-            let inlineCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+            let inlineCheckbox = NSButton(checkboxWithTitle: "", target: self, action: #selector(choiceChanged))
             inlineCheckbox.state = shown.inline.contains(attribute) ? .on : .off
             inlineCheckbox.widthAnchor.constraint(equalToConstant: 70).isActive = true
 
-            let tooltipCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+            let tooltipCheckbox = NSButton(checkboxWithTitle: "", target: self, action: #selector(choiceChanged))
             tooltipCheckbox.state = shown.tooltip.contains(attribute) ? .on : .off
 
             let row = NSStackView(views: [nameLabel, inlineCheckbox, tooltipCheckbox])
@@ -307,6 +304,7 @@ final class AttributeDisplayPopoverController: NSViewController {
             }
         }
         updateGridEnabled()
+        choiceChanged()
     }
 
     /// One radio button per structural attribute (e.g. "doc.title",
@@ -390,11 +388,30 @@ final class AttributeDisplayPopoverController: NSViewController {
         for (_, button) in structuralRadioButtons {
             button.state = (button === sender) ? .on : .off
         }
+        choiceChanged()
     }
 
-    @objc private func applyTapped() {
+    /// Something was clicked: hand the choice on after a short pause, so a run of clicks makes one change.
+    @objc private func choiceChanged() {
+        pendingApply?.cancel()
+        pendingApply = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            self?.applyNow()
+        }
+    }
+
+    private func applyNow() {
+        pendingApply?.cancel()
+        pendingApply = nil
         saveGrid()
         let structural = structuralRadioButtons.first { $0.button.state == .on }?.attribute
-        onApply?(display, structural)
+        onChange?(display, structural)
+    }
+
+    /// Whatever was clicked last and not yet handed on is, when the popover closes.
+    override func viewWillDisappear() {
+        super.viewWillDisappear()
+        if pendingApply != nil { applyNow() }
     }
 }

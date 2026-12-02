@@ -303,12 +303,14 @@ final class ConcordanceViewController: NSViewController {
             controller.nodes = nodes.nodes.map { (index: $0.index, name: $0.name) }
         }
         controller.selectedStructuralAttribute = document.structuralAttributeToShow
-        controller.onApply = { [weak self, weak popover] display, structuralAttribute in
+        // Applied as it is changed, no Apply button: only what changed is passed on (each is a re-read of the lines).
+        controller.onChange = { [weak self] display, structuralAttribute in
             guard let self else { return }
-            document.setAttributeDisplay(display)
-            document.setStructuralAttributeDisplay(structuralAttribute)
-            updateStructuralColumn()
-            popover?.close()
+            if display != document.attributeDisplay { document.setAttributeDisplay(display) }
+            if structuralAttribute != document.structuralAttributeToShow {
+                document.setStructuralAttributeDisplay(structuralAttribute)
+                updateStructuralColumn()
+            }
         }
         popover.contentViewController = controller
         popover.behavior = .transient
