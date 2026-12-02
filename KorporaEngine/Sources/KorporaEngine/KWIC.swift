@@ -12,11 +12,15 @@ public struct KWICToken: Sendable, Equatable {
     /// False for a word that stands between the matched tokens without being one of them (the match column
     /// spans the first to the last matched token, so a pattern with a gap, such as a dependency, has some).
     public let isMatch: Bool
+    /// Which token of the query this word matched (`QueryNode.index`, docs/concordance-nodes.md); nil for a word
+    /// that is no node's (a gap, the context) and when the hit's tokens can't be told apart.
+    public let node: Int?
 
-    public init(word: String, secondaryAttributes: [String: String], isMatch: Bool = true) {
+    public init(word: String, secondaryAttributes: [String: String], isMatch: Bool = true, node: Int? = nil) {
         self.word = word
         self.secondaryAttributes = secondaryAttributes
         self.isMatch = isMatch
+        self.node = node
     }
 }
 

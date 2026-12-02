@@ -12,6 +12,8 @@ final class AppearanceSettingsViewController: NSViewController {
     let appearancePopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let alternatingRowCheckbox = NSButton(
         checkboxWithTitle: "Alternate row background", target: nil, action: nil)
+    private let nodeColoursCheckbox = NSButton(
+        checkboxWithTitle: "Colour each token of a query separately", target: nil, action: nil)
     let scriptTableView = NSTableView()
     private let scriptScrollView = NSScrollView()
     let changeScriptFontButton = NSButton(title: "Change Font\u{2026}", target: nil, action: nil)
@@ -126,12 +128,17 @@ final class AppearanceSettingsViewController: NSViewController {
         alternatingRowCheckbox.state = AppSettings.shared.usesAlternatingRowBackground ? .on : .off
         alternatingRowCheckbox.target = self
         alternatingRowCheckbox.action = #selector(alternatingRowChanged)
+        nodeColoursCheckbox.state = AppSettings.shared.coloursQueryNodes ? .on : .off
+        nodeColoursCheckbox.toolTip = "Queries of two or more tokens: the word each token matched is drawn in its own colour in the "
+            + "results, and the token is tinted in the query field. Off: the whole match in the match colour."
+        nodeColoursCheckbox.target = self
+        nodeColoursCheckbox.action = #selector(nodeColoursChanged)
 
         let views: [NSView] = [
             appearanceLabel, appearancePopUp, scriptTitle, scriptHint, scriptScrollView, addButton, removeButton, changeScriptFontButton,
             colorsTitle, positionalLabel, positionalColorWell, structuralLabel, structuralColorWell,
             matchLabel, matchColorWell,
-            alternatingRowCheckbox,
+            alternatingRowCheckbox, nodeColoursCheckbox,
         ]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -190,11 +197,14 @@ final class AppearanceSettingsViewController: NSViewController {
 
             alternatingRowCheckbox.topAnchor.constraint(equalTo: matchLabel.bottomAnchor, constant: 12),
             alternatingRowCheckbox.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
-            alternatingRowCheckbox.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -20),
+            nodeColoursCheckbox.topAnchor.constraint(equalTo: alternatingRowCheckbox.bottomAnchor, constant: 8),
+            nodeColoursCheckbox.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
+            nodeColoursCheckbox.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -20),
+            nodeColoursCheckbox.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -20),
         ])
 
         view = root
-        preferredContentSize = NSSize(width: 460, height: 590)
+        preferredContentSize = NSSize(width: 460, height: 620)
         reloadRows()
     }
 
@@ -217,6 +227,10 @@ final class AppearanceSettingsViewController: NSViewController {
 
     @objc private func alternatingRowChanged() {
         AppSettings.shared.usesAlternatingRowBackground = alternatingRowCheckbox.state == .on
+    }
+
+    @objc private func nodeColoursChanged() {
+        AppSettings.shared.coloursQueryNodes = nodeColoursCheckbox.state == .on
     }
 
     // MARK: The table

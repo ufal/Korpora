@@ -99,8 +99,26 @@ final class ConcordanceDocument: NSDocument {
     /// (shown inline *and* repeated in the hover tooltip), one only, or
     /// neither. Both empty by default: no visual change from before this
     /// feature existed.
+    /// These two are the lists of the *match*; the context and each node of the query may have lists of their own
+    /// (`contextAttributes`, `nodeAttributes`) and otherwise follow these (docs/concordance-nodes.md).
     var inlineAttributes: [String] = []
     var tooltipAttributes: [String] = []
+    var contextAttributes: AttributePlacement?
+    var nodeAttributes: [Int: AttributePlacement] = [:]
+
+    /// All three kinds of lists together.
+    var attributeDisplay: AttributeDisplay {
+        get {
+            AttributeDisplay(match: AttributePlacement(inline: inlineAttributes, tooltip: tooltipAttributes),
+                             context: contextAttributes, nodes: nodeAttributes)
+        }
+        set {
+            inlineAttributes = newValue.match.inline
+            tooltipAttributes = newValue.match.tooltip
+            contextAttributes = newValue.context
+            nodeAttributes = newValue.nodes
+        }
+    }
     /// A structural attribute (e.g. "doc.title") shown as its own column
     /// on every row - constant for the whole line (one enclosing document
     /// per hit), unlike `inlineAttributes`/`tooltipAttributes` which vary
@@ -113,10 +131,7 @@ final class ConcordanceDocument: NSDocument {
     /// The deduplicated union of both lists, in first-seen order - what
     /// actually needs fetching from the engine, since both lists need real
     /// per-token values regardless of which one(s) an attribute is in.
-    private var attributesToFetch: [String] {
-        var seen = Set<String>()
-        return (inlineAttributes + tooltipAttributes).filter { seen.insert($0).inserted }
-    }
+    private var attributesToFetch: [String] { attributeDisplay.allAttributes }
 
     private(set) var operations: [ConcordanceOperation] = []
     private(set) var status: String = ""
@@ -676,6 +691,12 @@ final class ConcordanceDocument: NSDocument {
         refetchDisplay()
     }
 
+    /// What to show beside the words of the match, the context and each node (`AttributeDisplay`).
+    func setAttributeDisplay(_ display: AttributeDisplay) {
+        attributeDisplay = display
+        refetchDisplay()
+    }
+
     /// Which structural attribute (e.g. "doc.title"), if any, to show as
     /// its own column on every row - same "pure display setting" status
     /// as `setContext`/`setAttributeDisplay`.
@@ -738,8 +759,7 @@ final class ConcordanceDocument: NSDocument {
                 treebankAttribute = LineLanguage.treebankAttribute(in: info.structures)
                 attributeNames = info.attributes
                 if !info.attributes.contains(kwicAttr) { kwicAttr = info.defaultAttribute }
-                inlineAttributes = inlineAttributes.filter(info.attributes.contains)
-                tooltipAttributes = tooltipAttributes.filter(info.attributes.contains)
+                attributeDisplay = attributeDisplay.keeping(info.attributes.contains)
                 let kwicAttr = kwicAttr
                 let live = try await engine.openConcordance(query: query, in: corpus, limit: loadLimit)
                 for op in operations {
@@ -925,6 +945,10 @@ final class ConcordanceDocument: NSDocument {
         // for an Optional property under Codable's synthesized decoding, with no custom init needed.
         var inlineAttributes: [String]?
         var tooltipAttributes: [String]?
+        // Optional: a document saved before the context and the nodes had lists of their own has none, and
+        // they follow the match (`AttributeDisplay`). Node numbers are keys as text, which JSON can have.
+        var contextAttributes: AttributePlacement?
+        var nodeAttributes: [String: AttributePlacement]?
         var structuralAttributeToShow: String?
         // Optional: a document saved before the view switch came back has none (read as KWIC).
         var viewMode: ConcordanceViewMode?
@@ -940,6 +964,8 @@ final class ConcordanceDocument: NSDocument {
             corpusName: corpusName, subcorpus: subcorpus, initialQuery: initialQuery,
             leftContext: leftContext, rightContext: rightContext, kwicAttr: kwicAttr,
             inlineAttributes: inlineAttributes, tooltipAttributes: tooltipAttributes,
+            contextAttributes: contextAttributes,
+            nodeAttributes: nodeAttributes.isEmpty ? nil : Dictionary(uniqueKeysWithValues: nodeAttributes.map { (String($0.key), $0.value) }),
             structuralAttributeToShow: structuralAttributeToShow, viewMode: viewMode, operations: operations,
             analyses: analysisStatesProvider?() ?? restoredAnalyses,
             viewState: viewStateProvider?() ?? restoredViewState)
@@ -968,6 +994,9 @@ final class ConcordanceDocument: NSDocument {
         kwicAttr = state.kwicAttr
         inlineAttributes = state.inlineAttributes ?? []
         tooltipAttributes = state.tooltipAttributes ?? []
+        contextAttributes = state.contextAttributes
+        nodeAttributes = Dictionary(
+            uniqueKeysWithValues: (state.nodeAttributes ?? [:]).compactMap { key, value in Int(key).map { ($0, value) } })
         structuralAttributeToShow = state.structuralAttributeToShow
         viewMode = state.viewMode ?? .kwic
         operations = state.operations

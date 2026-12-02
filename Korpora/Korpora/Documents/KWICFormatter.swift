@@ -11,11 +11,14 @@ struct KWICDisplaySegment: Equatable {
     let kind: Kind
     /// False for a word (and the spaces around it) between the matched tokens that is not one of them.
     let isMatch: Bool
+    /// The query token (`QueryNode.index`) this word matched, when it is known (docs/concordance-nodes.md).
+    let node: Int?
 
-    init(text: String, kind: Kind, isMatch: Bool = true) {
+    init(text: String, kind: Kind, isMatch: Bool = true, node: Int? = nil) {
         self.text = text
         self.kind = kind
         self.isMatch = isMatch
+        self.node = node
     }
 }
 
@@ -52,35 +55,45 @@ struct KWICDisplayLine: Equatable {
 /// too). `ConcordanceDocument.inlineAttributes`/`.tooltipAttributes` are
 /// the two independent lists this function reads.
 enum KWICFormatter {
-    static func displayLine(for tokens: [KWICToken], inlineAttributes: [String], tooltipAttributes: [String]) -> KWICDisplayLine {
+    /// `nodeNames`, when given (the names of the query's tokens, by index), puts "node a" at the start of the tooltip
+    /// of each word that matched one, so the colour is not the only sign of which token it is.
+    /// `nodePlacements` gives a word that matched a token of the query the attributes of that token instead of
+    /// `inlineAttributes`/`tooltipAttributes` (docs/concordance-nodes.md).
+    static func displayLine(
+        for tokens: [KWICToken], inlineAttributes: [String], tooltipAttributes: [String], nodeNames: [String] = [],
+        nodePlacements: [Int: AttributePlacement] = [:]
+    ) -> KWICDisplayLine {
         var segments: [KWICDisplaySegment] = []
         var tooltips: [KWICTokenTooltip] = []
 
-        func append(_ text: String, kind: KWICDisplaySegment.Kind, isMatch: Bool = true) {
+        func append(_ text: String, kind: KWICDisplaySegment.Kind, isMatch: Bool = true, node: Int? = nil) {
             guard !text.isEmpty else { return }
-            segments.append(KWICDisplaySegment(text: text, kind: kind, isMatch: isMatch))
+            segments.append(KWICDisplaySegment(text: text, kind: kind, isMatch: isMatch, node: node))
         }
 
         for (index, token) in tokens.enumerated() {
             if index > 0 {
                 append(" ", kind: .word, isMatch: token.isMatch && tokens[index - 1].isMatch)
             }
+            let own = token.node.flatMap { nodePlacements[$0] }
+            let inlineAttributes = own?.inline ?? inlineAttributes
+            let tooltipAttributes = own?.tooltip ?? tooltipAttributes
             let tokenSegmentStart = segments.count
-            append(token.word, kind: .word, isMatch: token.isMatch)
+            append(token.word, kind: .word, isMatch: token.isMatch, node: token.node)
             if !inlineAttributes.isEmpty {
                 let extras = inlineAttributes.compactMap { token.secondaryAttributes[$0] }
                 if !extras.isEmpty {
                     append("/" + extras.joined(separator: "/"), kind: .secondaryAttribute)
                 }
             }
-            if !tooltipAttributes.isEmpty {
-                let extras = tooltipAttributes.compactMap { attribute in
-                    token.secondaryAttributes[attribute].map { "\(attribute): \($0)" }
-                }
-                if !extras.isEmpty {
-                    tooltips.append(KWICTokenTooltip(
-                        segmentRange: tokenSegmentStart..<segments.count, text: extras.joined(separator: ", ")))
-                }
+            var parts: [String] = []
+            if let node = token.node, nodeNames.indices.contains(node) { parts.append("node \(nodeNames[node])") }
+            parts += tooltipAttributes.compactMap { attribute in
+                token.secondaryAttributes[attribute].map { "\(attribute): \($0)" }
+            }
+            if !parts.isEmpty {
+                tooltips.append(KWICTokenTooltip(
+                    segmentRange: tokenSegmentStart..<segments.count, text: parts.joined(separator: ", ")))
             }
         }
         return KWICDisplayLine(segments: segments, tokenTooltips: tooltips)

@@ -18,15 +18,27 @@ final class AttributeDisplayPopoverController: NSViewController {
     /// excluded from the row list, since offering it again as a
     /// "secondary" attribute would just duplicate what's already visible.
     var primaryAttribute: String = "form"
-    var selectedInlineAttributes: [String] = []
-    var selectedTooltipAttributes: [String] = []
+    /// What is shown now, for the match, the context and each node of the query; edited here a part at a time
+    /// (`target`) and handed back whole by `onApply` (docs/concordance-nodes.md).
+    var display = AttributeDisplay()
+    /// The tokens of the query, when it has two or more (what a node's own attributes are for); else empty.
+    var nodes: [(index: Int, name: String)] = []
     /// Fully-qualified name (e.g. "doc.title") or nil for "None" - see
     /// `ConcordanceDocument.structuralAttributeToShow`. Only one can ever
     /// be shown (there's a single "Doc" column, not one per attribute),
     /// so this is a radio-button choice, not a checklist - see
     /// `populateStructuralRows`.
     var selectedStructuralAttribute: String?
-    var onApply: (([String], [String], String?) -> Void)?
+    var onApply: ((AttributeDisplay, String?) -> Void)?
+
+    /// The part of a line the grid below is for.
+    private enum Target: Equatable {
+        case match, context
+        case node(Int)
+    }
+    private var target: Target = .match
+    private let targetPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let followCheckbox = NSButton(checkboxWithTitle: "Same as the match", target: nil, action: nil)
 
     private struct Row {
         let attribute: String
@@ -101,11 +113,35 @@ final class AttributeDisplayPopoverController: NSViewController {
         errorLabel.textColor = .systemRed
         errorLabel.isHidden = true
 
+        let editLabel = NSTextField(labelWithString: "Edit for:")
+        editLabel.font = .systemFont(ofSize: 11)
+        editLabel.textColor = .secondaryLabelColor
+        targetPopUp.controlSize = .small
+        targetPopUp.target = self
+        targetPopUp.action = #selector(targetChanged)
+        targetPopUp.addItem(withTitle: "Match")
+        targetPopUp.addItem(withTitle: "Context (left and right)")
+        for node in nodes {
+            targetPopUp.addItem(withTitle: "Node \(node.name)")
+            targetPopUp.lastItem?.image = NodeColors.dot(at: node.index)
+        }
+        followCheckbox.target = self
+        followCheckbox.action = #selector(followToggled)
+        followCheckbox.controlSize = .small
+        followCheckbox.isHidden = true
+        let targetRow = NSStackView(views: [editLabel, targetPopUp])
+        targetRow.orientation = .horizontal
+        targetRow.spacing = 6
+        let targetStack = NSStackView(views: [targetRow, followCheckbox])
+        targetStack.orientation = .vertical
+        targetStack.alignment = .leading
+        targetStack.spacing = 6
+
         let applyButton = NSButton(title: "Apply", target: self, action: #selector(applyTapped))
         applyButton.keyEquivalent = "\r"
         applyButton.bezelStyle = .rounded
 
-        let views: [NSView] = [title, scrollView, errorLabel, applyButton]
+        let views: [NSView] = [title, targetStack, scrollView, errorLabel, applyButton]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(v)
@@ -115,7 +151,11 @@ final class AttributeDisplayPopoverController: NSViewController {
             title.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
             title.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
 
-            scrollView.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 10),
+            targetStack.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 8),
+            targetStack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
+            targetStack.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -16),
+
+            scrollView.topAnchor.constraint(equalTo: targetStack.bottomAnchor, constant: 10),
             scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
             scrollHeightConstraint,
@@ -182,12 +222,13 @@ final class AttributeDisplayPopoverController: NSViewController {
             nameLabel.font = .systemFont(ofSize: 12)
             nameLabel.widthAnchor.constraint(equalToConstant: 90).isActive = true
 
+            let shown = gridPlacement
             let inlineCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
-            inlineCheckbox.state = selectedInlineAttributes.contains(attribute) ? .on : .off
+            inlineCheckbox.state = shown.inline.contains(attribute) ? .on : .off
             inlineCheckbox.widthAnchor.constraint(equalToConstant: 70).isActive = true
 
             let tooltipCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
-            tooltipCheckbox.state = selectedTooltipAttributes.contains(attribute) ? .on : .off
+            tooltipCheckbox.state = shown.tooltip.contains(attribute) ? .on : .off
 
             let row = NSStackView(views: [nameLabel, inlineCheckbox, tooltipCheckbox])
             row.orientation = .horizontal
@@ -195,6 +236,77 @@ final class AttributeDisplayPopoverController: NSViewController {
             rowsStack.addArrangedSubview(row)
             rows.append(Row(attribute: attribute, inlineCheckbox: inlineCheckbox, tooltipCheckbox: tooltipCheckbox))
         }
+        updateGridEnabled()
+    }
+
+    // MARK: The part of a line being edited
+
+    /// The part's own lists; nil when it follows the match (never for the match itself).
+    private func ownPlacement(_ target: Target) -> AttributePlacement? {
+        switch target {
+        case .match: return display.match
+        case .context: return display.context
+        case .node(let index): return display.nodes[index]
+        }
+    }
+
+    /// What the grid shows for the current part: its own lists, or the match's while it follows the match.
+    private var gridPlacement: AttributePlacement { ownPlacement(target) ?? display.match }
+
+    private var follows: Bool { target != .match && followCheckbox.state == .on }
+
+    /// Writes what the grid shows into the current part (or, if it follows the match, clears its own lists).
+    private func saveGrid() {
+        guard !rows.isEmpty else { return }
+        let placement = AttributePlacement(
+            inline: rows.filter { $0.inlineCheckbox.state == .on }.map(\.attribute),
+            tooltip: rows.filter { $0.tooltipCheckbox.state == .on }.map(\.attribute))
+        switch target {
+        case .match: display.match = placement
+        case .context: display.context = follows ? nil : placement
+        case .node(let index): display.nodes[index] = follows ? nil : placement
+        }
+    }
+
+    private func showTarget() {
+        followCheckbox.isHidden = target == .match
+        followCheckbox.state = target != .match && ownPlacement(target) == nil ? .on : .off
+        let shown = gridPlacement
+        for row in rows {
+            row.inlineCheckbox.state = shown.inline.contains(row.attribute) ? .on : .off
+            row.tooltipCheckbox.state = shown.tooltip.contains(row.attribute) ? .on : .off
+        }
+        updateGridEnabled()
+    }
+
+    private func updateGridEnabled() {
+        for row in rows {
+            row.inlineCheckbox.isEnabled = !follows
+            row.tooltipCheckbox.isEnabled = !follows
+        }
+    }
+
+    @objc private func targetChanged() {
+        saveGrid()
+        let item = targetPopUp.indexOfSelectedItem
+        switch item {
+        case 0: target = .match
+        case 1: target = .context
+        default: target = nodes.indices.contains(item - 2) ? .node(nodes[item - 2].index) : .match
+        }
+        showTarget()
+    }
+
+    /// Following the match shows (and keeps) the match's lists, greyed; leaving it starts from them.
+    @objc private func followToggled() {
+        if follows {
+            let shown = display.match
+            for row in rows {
+                row.inlineCheckbox.state = shown.inline.contains(row.attribute) ? .on : .off
+                row.tooltipCheckbox.state = shown.tooltip.contains(row.attribute) ? .on : .off
+            }
+        }
+        updateGridEnabled()
     }
 
     /// One radio button per structural attribute (e.g. "doc.title",
@@ -281,9 +393,8 @@ final class AttributeDisplayPopoverController: NSViewController {
     }
 
     @objc private func applyTapped() {
-        let inline = rows.filter { $0.inlineCheckbox.state == .on }.map(\.attribute)
-        let tooltip = rows.filter { $0.tooltipCheckbox.state == .on }.map(\.attribute)
+        saveGrid()
         let structural = structuralRadioButtons.first { $0.button.state == .on }?.attribute
-        onApply?(inline, tooltip, structural)
+        onApply?(display, structural)
     }
 }

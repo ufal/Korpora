@@ -137,8 +137,10 @@ final class CQLQueryField: NSView {
         let full = NSRange(location: 0, length: (text as NSString).length)
         storage.beginEditing()
         storage.removeAttribute(.foregroundColor, range: full)
+        storage.removeAttribute(.backgroundColor, range: full)
         storage.addAttribute(.foregroundColor, value: NSColor.labelColor, range: full)
         Self.applyColors(to: storage, text: text)
+        for run in Self.nodeTints(for: text) { storage.addAttribute(.backgroundColor, value: run.color, range: run.range) }
         storage.endEditing()
     }
 
@@ -179,6 +181,15 @@ final class CQLQueryField: NSView {
             }
         }
         return runs
+    }
+
+    /// A light tint behind each token of a query of two or more, in the colour its word gets in the results
+    /// (docs/concordance-nodes.md); none when the setting is off.
+    static func nodeTints(for text: String, enabled: Bool = AppSettings.shared.coloursQueryNodes) -> [(range: NSRange, color: NSColor)] {
+        guard enabled else { return [] }
+        let nodes = QueryNodes(text)
+        guard nodes.unsupportedReason == nil, nodes.nodes.count >= 2 else { return [] }
+        return nodes.nodes.map { ($0.range, NodeColors.color(at: $0.index).withAlphaComponent(0.2)) }
     }
 
     private static func applyColors(to storage: NSTextStorage, text: String) {

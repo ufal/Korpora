@@ -4691,3 +4691,11 @@ Open before publishing: the pando licence (redistribution), and the version tag 
   text (by the file's extension), rows in the order on screen. `TableExporter` holds the escaping that
   `ConcordanceExporter` used to have; Excel opens the CSV (no `.xlsx`). The dispersion plot is a chart, not a
   table, and has no export. Not click-tested in the app yet.
+
+### Nodes in the concordance: issues #13, #14, #16 - 2026-12-02
+
+Design and what was built: `docs/concordance-nodes.md`. In short: a token of a hit knows its query node (`KWICToken.node`); queries of
+two or more tokens draw each node's word in the composer's colours (setting in Appearance, on by default) and tint the tokens in the
+query field; the Attributes popover edits the attributes of the match, the context and each node separately (the context and nodes
+follow the match unless set); a Metadata pop-up in the window sets the structural attribute column. Tests added in the engine
+(`HitNodesTests`) and the app (`NodeColouringTests`, `AttributeDisplayTests`). Not looked at in a running window yet.

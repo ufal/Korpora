@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		03B32B1F452E1E7335D08FDF /* FrequencyWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4222F9B8F0DC1ECA6DF3B174 /* FrequencyWindowTests.swift */; };
+		05FFD289785CC5C1FC7E0AAE /* NodeColouringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CED232CFC2F8390E7F36AD8A /* NodeColouringTests.swift */; };
 		060E5D3B9CA606588879B548 /* SortPopoverController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D4005D8384BD2DA78535DA1 /* SortPopoverController.swift */; };
 		113373B643F72E27DA8E213F /* NodeStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A876CF20992C126937B834DC /* NodeStripView.swift */; };
+		1136D1F3CEC6DE8297CA50AD /* AttributeDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C6D69E0BF30F27DFD1B34DB /* AttributeDisplay.swift */; };
 		13E3136A6E77E54771C201BB /* CQLCompletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA90C45CF4B5BD7C43B5398D /* CQLCompletion.swift */; };
 		142D4FC3DACFDD4E01C046D6 /* BarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B048437C8F65313F1536E878 /* BarChartView.swift */; };
 		1646290BB74EF2EF5D5A25C7 /* ContextPopoverController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DE414BB1705FBC35C5E276F /* ContextPopoverController.swift */; };
@@ -43,6 +45,7 @@
 		575F0D6F9823CCEFCBE695E9 /* RestorationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD475029789FD133761DB2BE /* RestorationTests.swift */; };
 		576BE606702264D7FF969666 /* Engines.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A3E3632E8CB4A221956BA5 /* Engines.swift */; };
 		59997812E5187B68B3AB9863 /* SortableTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F115CEAC930466168A9217 /* SortableTableView.swift */; };
+		5A55156663F63ABDE6E02881 /* AttributeDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28CA58228116BBD3EB19765 /* AttributeDisplayTests.swift */; };
 		5CA68CD8C6685246032E243F /* FrequencyComposerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F19C975A049C346E2002EEB /* FrequencyComposerController.swift */; };
 		6277F53E976159C5958D88C6 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2244ED579AEB14CE01DD800F /* AppDelegate.swift */; };
 		648BECFAEFA6FE5FE21E9572 /* PandoTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892F0CB7F666BA4DDAF0C975 /* PandoTestSupport.swift */; };
@@ -133,6 +136,7 @@
 		11A3520B55F507580A176050 /* DispersionWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispersionWindowController.swift; sourceTree = "<group>"; };
 		16B0CD5CB7FBE2BC4564AF4D /* QueryHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryHistoryStore.swift; sourceTree = "<group>"; };
 		194EBAFB6892689A6B616369 /* AttributeDisplayPopoverController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplayPopoverController.swift; sourceTree = "<group>"; };
+		1C6D69E0BF30F27DFD1B34DB /* AttributeDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplay.swift; sourceTree = "<group>"; };
 		206361B4B6C7135D9E8D6D48 /* Korpora.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Korpora.entitlements; sourceTree = "<group>"; };
 		20A93E62192681E88BFE51B2 /* ExtendedContextWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtendedContextWindowController.swift; sourceTree = "<group>"; };
 		2228F90D33D19B13E69ABAC5 /* CQLAutoPairingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLAutoPairingTests.swift; sourceTree = "<group>"; };
@@ -200,9 +204,11 @@
 		BDE4FABF7A76010BDB9DC82E /* CollocationComposerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollocationComposerController.swift; sourceTree = "<group>"; };
 		BDE8E2FD74049DA17A699E82 /* FrequencyWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequencyWindowController.swift; sourceTree = "<group>"; };
 		BF875F2D06EDE10A114C5335 /* UpdatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdatesTests.swift; sourceTree = "<group>"; };
+		C28CA58228116BBD3EB19765 /* AttributeDisplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplayTests.swift; sourceTree = "<group>"; };
 		C3BE7AC76198AF6B7E6BE406 /* CQLPatterns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLPatterns.swift; sourceTree = "<group>"; };
 		CA5B7A3F4ED9EF879F25E81A /* CollocationWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollocationWindowController.swift; sourceTree = "<group>"; };
 		CBCDCFDF0D43A2DB6514BC2E /* AnalysisState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisState.swift; sourceTree = "<group>"; };
+		CED232CFC2F8390E7F36AD8A /* NodeColouringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeColouringTests.swift; sourceTree = "<group>"; };
 		CF1FD3479E35618789EA56FC /* CQLQueryField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLQueryField.swift; sourceTree = "<group>"; };
 		D0F115CEAC930466168A9217 /* SortableTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortableTableView.swift; sourceTree = "<group>"; };
 		D1CEB379EAD1C7D1F10F792C /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
@@ -315,6 +321,7 @@
 			isa = PBXGroup;
 			children = (
 				57D0BAE78DC9E3A2919FFBA0 /* AnalysisRestorationTests.swift */,
+				C28CA58228116BBD3EB19765 /* AttributeDisplayTests.swift */,
 				65D6B6A3CFABE26AD74F85D5 /* BarChartTests.swift */,
 				01DFE13D80A39C2D7DE93D2F /* CollocationComposerTests.swift */,
 				F194B5057DE1CD8400800B9E /* ConcordanceDocumentCancelTests.swift */,
@@ -337,6 +344,7 @@
 				4222F9B8F0DC1ECA6DF3B174 /* FrequencyWindowTests.swift */,
 				0FBC2AD51085ABA715C92CF9 /* KWICFormatterTests.swift */,
 				70108D2D157AC3924026A527 /* LegacyDefaultsMigrationTests.swift */,
+				CED232CFC2F8390E7F36AD8A /* NodeColouringTests.swift */,
 				5E999B57B0D665098DD4259E /* NodeStripViewTests.swift */,
 				892F0CB7F666BA4DDAF0C975 /* PandoTestSupport.swift */,
 				D3253FB4AE0CC8DDD22A9B12 /* QueryHistoryStoreTests.swift */,
@@ -411,6 +419,7 @@
 			isa = PBXGroup;
 			children = (
 				CBCDCFDF0D43A2DB6514BC2E /* AnalysisState.swift */,
+				1C6D69E0BF30F27DFD1B34DB /* AttributeDisplay.swift */,
 				8BA396783428D5410E30C0F8 /* ConcordanceDocument.swift */,
 				6EE043A10DE130AB36BA0F1C /* ConcordanceExporter.swift */,
 				DA5BD468A9C191CD0CB9A323 /* ConcordanceOperation.swift */,
@@ -542,6 +551,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2CC891D805417D0487B4E7BF /* AnalysisRestorationTests.swift in Sources */,
+				5A55156663F63ABDE6E02881 /* AttributeDisplayTests.swift in Sources */,
 				AEAACF157ADF3C9E631B3A24 /* BarChartTests.swift in Sources */,
 				FE3E752BE968D4DE9C1779B1 /* CQLAutoPairingTests.swift in Sources */,
 				C6212C93C0C81D9DD271EBD5 /* CQLCompletionContextTests.swift in Sources */,
@@ -564,6 +574,7 @@
 				03B32B1F452E1E7335D08FDF /* FrequencyWindowTests.swift in Sources */,
 				45074C6E1CD3CB489C2A8F86 /* KWICFormatterTests.swift in Sources */,
 				247ED6676A2FED188F50DAF6 /* LegacyDefaultsMigrationTests.swift in Sources */,
+				05FFD289785CC5C1FC7E0AAE /* NodeColouringTests.swift in Sources */,
 				B7E32FAA82095EB4D8CD493F /* NodeStripViewTests.swift in Sources */,
 				648BECFAEFA6FE5FE21E9572 /* PandoTestSupport.swift in Sources */,
 				2B2B70AE01B0E3943F49F804 /* QueryHistoryStoreTests.swift in Sources */,
@@ -589,6 +600,7 @@
 				6277F53E976159C5958D88C6 /* AppDelegate.swift in Sources */,
 				29B81AF1A74883E0E7A12393 /* AppSettings.swift in Sources */,
 				A1626887D340E9D9566D6217 /* AppearanceSettingsViewController.swift in Sources */,
+				1136D1F3CEC6DE8297CA50AD /* AttributeDisplay.swift in Sources */,
 				16C6AB39D6B4B024D56DB595 /* AttributeDisplayPopoverController.swift in Sources */,
 				142D4FC3DACFDD4E01C046D6 /* BarChartView.swift in Sources */,
 				13E3136A6E77E54771C201BB /* CQLCompletion.swift in Sources */,

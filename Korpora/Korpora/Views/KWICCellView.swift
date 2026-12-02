@@ -59,13 +59,16 @@ final class KWICCellView: NSTableCellView {
     /// (non-bold) base font regardless of `style`, so an inline attribute
     /// reads as clearly secondary even in the bold/accent-colored KWIC
     /// column.
-    func configure(displayLine: KWICDisplayLine, alignment: NSTextAlignment, style: Style, language: String? = nil) {
+    /// `colourNodes`: a word that matched a token of the query is drawn in that token's colour (`NodeColors`) rather
+    /// than the match colour (docs/concordance-nodes.md).
+    func configure(displayLine: KWICDisplayLine, alignment: NSTextAlignment, style: Style, language: String? = nil,
+                   colourNodes: Bool = false) {
         wantsLayer = false
         layer?.backgroundColor = nil
         label.alignment = alignment
         label.lineBreakMode = alignment == .right ? .byTruncatingHead : .byTruncatingTail
         label.attributedStringValue = Self.attributedString(
-            for: displayLine.segments, alignment: alignment, style: style, language: language)
+            for: displayLine.segments, alignment: alignment, style: style, language: language, colourNodes: colourNodes)
 
         self.language = language
         self.displayLine = displayLine
@@ -289,7 +292,8 @@ final class KWICCellView: NSTableCellView {
     /// 2026-09-07). Baking the paragraph style into the string itself,
     /// rather than relying on the field's properties, is the fix.
     private static func attributedString(
-        for segments: [KWICDisplaySegment], alignment: NSTextAlignment, style: Style, language: String? = nil
+        for segments: [KWICDisplaySegment], alignment: NSTextAlignment, style: Style, language: String? = nil,
+        colourNodes: Bool = false
     ) -> NSAttributedString {
         let baseFont = AppSettings.shared.resultsFont
         let scripts = wordScripts(of: segments)
@@ -309,7 +313,11 @@ final class KWICCellView: NSTableCellView {
                 let own = Self.style(of: segment, in: style)
                 let (font, language) = wordFont(for: segment, script: scripts[index], style: own, language: language)
                 attributes[.font] = font
-                attributes[.foregroundColor] = own == .highlighted ? matchColor : NSColor.labelColor
+                if own == .highlighted, colourNodes, let node = segment.node {
+                    attributes[.foregroundColor] = NodeColors.color(at: node)
+                } else {
+                    attributes[.foregroundColor] = own == .highlighted ? matchColor : NSColor.labelColor
+                }
                 if let language { attributes[.languageIdentifier] = language }
             }
             attributed.append(NSAttributedString(string: segment.text, attributes: attributes))

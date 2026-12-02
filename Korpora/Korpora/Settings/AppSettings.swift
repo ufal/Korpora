@@ -53,6 +53,7 @@ final class AppSettings {
         static let usesAlternatingRowBackground = "usesAlternatingRowBackground"
         static let extendedContextDisplayMode = "extendedContextDisplayMode"
         static let allowMultipleExtendedContexts = "allowMultipleExtendedContexts"
+        static let coloursQueryNodes = "coloursQueryNodes"
         static let corporaDirectory = "corporaDirectory"
     }
 
@@ -327,6 +328,19 @@ final class AppSettings {
         }
         set {
             defaults.set(newValue, forKey: Key.usesAlternatingRowBackground)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
+    /// Whether the words each token of a query matched are drawn in that token's colour (and the tokens tinted in the
+    /// query field), as in the frequency composer, when the query has two or more tokens
+    /// (docs/concordance-nodes.md). Off: the whole match in the match colour. On unless switched off.
+    var coloursQueryNodes: Bool {
+        get {
+            defaults.object(forKey: Key.coloursQueryNodes) == nil ? true : defaults.bool(forKey: Key.coloursQueryNodes)
+        }
+        set {
+            defaults.set(newValue, forKey: Key.coloursQueryNodes)
             NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         }
     }

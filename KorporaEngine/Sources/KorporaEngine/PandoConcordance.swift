@@ -32,6 +32,8 @@ public actor PandoConcordance: ConcordanceHandle {
         var match: [[String: String]]
         /// Whether each of `match` is a token the query matched (false: a word in a gap between them).
         var matched: [Bool]
+        /// The query node each of `match` matched, where the hit's tokens can be told apart (`nodeCount`).
+        var nodes: [Int?]
         var matchWords: [String]
         var right: [String]
     }
@@ -42,6 +44,9 @@ public actor PandoConcordance: ConcordanceHandle {
     private let limit: Int
     private let attributes: [String]
     private let structures: [StructureInfo]
+    /// How many tokens the query has when each is one token of a hit (no repeat or optional mark, plain pando-CQL):
+    /// what a hit's listed tokens are matched to nodes by. 0: they can't be.
+    private let nodeCount: Int
 
     public let totalHits: Int
     /// Hits loaded, in corpus order (what the engine returned for the first `limit`).
@@ -66,6 +71,8 @@ public actor PandoConcordance: ConcordanceHandle {
         let info = try await corpus.info()
         attributes = info.attributes
         structures = info.structures
+        let nodes = QueryNodes(query)
+        nodeCount = nodes.unsupportedReason == nil && nodes.nodes.allSatisfy(\.isPickable) ? nodes.nodes.count : 0
         // The count blocks its thread; only the cancel handler, which runs on
         // whichever thread cancels the task, can reach it while it does.
         // (pando drops a cancel that arrives before the call starts, hence
@@ -155,8 +162,11 @@ public actor PandoConcordance: ConcordanceHandle {
             let end = hit["match_end"] as? Int ?? start
             let matchWords = Self.words(context?["match"] as? String)
             var byPosition: [Int: [String: String]] = [:]
+            // pando lists the matched tokens in the query's order: the i-th is node i.
+            var listed: [Int] = []
             for token in hit["tokens"] as? [[String: Any]] ?? [] {
                 guard let position = token["pos"] as? Int else { continue }
+                listed.append(position)
                 byPosition[position] = token.compactMapValues { value -> String? in
                     if let text = value as? String { return text }
                     if let number = value as? Int { return String(number) }
@@ -175,8 +185,15 @@ public actor PandoConcordance: ConcordanceHandle {
             // Only the tokens pando lists are matched. A hit that lists none (nothing was asked for) is
             // taken as matched whole, as before.
             let matched = (start...max(start, end)).map { byPosition.isEmpty || byPosition[$0] != nil }
+            // Only when the hit has a token for every node (no repeats or optional parts) and none twice.
+            var nodes = [Int?](repeating: nil, count: match.count)
+            if nodeCount > 0, listed.count == nodeCount, Set(listed).count == nodeCount {
+                for (node, position) in listed.enumerated() where (start...max(start, end)).contains(position) {
+                    nodes[position - start] = node
+                }
+            }
             return Line(position: start, left: Self.words(context?["left"] as? String), match: match, matched: matched,
-                        matchWords: matchWords, right: Self.words(context?["right"] as? String))
+                        nodes: nodes, matchWords: matchWords, right: Self.words(context?["right"] as? String))
         }
     }
 
@@ -230,7 +247,8 @@ public actor PandoConcordance: ConcordanceHandle {
             for name in secondaryAttributes { if let value = token[name] { secondary[name] = value } }
             let word = token[kwicAttr] ?? (offset < line.matchWords.count ? line.matchWords[offset] : "")
             return KWICToken(word: word, secondaryAttributes: secondary,
-                             isMatch: line.matched.indices.contains(offset) ? line.matched[offset] : true)
+                             isMatch: line.matched.indices.contains(offset) ? line.matched[offset] : true,
+                             node: line.nodes.indices.contains(offset) ? line.nodes[offset] : nil)
         }
         return KWICLine(leftTokens: plain(Array(line.left.suffix(left))), kwicTokens: kwic,
                         rightTokens: plain(Array(line.right.prefix(right))), position: line.position)

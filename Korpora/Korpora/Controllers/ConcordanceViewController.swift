@@ -18,6 +18,9 @@ final class ConcordanceViewController: NSViewController {
     private let metadataLabel = NSTextField(labelWithString: "Metadata")
     private let metadataPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private var metadataCorpusName = ""
+    /// The tokens of the query the table shows, scanned once for each query text (`nodeNamesForColouring`).
+    private var nodesQuery = ""
+    private var queryNodes = QueryNodes("")
     /// Right of the status while a search runs: the classic Mac cancel
     /// gesture, which is also Query > Cancel Search.
     let cancelHintLabel = NSTextField(labelWithString: "Press \u{2318}. to cancel")
@@ -293,12 +296,16 @@ final class ConcordanceViewController: NSViewController {
         let controller = AttributeDisplayPopoverController()
         controller.corpusName = document.corpusName
         controller.primaryAttribute = document.kwicAttr
-        controller.selectedInlineAttributes = document.inlineAttributes
-        controller.selectedTooltipAttributes = document.tooltipAttributes
+        controller.display = document.attributeDisplay
+        // A token of the query can have attributes of its own when there are two or more of them.
+        let nodes = QueryNodes(document.initialQuery)
+        if nodes.unsupportedReason == nil, nodes.nodes.count >= 2, nodes.nodes.allSatisfy(\.isPickable) {
+            controller.nodes = nodes.nodes.map { (index: $0.index, name: $0.name) }
+        }
         controller.selectedStructuralAttribute = document.structuralAttributeToShow
-        controller.onApply = { [weak self, weak popover] inlineAttributes, tooltipAttributes, structuralAttribute in
+        controller.onApply = { [weak self, weak popover] display, structuralAttribute in
             guard let self else { return }
-            document.setAttributeDisplay(inlineAttributes: inlineAttributes, tooltipAttributes: tooltipAttributes)
+            document.setAttributeDisplay(display)
             document.setStructuralAttributeDisplay(structuralAttribute)
             updateStructuralColumn()
             popover?.close()
@@ -905,12 +912,17 @@ final class ConcordanceViewController: NSViewController {
         // Not read from the engine yet (it is being fetched: `rowsArrived` redraws it).
         guard let row = document.row(at: rowID) else { return NSView() }
         let cell = KWICCellView()
-        let inlineAttributes = document.inlineAttributes
-        let tooltipAttributes = document.tooltipAttributes
+        let display = document.attributeDisplay
+        let nodeNames = nodeNamesForColouring()
         func configure(_ tokens: [KWICToken], alignment: NSTextAlignment, style: KWICCellView.Style) {
+            let colour = style == .highlighted && !nodeNames.isEmpty
+            // The match has the attributes of its nodes; the words around it those of the context (or the match's).
+            let placement = style == .highlighted ? display.match : display.effectiveContext
             let displayLine = KWICFormatter.displayLine(
-                for: tokens, inlineAttributes: inlineAttributes, tooltipAttributes: tooltipAttributes)
-            cell.configure(displayLine: displayLine, alignment: alignment, style: style, language: row.language ?? document.typography.language)
+                for: tokens, inlineAttributes: placement.inline, tooltipAttributes: placement.tooltip,
+                nodeNames: colour ? nodeNames : [], nodePlacements: style == .highlighted ? display.nodes : [:])
+            cell.configure(displayLine: displayLine, alignment: alignment, style: style,
+                           language: row.language ?? document.typography.language, colourNodes: colour)
         }
         switch kind {
         case .group:
@@ -927,6 +939,16 @@ final class ConcordanceViewController: NSViewController {
             break
         }
         return cell
+    }
+
+    /// The names of the query's tokens when the match is to be drawn in their colours: the setting is on and the query
+    /// has two or more (a single token's colour says nothing, and the match colour is the user's choice); else empty.
+    private func nodeNamesForColouring() -> [String] {
+        guard AppSettings.shared.coloursQueryNodes else { return [] }
+        let query = document.initialQuery
+        if query != nodesQuery { nodesQuery = query; queryNodes = QueryNodes(query) }
+        guard queryNodes.unsupportedReason == nil, queryNodes.nodes.count >= 2 else { return [] }
+        return queryNodes.nodes.map(\.name)
     }
 
     /// The columns that sit *left* of the KWIC text and hold per-line
