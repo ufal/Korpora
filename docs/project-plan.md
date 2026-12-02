@@ -4784,12 +4784,20 @@ them). It is used in five places:
   attributes don't survive every copy (mail, some archivers, git, other systems), so they don't replace the rows.
 
 **Formats.** Tables (frequencies, collocations) and concordances: CSV, Tab-Separated Text and **Excel Workbook (.xlsx)**, written by
-`XLSXWriter` (no library: inline strings, a bold first row, column widths, numbers as numbers so "007" stays text and counts sum; a
+`XLSXWriter` (no library: plain text as inline strings, rich text in the shared-string table, a bold first row, column widths, numbers as numbers so "007" stays text and counts sum; a
 ZIP deflated with Apple's Compression framework, `StoredZip`/`Deflater`). Like RTF and Word, a workbook carries its **document
 properties** (Excel's File > Properties): Title (the window's title), Comments (`dc:description`: the source lines), Author
 "Korpora", Created - in every workbook, whether or not the Source sheet is there. Numbers and LibreOffice open .xlsx. **Numbers'
 own format can't be written**: `.numbers` is Apple's closed binary IWA format (not XML since 2013, no published spec); Numbers opens
 .xlsx, so the workbook covers it. Pages has no table format another app can write either.
+
+**Rich text in Numbers (checked 2026-12-02 through Numbers' MCP server, a render of the sheet).** The Match cell's runs (bold, the
+match or node colour, attributes in the attribute colour) were first written as an inline string (`<is><r>…`): Excel shows that,
+but **Numbers shows an inline string's runs as plain text** (the cell styles - bold header, alignment - did come through). The
+same runs in `xl/sharedStrings.xml` (`t="s"`) show in colour, and Numbers reads the cell as rich text. So rich cells go in the
+shared strings, one entry per cell (no de-duplication; it is there for the runs), and plain text stays inline. A streamed sheet
+writes its shared strings the same way it writes itself, deflated into a temporary file (`XLSXWriter.SharedStrings`,
+`DeflatedPart`), so a million styled lines still don't sit in memory; a workbook without rich text has no shared-string part.
 
 **A concordance as a workbook.** It is written a chunk of rows at a time (`XLSXWriter.SheetStream`, deflated into a temporary file
 as it goes, then packed), so a million lines never sit in memory: 1,048,576 rows of test text took 4.5 s and made 20 MB (372 MB

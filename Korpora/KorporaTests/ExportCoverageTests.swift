@@ -120,10 +120,20 @@ import Testing
         let files = try AnalysisSourceTests.unzip(data)
         let sheet = try #require(files["xl/worksheets/sheet1.xml"])
         #expect(sheet.contains(#"<c r="B2" s="4" t="inlineStr"><is><t xml:space="preserve">the</t></is></c>"#), "left context aligned right")
-        #expect(sheet.contains(#"<c r="C2" s="3" t="inlineStr"><is><r><rPr><b/><sz val="12"/><color rgb="FFFF0000"/>"#))
-        #expect(sheet.contains(#"<sz val="12"/><color rgb="FF888888"/><rFont val="Calibri"/></rPr><t xml:space="preserve">/NOUN</t></r></is></c>"#))
+        // Rich text goes through the shared strings: Numbers shows the runs of an inline string as plain text.
+        #expect(sheet.contains(#"<c r="C2" s="3" t="s"><v>0</v></c>"#))
+        let strings = try #require(files["xl/sharedStrings.xml"])
+        #expect(strings.contains(#"<si><r><rPr><b/><sz val="12"/><color rgb="FFFF0000"/><rFont val="Calibri"/></rPr>"#))
+        #expect(strings.contains(#"<color rgb="FF888888"/><rFont val="Calibri"/></rPr><t xml:space="preserve">/NOUN</t></r></si></sst>"#))
+        #expect(files["[Content_Types].xml"]?.contains("/xl/sharedStrings.xml") == true)
+        #expect(files["xl/_rels/workbook.xml.rels"]?.contains(#"Target="sharedStrings.xml""#) == true)
         #expect(sheet.contains(#"<c r="B1" s="1""#), "the header stays bold")
         #expect(files["xl/styles.xml"]?.contains(#"<alignment horizontal="right"/>"#) == true)
+        // Without rich text there is no shared-string table.
+        let plain = try AnalysisSourceTests.unzip(XLSXWriter.data([XLSXWriter.Sheet(name: "T", rows: [[.text("a")]])]))
+        #expect(plain["xl/sharedStrings.xml"] == nil)
+        #expect(plain["[Content_Types].xml"]?.contains("sharedStrings") == false)
+        #expect(plain["xl/_rels/workbook.xml.rels"]?.contains("sharedStrings") == false)
     }
 
     @Test func coloursAreWrittenAsTheyLookInLightMode() {

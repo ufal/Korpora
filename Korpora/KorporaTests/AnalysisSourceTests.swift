@@ -113,7 +113,7 @@ import KorporaEngine
         try sheet.append([ConcordanceExporter.headerCells])
         for chunk in 0..<3 {
             try sheet.append([[.number(0), .text("left \(chunk)"), .text("cat"), .text("right")],
-                              [.number(1), .text("a<b"), .text("cat"), .text("")]])
+                              [.number(1), .text("a<b"), .rich([.init("cat \(chunk)", bold: true)]), .text("")]])
         }
         #expect(sheet.rowCount == 4)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("korpora-\(UUID().uuidString).xlsx")
@@ -125,6 +125,11 @@ import KorporaEngine
         #expect(xml.components(separatedBy: "<row ").count - 1 == 4)
         #expect(xml.contains("<cols>") && xml.contains("a&lt;b") && xml.hasSuffix("</sheetData></worksheet>"))
         #expect(files["xl/worksheets/sheet2.xml"]?.contains("Corpus") == true)
+        // The rich cells that fit, in the streamed sheet's shared strings, in order.
+        #expect(xml.contains(#"<c r="C3" s="3" t="s"><v>0</v></c>"#) || xml.contains(#"<c r="C3" t="s"><v>0</v></c>"#))
+        let strings = try #require(files["xl/sharedStrings.xml"])
+        #expect(strings.components(separatedBy: "<si>").count - 1 == 1, "the row cut off adds none")
+        #expect(strings.contains(">cat 0</t>") && !strings.contains(">cat 1</t>") && strings.hasSuffix("</sst>"))
     }
 
     @Test func zipChecksumsAndColumnNames() {

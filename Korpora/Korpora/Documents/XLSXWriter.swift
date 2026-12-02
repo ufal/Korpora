@@ -3,8 +3,9 @@ import Foundation
 
 /// A minimal Excel workbook (.xlsx, Office Open XML) for File > Export…: one sheet per table, the first row bold,
 /// numbers as numbers, columns as wide as their contents, and the document properties Excel shows in File > Properties
-/// (title, and the source as Comments). Excel, Numbers and LibreOffice open it. Text cells are inline (no shared-string
-/// table), and the package is a ZIP of deflated entries (Apple's Compression framework) - no library needed.
+/// (title, and the source as Comments). Excel, Numbers and LibreOffice open it. Plain text cells are inline; rich text
+/// (bold, colour) goes in the shared-string table, one entry per cell, because Numbers shows the runs of an inline
+/// string as plain text. The package is a ZIP of deflated entries (Apple's Compression framework) - no library needed.
 ///
 /// A sheet is either built whole (`Sheet`, for a table of results) or written a chunk of rows at a time to a
 /// temporary file (`SheetStream`, for a concordance of up to a million lines), and the workbook is then written
@@ -73,7 +74,7 @@ enum XLSXWriter {
     static func data(_ sheets: [Sheet], properties: Properties? = nil) throws -> Data {
         for sheet in sheets where sheet.rows.count > maxRows { throw TooManyRows(rows: sheet.rows.count) }
         var data = Data()
-        try write(sheets.map { .whole($0) }, properties: properties) { data.append($0) }
+        try write(sheets.map { .whole($0) }, strings: SharedStrings(), properties: properties) { data.append($0) }
         return data
     }
 
@@ -83,7 +84,9 @@ enum XLSXWriter {
         FileManager.default.createFile(atPath: url.path, contents: nil)
         let handle = try FileHandle(forWritingTo: url)
         defer { try? handle.close() }
-        try write([.streamed(stream)] + sheets.map { .whole($0) }, properties: properties) { try handle.write(contentsOf: $0) }
+        try write([.streamed(stream)] + sheets.map { .whole($0) }, strings: stream.strings, properties: properties) {
+            try handle.write(contentsOf: $0)
+        }
         try handle.close()
     }
 
@@ -99,7 +102,8 @@ enum XLSXWriter {
         }
     }
 
-    private static func write(_ sheets: [SheetSource], properties: Properties?, to sink: (Data) throws -> Void) throws {
+    private static func write(_ sheets: [SheetSource], strings: SharedStrings, properties: Properties?,
+                              to sink: (Data) throws -> Void) throws {
         var names: [String] = []
         for sheet in sheets {
             var name = sheetName(sheet.name)
@@ -110,8 +114,21 @@ enum XLSXWriter {
             }
             names.append(name)
         }
+        // The whole sheets' rich text joins the shared strings before they are closed.
+        var sheetEntries: [StoredZip.Entry] = []
+        for (index, sheet) in sheets.enumerated() {
+            let name = "xl/worksheets/sheet\(index + 1).xml"
+            switch sheet {
+            case .whole(let whole):
+                sheetEntries.append(.data(name, Data(try worksheet(whole.rows, alignments: whole.alignments, strings: strings).utf8)))
+            case .streamed(let stream):
+                sheetEntries.append(stream.part.entry(name))
+            }
+        }
+        let stringsEntry = try strings.finish()
         var entries: [StoredZip.Entry] = [
-            .data("[Content_Types].xml", Data(contentTypes(sheets.count, properties: properties != nil).utf8)),
+            .data("[Content_Types].xml", Data(contentTypes(sheets.count, properties: properties != nil,
+                                                           sharedStrings: stringsEntry != nil).utf8)),
             .data("_rels/.rels", Data(rootRelationships(properties: properties != nil).utf8)),
         ]
         if let properties {
@@ -120,37 +137,24 @@ enum XLSXWriter {
         }
         entries += [
             .data("xl/workbook.xml", Data(workbook(names).utf8)),
-            .data("xl/_rels/workbook.xml.rels", Data(workbookRelationships(sheets.count).utf8)),
+            .data("xl/_rels/workbook.xml.rels", Data(workbookRelationships(sheets.count, sharedStrings: stringsEntry != nil).utf8)),
             .data("xl/styles.xml", Data(styles.utf8)),
         ]
-        for (index, sheet) in sheets.enumerated() {
-            let name = "xl/worksheets/sheet\(index + 1).xml"
-            switch sheet {
-            case .whole(let whole): entries.append(.data(name, Data(worksheet(whole.rows, alignments: whole.alignments).utf8)))
-            case .streamed(let stream):
-                entries.append(.deflatedFile(name, stream.url, crc: stream.crc, size: stream.size,
-                                             compressedSize: stream.compressedSize))
-            }
-        }
+        entries += sheetEntries
+        if let stringsEntry { entries.append(stringsEntry) }
         try StoredZip.write(entries, to: sink)
     }
 
     // MARK: A sheet written a chunk at a time
 
     /// A worksheet written to a temporary file as rows arrive, deflated as it goes, its column widths given up front
-    /// (they come before the rows in the file). The first row is the header (bold). `finish` closes it; the file is
-    /// removed when this goes.
+    /// (they come before the rows in the file); its rich text goes to shared strings of its own, written the same way.
+    /// The first row is the header (bold). `finish` closes the sheet; the files are removed when this goes.
     final class SheetStream {
         let name: String
-        let url: URL
-        private let handle: FileHandle
-        private let deflater = Deflater()
+        let part: DeflatedPart
+        let strings: SharedStrings
         private(set) var rowCount = 0
-        private var crcState = StoredZip.crcStart
-        /// Bytes of XML, and of the deflated file.
-        private(set) var size = 0
-        private(set) var compressedSize = 0
-        private var finished = false
         /// The most rows it takes, the header included.
         let maxRows: Int
         private let alignments: [Alignment?]
@@ -159,16 +163,13 @@ enum XLSXWriter {
             self.name = name
             self.maxRows = maxRows
             self.alignments = alignments
-            url = FileManager.default.temporaryDirectory.appendingPathComponent("Korpora sheet \(UUID().uuidString).xml")
-            FileManager.default.createFile(atPath: url.path, contents: nil)
-            handle = try FileHandle(forWritingTo: url)
-            try write(XLSXWriter.header + #"<worksheet xmlns="\#(XLSXWriter.main)">"# + XLSXWriter.columns(widths) + "<sheetData>")
+            part = try DeflatedPart()
+            strings = try SharedStrings(part: DeflatedPart())
+            try part.write(XLSXWriter.header + #"<worksheet xmlns="\#(XLSXWriter.main)">"# + XLSXWriter.columns(widths) + "<sheetData>")
         }
 
-        deinit {
-            try? handle.close()
-            try? FileManager.default.removeItem(at: url)
-        }
+        var url: URL { part.url }
+        var size: Int { part.size }
 
         /// Rows that fit: at most `maxRows` in all; the rest are left out (the caller asked first).
         func append(_ rows: [[Cell]]) throws {
@@ -176,27 +177,94 @@ enum XLSXWriter {
             guard room > 0 else { return }
             var xml = ""
             for row in rows.prefix(room) {
-                xml += XLSXWriter.row(row, index: rowCount, alignments: alignments)
+                xml += try XLSXWriter.row(row, index: rowCount, alignments: alignments, strings: strings)
                 rowCount += 1
             }
-            try write(xml)
+            try part.write(xml)
+        }
+
+        func finish() throws {
+            guard !part.isFinished else { return }
+            try part.write("</sheetData></worksheet>")
+            try part.finish()
+        }
+    }
+
+    /// The shared-string table: each rich cell's runs, one entry per cell (no sharing; it is there for the runs). In
+    /// memory, or deflated into a temporary file for a streamed sheet. Absent from the workbook when nothing uses it.
+    final class SharedStrings {
+        private(set) var count = 0
+        private var memory = ""
+        private let part: DeflatedPart?
+        private static let start = XLSXWriter.header + #"<sst xmlns="\#(XLSXWriter.main)">"#
+
+        init(part: DeflatedPart? = nil) throws {
+            self.part = part
+            try part?.write(Self.start)
+        }
+
+        /// Adds an entry (`<r>` runs) and gives its index.
+        func add(_ runs: String) throws -> Int {
+            let xml = "<si>" + runs + "</si>"
+            if let part { try part.write(xml) } else { memory += xml }
+            count += 1
+            return count - 1
+        }
+
+        /// `xl/sharedStrings.xml`, or nil when no cell uses it.
+        func finish() throws -> StoredZip.Entry? {
+            guard count > 0 else { return nil }
+            let name = "xl/sharedStrings.xml"
+            guard let part else { return .data(name, Data((Self.start + memory + "</sst>").utf8)) }
+            if !part.isFinished {
+                try part.write("</sst>")
+                try part.finish()
+            }
+            return part.entry(name)
+        }
+    }
+
+    /// A part of the package written to a temporary file a piece at a time, deflated as it goes, with its checksum
+    /// and sizes kept for the ZIP. The file is removed when this goes.
+    final class DeflatedPart {
+        let url: URL
+        private let handle: FileHandle
+        private let deflater = Deflater()
+        private var crcState = StoredZip.crcStart
+        /// Bytes of XML, and of the deflated file.
+        private(set) var size = 0
+        private(set) var compressedSize = 0
+        private(set) var isFinished = false
+
+        init() throws {
+            url = FileManager.default.temporaryDirectory.appendingPathComponent("Korpora part \(UUID().uuidString).xml")
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            handle = try FileHandle(forWritingTo: url)
+        }
+
+        deinit {
+            try? handle.close()
+            try? FileManager.default.removeItem(at: url)
         }
 
         var crc: UInt32 { crcState ^ 0xFFFF_FFFF }
 
-        func finish() throws {
-            guard !finished else { return }
-            finished = true
-            try write("</sheetData></worksheet>")
-            try output(deflater.finish())
-            try handle.close()
-        }
-
-        private func write(_ text: String) throws {
+        func write(_ text: String) throws {
             let data = Data(text.utf8)
             crcState = StoredZip.crcUpdate(crcState, data)
             size += data.count
             try output(deflater.process(data))
+        }
+
+        func finish() throws {
+            guard !isFinished else { return }
+            isFinished = true
+            try output(deflater.finish())
+            try handle.close()
+        }
+
+        func entry(_ name: String) -> StoredZip.Entry {
+            .deflatedFile(name, url, crc: crc, size: size, compressedSize: compressedSize)
         }
 
         private func output(_ data: Data) throws {
@@ -212,7 +280,7 @@ enum XLSXWriter {
     private static let relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     private static let packageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships"
 
-    private static func contentTypes(_ count: Int, properties: Bool) -> String {
+    private static func contentTypes(_ count: Int, properties: Bool, sharedStrings: Bool) -> String {
         header + #"<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">"#
             + #"<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>"#
             + #"<Default Extension="xml" ContentType="application/xml"/>"#
@@ -225,6 +293,9 @@ enum XLSXWriter {
             + (1...max(count, 1)).map {
                 #"<Override PartName="/xl/worksheets/sheet\#($0).xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>"#
             }.joined()
+            + (sharedStrings
+                ? #"<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>"#
+                : "")
             + "</Types>"
     }
 
@@ -262,12 +333,15 @@ enum XLSXWriter {
             + "</sheets></workbook>"
     }
 
-    private static func workbookRelationships(_ count: Int) -> String {
+    private static func workbookRelationships(_ count: Int, sharedStrings: Bool) -> String {
         header + #"<Relationships xmlns="\#(packageRelationships)">"#
             + (1...max(count, 1)).map {
                 #"<Relationship Id="rId\#($0)" Type="\#(relationships)/worksheet" Target="worksheets/sheet\#($0).xml"/>"#
             }.joined()
             + #"<Relationship Id="rId\#(count + 1)" Type="\#(relationships)/styles" Target="styles.xml"/>"#
+            + (sharedStrings
+                ? #"<Relationship Id="rId\#(count + 2)" Type="\#(relationships)/sharedStrings" Target="sharedStrings.xml"/>"#
+                : "")
             + "</Relationships>"
     }
 
@@ -285,14 +359,15 @@ enum XLSXWriter {
         + "</cellXfs>"
         + "</styleSheet>"
 
-    private static func worksheet(_ rows: [[Cell]], alignments: [Alignment?] = []) -> String {
+    private static func worksheet(_ rows: [[Cell]], alignments: [Alignment?] = [], strings: SharedStrings) throws -> String {
         header + #"<worksheet xmlns="\#(main)">"# + columns(widths(rows)) + "<sheetData>"
-            + rows.enumerated().map { row($1, index: $0, alignments: alignments) }.joined()
+            + (try rows.enumerated().map { try row($1, index: $0, alignments: alignments, strings: strings) }.joined())
             + "</sheetData></worksheet>"
     }
 
-    /// Row `index` (from 0; the first is the header, bold; the others aligned as `alignments` says).
-    fileprivate static func row(_ cells: [Cell], index: Int, alignments: [Alignment?] = []) -> String {
+    /// Row `index` (from 0; the first is the header, bold; the others aligned as `alignments` says); rich text goes
+    /// to `strings`.
+    fileprivate static func row(_ cells: [Cell], index: Int, alignments: [Alignment?] = [], strings: SharedStrings) throws -> String {
         let r = index + 1
         var xml = #"<row r="\#(r)">"#
         for (columnIndex, cell) in cells.enumerated() {
@@ -308,15 +383,15 @@ enum XLSXWriter {
                 xml += #"<c r="\#(reference)"\#(style)><v>\#(number(value))</v></c>"#
             case .rich(let runs):
                 guard runs.contains(where: { !$0.text.isEmpty }) else { continue }
-                xml += #"<c r="\#(reference)"\#(style) t="inlineStr"><is>"#
+                var entry = ""
                 for run in runs where !run.text.isEmpty {
                     // A run's own font has to say everything, or Excel falls back to its default for the rest.
                     // In the order Excel writes them: b, sz, color, rFont.
-                    xml += "<r><rPr>" + (run.bold ? "<b/>" : "") + #"<sz val="12"/>"#
+                    entry += "<r><rPr>" + (run.bold ? "<b/>" : "") + #"<sz val="12"/>"#
                         + (run.color.map { #"<color rgb="FF\#($0)"/>"# } ?? "")
                         + #"<rFont val="Calibri"/></rPr><t xml:space="preserve">\#(escape(run.text))</t></r>"#
                 }
-                xml += "</is></c>"
+                xml += #"<c r="\#(reference)"\#(style) t="s"><v>\#(try strings.add(entry))</v></c>"#
             }
         }
         return xml + "</row>"
