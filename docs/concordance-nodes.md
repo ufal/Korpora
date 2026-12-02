@@ -80,24 +80,27 @@ The concordance draws the whole match column in one colour and knows nothing of 
   also asks the engine for the hit's tokens (`hitNodes`) and returns which word of the match is which node
   (`ExtendedContextText.matchNodes`); `KWICCellView.styledMatch` colours them, a word between the nodes is plain. Tooltips ("node a")
   are not there (the text is one field). Tests: `ExtendedContextNodeColouringTests`.
-- **Attributes on the context words do not show yet** (found 2026-12-02; **a way to get them was found right after - see the next item**): the model, the document and the popover's "Context" choice are
-  there and saved, but pando's hit page gives attributes for the tokens of the match only; the words around it are plain text, so
-  nothing can be drawn (the same limit that keeps the sort by an attribute of the left or right word from working). The popover says so
-  under the Context choice. What was tried and why it is not used is in docs/pando-gui-plan.md ("Asks for pando"). When pando returns
-  attributes for context tokens, `PandoConcordance.kwicLine` (the `plain(...)` words) is the one place to fill them in.
-- **Next step for context attributes: the `fragment` option (found 2026-12-02, from pando's docs and source, NOT YET RUN).** The C API already
-  reads `"fragment": true` (`pando_ffi.cpp`, in the pinned a7dbe56 as well: `parse_query_opts` and `parse_program_opts`). Per
-  pando's wiki/CLI-Reference.md ("Token fragments") each hit then carries `fragment`: its context (the `context` window, or the sentence
-  with `"sentence": true`) as XML, `<s id=".."><tok id="w-301" lemma=".." upos=".." deprel=".." head="w-303">form</tok> ...</s>`, every
-  positional attribute in `attrs` as an XML attribute; plus `tokens[]` ids and `highlight_map`. That is attributes for every context
-  token in the page the engine already fetches (`hitPage`), no extra call. To do: (1) a probe against the real pando build (a throwaway
-  XCTest in KorporaEngine/Tests: `library.query(handle, q, json(["limit": 2, "total": false, "context": 2, "attrs": ["form","lemma","upos"],
-  "fragment": true]))`, print `hit["fragment"]`; check the tokens line up with `context.left`/`right` and what `context: -N` or sentence
-  mode gives); (2) if it holds, parse the fragment in `PandoConcordance.parse` into the `Line`'s left/right tokens (attribute dictionaries,
-  as `match` has) and make `kwicLine` build `KWICToken`s with `secondaryAttributes` instead of `plain(...)`; mind the cost (XML per hit,
-  parse only when the context attributes are asked for: add `fragment` to the options only when `secondaryAttributes` is non-empty); (3) remove the
-  note in `AttributeDisplayPopoverController` ("pando can't yet give attributes for the words around a hit") and the "not available"
-  statements in docs/pando-gui-plan.md; (4) it would also unlock the sort by an attribute of the left/right word (`sortKey` refuses it now).
+- **Attributes on the context words** (built 2026-12-02, with pando's `fragment` option; before that the Context choice was there and
+  saved but drew nothing, since a hit's `context` is plain words). With `"fragment": true` each hit also carries its context as XML,
+  `<s id="s-2"><tok id="w-21" lemma="librarian" upos="NOUN" head="w-25">librarian</tok> ...</s>`. The C API reads the option in the pinned
+  a7dbe56 (v0.4.4) as well as in v0.4.11. What a probe against the real build showed (and `build_fragment` in pando's `query_json.cpp`
+  confirms): one `tok` per corpus position, from the first left-context token to the last right one, in order - a window across a
+  sentence boundary gives several `<s>`; the word is the element's text, other asked-for attributes are XML attributes, left out when
+  empty or "_"; `id` is the corpus's own `id` attribute when it has one, else `w-<position+1>`, so tokens are matched **by order, not
+  id**; `head` (a token id) is always there in a corpus with dependencies; values escaped `&amp; &lt; &gt; &quot;`. A negative `context`
+  gives an empty fragment (the engine always sends a count). Cost on full UD, 751 hits of `[lemma="house"]`, `context` 20, 6 attributes:
+  3.3 MB of XML, 42 ms in pando against 5 ms without (warm).
+  How it is used: `PandoFragment` (KorporaEngine) parses it and checks the words against `context.left`/`right`, so a mismatch gives no
+  attributes rather than wrong ones. *Windowed* view: `kwicLines` adds `fragment` to the hit page only when `secondaryAttributes` is
+  non-empty. *Loaded* view (up to 100,000 hits): loading the fragment for every hit would be hundreds of MB, so the hits are loaded
+  without it and `kwicLines` reads the context attributes of the rows asked for (`loadContextAttributes`, cached per line until the lines
+  load again). A loaded line's index is its offset in pando's order, which doesn't change once loaded; neighbouring lines are read in one
+  call, scattered ones (after an in-memory sort) one call each - about 2.5-4 ms apiece on UD, so 0.5-0.8 s for a 200-row chunk, against
+  ~10 ms for 200 neighbours. The app needed no change beyond removing the popover's "can't yet" note: `ConcordanceViewController` already
+  draws `display.effectiveContext` on the left/right tokens. Tests: `ContextAttributesTests`, `PandoFragmentTests`.
+  Not done yet: the sort by an attribute of the left/right word (`sortKey` still refuses it; pando's own sort already can, through
+  `pandoSort`, on a big result) - it needs the attributes of every loaded line, i.e. the fragment for all of them, or pando's sort of the
+  loaded set; export still uses the match's inline list for every part.
   Also seen upstream: `kwic_view` (KonText's lines, with `ctxattrs`) exists in pando 0.4.11 but only in the HTTP API, not read by
-  `pando_ffi.cpp` (checked at 2e9dd54, 2026-11-12, the newest commit then) - one more "the C API lacks an option the HTTP API has" ask.
+  `pando_ffi.cpp` (checked at 2e9dd54, 2026-11-12, the newest commit then) - no longer needed for this.
 

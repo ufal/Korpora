@@ -42,10 +42,6 @@ final class AttributeDisplayPopoverController: NSViewController {
     private var target: Target = .match
     private let targetPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let followCheckbox = NSButton(checkboxWithTitle: "Same as the match", target: nil, action: nil)
-    /// Said under the Context choice: pando gives attributes for the tokens of the match only.
-    private let contextNote = NSTextField(wrappingLabelWithString:
-        "pando can\u{2019}t yet give attributes for the words around a hit, so none show there for now. "
-        + "What you choose is kept for when it can.")
 
     private struct Row {
         let attribute: String
@@ -139,11 +135,7 @@ final class AttributeDisplayPopoverController: NSViewController {
         let targetRow = NSStackView(views: [editLabel, targetPopUp])
         targetRow.orientation = .horizontal
         targetRow.spacing = 6
-        contextNote.font = .systemFont(ofSize: 11)
-        contextNote.textColor = .secondaryLabelColor
-        contextNote.preferredMaxLayoutWidth = Self.width - 32
-        contextNote.isHidden = true
-        let targetStack = NSStackView(views: [targetRow, followCheckbox, contextNote])
+        let targetStack = NSStackView(views: [targetRow, followCheckbox])
         targetStack.orientation = .vertical
         targetStack.alignment = .leading
         targetStack.spacing = 6
@@ -275,7 +267,6 @@ final class AttributeDisplayPopoverController: NSViewController {
 
     private func showTarget() {
         followCheckbox.isHidden = target == .match
-        contextNote.isHidden = target != .context
         followCheckbox.state = target != .match && ownPlacement(target) == nil ? .on : .off
         let shown = gridPlacement
         for row in rows {

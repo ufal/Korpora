@@ -36,7 +36,22 @@ public actor PandoConcordance: ConcordanceHandle {
         var nodes: [Int?]
         var matchWords: [String]
         var right: [String]
+        /// The attributes of each of `left` and `right`, where the hits were read with pando's `fragment` (PandoFragment).
+        var leftAttributes: [[String: String]]? = nil
+        var rightAttributes: [[String: String]]? = nil
     }
+
+    /// The attributes of a loaded line's context words, read for the rows shown (`kwicLines`): the hits are loaded
+    /// without them, since for every loaded hit they would be far too much (docs/concordance-nodes.md).
+    private struct ContextAttributes {
+        var names: Set<String>
+        var context: Int
+        var sentence: Bool
+        var left: [[String: String]]
+        var right: [[String: String]]
+    }
+    /// By index into `lines`; emptied when the lines are loaded again.
+    private var contextAttributes: [Int: ContextAttributes] = [:]
 
     private let library: PandoLibrary
     nonisolated(unsafe) private let handle: OpaquePointer
@@ -128,12 +143,14 @@ public actor PandoConcordance: ConcordanceHandle {
     }
 
     /// `count` hits of the view's own order (corpus, sorted by pando, shuffled, sampled) from `offset`.
-    private func hitPage(offset: Int, count: Int, context: Int, attrs: [String], sentence: Bool = false)
-        throws -> [[String: Any]] {
+    /// `fragment`: with each hit's context as XML with the attributes of every token (PandoFragment).
+    private func hitPage(offset: Int, count: Int, context: Int, attrs: [String], sentence: Bool = false,
+                         fragment: Bool = false) throws -> [[String: Any]] {
         let object: [String: Any]
         if order == .sorted {
             var options: [String: Any] = ["context": context, "attrs": attrs]
             if sentence { options["sentence"] = true }
+            if fragment { options["fragment"] = true }
             object = try library.result(library.run(
                 handle, "cat \(Self.sortedSet) \(offset) \(offset + count - 1)", PandoLibrary.json(options)))
         } else {
@@ -141,6 +158,7 @@ public actor PandoConcordance: ConcordanceHandle {
                 "limit": count, "offset": offset, "total": false, "context": context, "attrs": attrs,
             ]
             if sentence { options["sentence"] = true }
+            if fragment { options["fragment"] = true }
             if let sampleSize { options["sample"] = sampleSize }
             if order == .shuffled { options["shuffle"] = true }
             if order == .shuffled || sampleSize != nil { options["seed"] = Int(seed) }
@@ -192,8 +210,10 @@ public actor PandoConcordance: ConcordanceHandle {
                     nodes[position - start] = node
                 }
             }
-            return Line(position: start, left: Self.words(context?["left"] as? String), match: match, matched: matched,
-                        nodes: nodes, matchWords: matchWords, right: Self.words(context?["right"] as? String))
+            let left = Self.words(context?["left"] as? String), right = Self.words(context?["right"] as? String)
+            let around = PandoFragment.context(of: hit, left: left, right: right)
+            return Line(position: start, left: left, match: match, matched: matched, nodes: nodes, matchWords: matchWords,
+                        right: right, leftAttributes: around?.left, rightAttributes: around?.right)
         }
     }
 
@@ -220,6 +240,7 @@ public actor PandoConcordance: ConcordanceHandle {
             groups = [:]
             regionValues = [:]
         }
+        contextAttributes = [:]
         lines = fresh
         loadedWindow = wanted
         loadedSentence = wantSentence
@@ -239,9 +260,18 @@ public actor PandoConcordance: ConcordanceHandle {
     /// One loaded hit as a display line.
     private func kwicLine(_ line: Line, left: Int, right: Int, kwicAttr: String,
                           secondaryAttributes: [String]) -> KWICLine {
-        func plain(_ words: [String]) -> [KWICToken] {
-            words.map { KWICToken(word: $0, secondaryAttributes: [:]) }
+        /// The context words, with the attributes asked for where they were read (`tokens` aligned with `words`).
+        func context(_ words: [String], _ tokens: [[String: String]]?) -> [KWICToken] {
+            guard let tokens, tokens.count == words.count, !secondaryAttributes.isEmpty else {
+                return words.map { KWICToken(word: $0, secondaryAttributes: [:]) }
+            }
+            return zip(words, tokens).map { word, token in
+                var secondary: [String: String] = [:]
+                for name in secondaryAttributes { if let value = token[name] { secondary[name] = value } }
+                return KWICToken(word: word, secondaryAttributes: secondary)
+            }
         }
+        let leftCount = min(left, line.left.count), rightCount = min(right, line.right.count)
         let kwic = line.match.enumerated().map { offset, token -> KWICToken in
             var secondary: [String: String] = [:]
             for name in secondaryAttributes { if let value = token[name] { secondary[name] = value } }
@@ -250,8 +280,10 @@ public actor PandoConcordance: ConcordanceHandle {
                              isMatch: line.matched.indices.contains(offset) ? line.matched[offset] : true,
                              node: line.nodes.indices.contains(offset) ? line.nodes[offset] : nil)
         }
-        return KWICLine(leftTokens: plain(Array(line.left.suffix(left))), kwicTokens: kwic,
-                        rightTokens: plain(Array(line.right.prefix(right))), position: line.position)
+        return KWICLine(leftTokens: context(Array(line.left.suffix(leftCount)), line.leftAttributes.map { Array($0.suffix(leftCount)) }),
+                        kwicTokens: kwic,
+                        rightTokens: context(Array(line.right.prefix(rightCount)), line.rightAttributes.map { Array($0.prefix(rightCount)) }),
+                        position: line.position)
     }
 
     public func kwicLines(range: Range<Int>, leftContext: String, rightContext: String, kwicAttr: String,
@@ -267,16 +299,69 @@ public actor PandoConcordance: ConcordanceHandle {
             if !attrs.contains(kwicAttr) { attrs.append(kwicAttr) }
             let hits = try hitPage(offset: rows.lowerBound, count: rows.count,
                                    context: sentence ? Self.minimumWindow : max(left, right), attrs: attrs,
-                                   sentence: sentence)
+                                   sentence: sentence, fragment: !secondaryAttributes.isEmpty)
             return parse(hits).map {
                 kwicLine($0, left: left, right: right, kwicAttr: kwicAttr, secondaryAttributes: secondaryAttributes)
             }
         }
-        try ensureLoaded(window: sentence ? Self.minimumWindow : max(left, right), sentence: sentence)
-        return rows.map { row in
-            kwicLine(lines[view[row]], left: left, right: right, kwicAttr: kwicAttr,
-                     secondaryAttributes: secondaryAttributes)
+        let context = sentence ? Self.minimumWindow : max(left, right)
+        try ensureLoaded(window: context, sentence: sentence)
+        let indices = rows.map { view[$0] }
+        if !secondaryAttributes.isEmpty {
+            try loadContextAttributes(of: indices, names: secondaryAttributes, context: context, sentence: sentence)
         }
+        return indices.map { index in
+            var line = lines[index]
+            if let read = contextAttributes[index] {
+                line.leftAttributes = Self.align(read.left, with: line.left, fromEnd: true)
+                line.rightAttributes = Self.align(read.right, with: line.right, fromEnd: false)
+            }
+            return kwicLine(line, left: left, right: right, kwicAttr: kwicAttr, secondaryAttributes: secondaryAttributes)
+        }
+    }
+
+    /// Reads the context attributes of the loaded lines `indices` that don't have them yet, a run of neighbouring
+    /// lines at a time. A loaded line's index is its offset in pando's order, which doesn't change once loaded.
+    private func loadContextAttributes(of indices: [Int], names: [String], context: Int, sentence: Bool) throws {
+        let wanted = Set(names)
+        let missing = Set(indices.filter { index in
+            guard let read = contextAttributes[index] else { return true }
+            return !read.names.isSuperset(of: wanted) || read.sentence != sentence || (!sentence && read.context < context)
+        }).sorted()
+        guard !missing.isEmpty else { return }
+        // Neighbours a few lines apart are read in one call: cheaper than one call each (milliseconds apiece).
+        var runs: [ClosedRange<Int>] = []
+        for index in missing {
+            if let last = runs.last, index - last.upperBound <= 8 {
+                runs[runs.count - 1] = last.lowerBound...index
+            } else {
+                runs.append(index...index)
+            }
+        }
+        for run in runs {
+            let hits = try hitPage(offset: run.lowerBound, count: run.count, context: context, attrs: names,
+                                   sentence: sentence, fragment: true)
+            for (offset, hit) in hits.enumerated() {
+                let index = run.lowerBound + offset
+                guard lines.indices.contains(index), (hit["match_start"] as? Int) == lines[index].position else { continue }
+                let text = hit["context"] as? [String: Any]
+                let left = Self.words(text?["left"] as? String), right = Self.words(text?["right"] as? String)
+                guard let around = PandoFragment.context(of: hit, left: left, right: right) else { continue }
+                contextAttributes[index] = ContextAttributes(names: wanted, context: context, sentence: sentence,
+                                                             left: around.left, right: around.right)
+            }
+        }
+    }
+
+    /// `read` (context tokens with their attributes) lined up with a loaded line's `words`: from the match outwards,
+    /// as far as both reach and while the words agree; nil when they don't.
+    private static func align(_ read: [[String: String]], with words: [String], fromEnd: Bool) -> [[String: String]]? {
+        let count = min(read.count, words.count)
+        let tokens = fromEnd ? Array(read.suffix(count)) : Array(read.prefix(count))
+        let same = fromEnd ? Array(words.suffix(count)) : Array(words.prefix(count))
+        guard tokens.map({ $0["form"] ?? "" }) == same else { return nil }
+        let padding = [[String: String]](repeating: [:], count: words.count - count)
+        return fromEnd ? padding + tokens : tokens + padding
     }
 
     // MARK: Operations

@@ -4725,9 +4725,11 @@ Earlier today and already pushed: #12 export tables, #15 sort by the structural 
 
 **Next, in this order**
 1. `git push`; check #14 closed.
-2. **Attributes on context words (#16's missing half) via pando's `fragment` option** - the full step list is in docs/concordance-nodes.md,
-   "Next step for context attributes". Start with the probe (a throwaway test in `KorporaEngine/Tests/KorporaEngineTests/` that prints
-   `hit["fragment"]`; it was interrupted before it ran, nothing is on disk). Hand-test then: Attributes popover > Edit for Context.
+2. **Attributes on context words (#16's missing half): built 2026-12-02** in the terminal, with pando's `fragment` option (probe,
+   findings, cost and design in docs/concordance-nodes.md, "Attributes on the context words"). Engine 208 tests, app 397, all green.
+   **Hand-test it**: Attributes popover > Edit for Context (and "Same as the match"), in a big corpus, windowed and after an in-memory
+   sort (a sorted view reads a chunk of scattered rows in ~0.5-0.8 s). Still open: the sort by an attribute of the left/right word
+   (`sortKey`), and export, which uses the match's inline list for every part.
 3. The user has not looked at #13/#16 in a big corpus yet (colours, the Metadata pop-up in a narrow window, the popover with several nodes).
    Export still uses the match's inline list for every part. The query field re-tints only on the next edit after the setting changes.
 4. Possibly file an upstream ask on ufal/pando: `kwic_view` in the C API (HTTP only now, checked 2026-11-12), see the same section.

@@ -32,7 +32,7 @@ Test data: pando built by `scripts/pando-spike.sh build`; UD 2.18 (712 treebanks
 | Settings | Corpora tab rebuilt (Name, Source, Tokens, Keep in Memory; Add folder, Import, Remove); remove registry directories, Manatee environment handling and the vertical-import attribute sniffing. |
 
 ## Upstream asks for pando (Maarten)
-Attributes on context tokens (not only the match) for inline/tooltips and sort keys; a `region at position` lookup; a histogram of hit
+Attributes on context tokens for sort keys (for display they come with the `fragment` option, docs/concordance-nodes.md); a `region at position` lookup; a histogram of hit
 positions; warn when CoNLL-U metadata values with spaces are dropped (`# text_X` vs `# meta::X`); `sort`/`cat` through `pando_run`.
 
 ## Phases (each ends with tests green and a commit)
@@ -84,7 +84,8 @@ while a name is being edited.
   pando sorts in code-point order (capitals first, `%c` only folds case), where the in-memory sort follows the language's
   alphabet; the region column and "Document Info" are blank/unavailable for shuffled or sampled hits of a big result (pando's
   hit pages carry no region values).
-- Words around a hit show their spelling only (no lemma/tag under context words; sorting by left/right words is by spelling).
+- Words around a hit show their attributes (pando's `fragment` option, since 2026-12-02), but an in-memory sort by the left/right
+  words is by spelling only.
 - No positive/negative filter, no `.subc`-style typed subcorpus expressions. The KWIC | Sentence switch is back (toolbar, and a
   default in Settings > Concordance): pando's `sentence` option, since 0.4.2; Context is off in Sentence view.
 - Subcorpora are picks of document properties, saved per corpus; they restrict every search in them.
@@ -93,13 +94,10 @@ while a name is being edited.
 - Old `.corpconc` documents (format 1-2) don't open: a message says why. Old Manatee corpora are not read.
 
 ### Asks for pando (Maarten)
-Open: attributes on context tokens (the Attributes popover has a Context setting that shows nothing until pando can: a hit's `context`
-is plain words, `tabulate` rejects offsets such as `match[-1].lemma` or `matchend[1].upos`, and `[]; tabulate Last N k match.lemma`, where
-every token is a hit, does give the attributes of k consecutive tokens - but costs time in proportion to the position, 1-2 s at 20-30 M
-in the 38 M-token UD index, per line, so it is not used; checked 2026-12-02 with pando 0.4.4. **Probably solved by the `fragment` option, which
-the C API reads: see docs/concordance-nodes.md, "Next step for context attributes"**); region attribute values in hit pages (then the Document column and info also work for
+Open: region attribute values in hit pages (then the Document column and info also work for
 shuffled and sampled hits of a big result); collation for sorting (pando sorts by code point); several sort keys; a
-hit-position histogram. Done in 0.4.2-0.4.4: `sentence`, `shuffle`, `sample`, `seed` in `pando_query`, `cat` paging of a sorted
+hit-position histogram. Found already there: attributes on context tokens (`fragment`, used since 2026-12-02; the workaround measured
+before it, `[]; tabulate Last N k match.lemma`, cost 1-2 s per line deep in UD). Done in 0.4.2-0.4.4: `sentence`, `shuffle`, `sample`, `seed` in `pando_query`, `cat` paging of a sorted
 set, CoNLL-U metadata values with spaces, the MIT licence (ufal/pando#1 and #3; draft docs/pando-issue-c-api-options.md).
 
 ### Next
@@ -161,8 +159,8 @@ structures and region attributes come from the file's tags, column names from an
 `<!-- positional-attributes: word lemma tag -->` first line; without it three columns are guessed as
 `form,lemma,upos`. So the Manatee-era sheet that names the columns comes back for files without that line.
 Corpora are positioned as having syntax, so a vertical corpus without it comes with an offer to parse it.
-For 0.4/1.0 dragging a CoNLL-U file on the app icon opens the existing import sheet; no temporary corpora. The pando limits (attributes on context tokens,
-sentence context through the C API, hit-position histogram) are not tied to a release: support is
+For 0.4/1.0 dragging a CoNLL-U file on the app icon opens the existing import sheet; no temporary corpora. The pando limits (sort by attributes of context tokens,
+hit-position histogram) are not tied to a release: support is
 added when a feature needs it.
 
 ## Paging long results: measurements (2026-11-05)
