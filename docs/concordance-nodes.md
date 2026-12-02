@@ -80,9 +80,24 @@ The concordance draws the whole match column in one colour and knows nothing of 
   also asks the engine for the hit's tokens (`hitNodes`) and returns which word of the match is which node
   (`ExtendedContextText.matchNodes`); `KWICCellView.styledMatch` colours them, a word between the nodes is plain. Tooltips ("node a")
   are not there (the text is one field). Tests: `ExtendedContextNodeColouringTests`.
-- **Attributes on the context words do not show yet** (found 2026-12-02): the model, the document and the popover's "Context" choice are
+- **Attributes on the context words do not show yet** (found 2026-12-02; **a way to get them was found right after - see the next item**): the model, the document and the popover's "Context" choice are
   there and saved, but pando's hit page gives attributes for the tokens of the match only; the words around it are plain text, so
   nothing can be drawn (the same limit that keeps the sort by an attribute of the left or right word from working). The popover says so
   under the Context choice. What was tried and why it is not used is in docs/pando-gui-plan.md ("Asks for pando"). When pando returns
   attributes for context tokens, `PandoConcordance.kwicLine` (the `plain(...)` words) is the one place to fill them in.
+- **Next step for context attributes: the `fragment` option (found 2026-12-02, from pando's docs and source, NOT YET RUN).** The C API already
+  reads `"fragment": true` (`pando_ffi.cpp`, in the pinned a7dbe56 as well: `parse_query_opts` and `parse_program_opts`). Per
+  pando's wiki/CLI-Reference.md ("Token fragments") each hit then carries `fragment`: its context (the `context` window, or the sentence
+  with `"sentence": true`) as XML, `<s id=".."><tok id="w-301" lemma=".." upos=".." deprel=".." head="w-303">form</tok> ...</s>`, every
+  positional attribute in `attrs` as an XML attribute; plus `tokens[]` ids and `highlight_map`. That is attributes for every context
+  token in the page the engine already fetches (`hitPage`), no extra call. To do: (1) a probe against the real pando build (a throwaway
+  XCTest in KorporaEngine/Tests: `library.query(handle, q, json(["limit": 2, "total": false, "context": 2, "attrs": ["form","lemma","upos"],
+  "fragment": true]))`, print `hit["fragment"]`; check the tokens line up with `context.left`/`right` and what `context: -N` or sentence
+  mode gives); (2) if it holds, parse the fragment in `PandoConcordance.parse` into the `Line`'s left/right tokens (attribute dictionaries,
+  as `match` has) and make `kwicLine` build `KWICToken`s with `secondaryAttributes` instead of `plain(...)`; mind the cost (XML per hit,
+  parse only when the context attributes are asked for: add `fragment` to the options only when `secondaryAttributes` is non-empty); (3) remove the
+  note in `AttributeDisplayPopoverController` ("pando can't yet give attributes for the words around a hit") and the "not available"
+  statements in docs/pando-gui-plan.md; (4) it would also unlock the sort by an attribute of the left/right word (`sortKey` refuses it now).
+  Also seen upstream: `kwic_view` (KonText's lines, with `ctxattrs`) exists in pando 0.4.11 but only in the HTTP API, not read by
+  `pando_ffi.cpp` (checked at 2e9dd54, 2026-11-12, the newest commit then) - one more "the C API lacks an option the HTTP API has" ask.
 

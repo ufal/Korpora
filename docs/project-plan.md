@@ -4710,3 +4710,37 @@ operation is still in the saved chain). Undo, redo and "clear this group" are in
 bigger than the hits held in memory once no group is left (pando pages such a result; the in-memory view has the first hits only). The operation now
 stores the engine's row, not the displayed one: after a descending header sort the two are reversed and the group went to the wrong
 line (found while doing this). Tests: `LineGroupColumnTests`.
+
+## Handoff (2026-12-02) - moving from Xcode's agent to Claude Code in the terminal
+
+**State.** `main` is 9 commits ahead of `origin/main` (the 8 listed below and this handoff), tree clean, all tests green (397 app tests with `xcodebuild -project Korpora/Korpora.xcodeproj
+-scheme Korpora test`; 198 engine tests with `swift test` in `KorporaEngine/`, 6 skipped without pando). **Not pushed yet** (the Xcode agent's tool hook
+kept timing out on `git push`): run `git push`. That closes #14 (`fixes #14` in its commit); #13 and #16 are `refs` only and stay open until
+the user has tried them. The unpushed commits: 0a708cd (#14 Metadata pop-up), b9cfee1 + 7e509e4 (#13/#16 node colours, attribute display per
+part, extended context colours), b79906e (popover applies at once), bf6f97e + 3f60e70 + 213d8d3 (line groups: no search again, in place also for
+undo/redo/clear; fixes a group going to the wrong line after a descending sort), ec4acd8 (popover says context attributes aren't available).
+Earlier today and already pushed: #12 export tables, #15 sort by the structural column, the line-group column shown only with groups.
+
+**Design and notes** for #13, #14, #16: `docs/concordance-nodes.md` (decisions, what is built, what is not). Line groups, #12 and #15: entries above in this file.
+
+**Next, in this order**
+1. `git push`; check #14 closed.
+2. **Attributes on context words (#16's missing half) via pando's `fragment` option** - the full step list is in docs/concordance-nodes.md,
+   "Next step for context attributes". Start with the probe (a throwaway test in `KorporaEngine/Tests/KorporaEngineTests/` that prints
+   `hit["fragment"]`; it was interrupted before it ran, nothing is on disk). Hand-test then: Attributes popover > Edit for Context.
+3. The user has not looked at #13/#16 in a big corpus yet (colours, the Metadata pop-up in a narrow window, the popover with several nodes).
+   Export still uses the match's inline list for every part. The query field re-tints only on the next edit after the setting changes.
+4. Possibly file an upstream ask on ufal/pando: `kwic_view` in the C API (HTTP only now, checked 2026-11-12), see the same section.
+5. pando pin: `scripts/PANDO_REF` is a7dbe56 (v0.4.4); upstream's newest is 2e9dd54 / v0.4.11 (2026-11-12, 18 commits on). Nothing found there that
+   we use yet except what is above; `scripts/pando-spike.sh status` shows the list.
+
+**Working notes**
+- New Swift files need `xcodegen generate` in `Korpora/` (project.pbxproj is generated from `project.yml` and tracked); commit the pbxproj with them.
+- App tests that need pando skip without `~/Developer/pando-work/pando/build/libpando.dylib` (it exists on this machine; the sample corpora are in `~/Developer/pando-work/`).
+- If `xcodebuild test` fails with "code object is not signed at all ... KorporaTests.xctest": it is a stale build product - run
+  `xcodebuild -project Korpora/Korpora.xcodeproj -scheme Korpora clean`, then test again.
+- Swift Testing runs tests in parallel: UI-touching suites must be `@MainActor` (an unmarked one crashed on an off-main layout call).
+- Release: `scripts/make-release.sh` (notarized; Sparkle's nested code is re-signed there since 2026-11-09; `docs/sparkle.md`). 0.4.1 was built
+  from this line of work; nothing since has been released. Bundle id stays `cz.cuni.mff.ufal.korpora`.
+- The user's priorities: a great Mac user experience (apply changes at once, no needless Apply buttons; no re-running searches for display-only
+  changes); their own words for things: "line groups" are sometimes called "node groups", the metadata attribute "MD attribute".
