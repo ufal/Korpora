@@ -4704,6 +4704,9 @@ follow the match unless set); a Metadata pop-up in the window sets the structura
 
 `ConcordanceDocument.performSetLineGroups` used to append the operation and `replay()` the whole chain: a new engine handle and
 the query run again for every assignment. It now applies the operation to the result in hand and reads the lines again (the
-operation is still in the saved chain; undo still replays). Falls back to a replay only while a search is running. The operation now
+operation is still in the saved chain). Undo, redo and "clear this group" are in place too: `setOperations` asks
+`changesOnlyLineGroups` (same sorts/shuffles/samples, all before any group, a finished search) and then
+`applyLineGroupsInPlace` clears every mark and sets the chain's again. It replays only while a search is running, and for a result
+bigger than the hits held in memory once no group is left (pando pages such a result; the in-memory view has the first hits only). The operation now
 stores the engine's row, not the displayed one: after a descending header sort the two are reversed and the group went to the wrong
 line (found while doing this). Tests: `LineGroupColumnTests`.

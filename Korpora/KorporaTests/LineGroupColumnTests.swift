@@ -123,7 +123,7 @@ extension LineGroupColumnTests {
 }
 
 extension LineGroupColumnTests {
-    private func plainDocument(_ engine: PandoEngine) -> ConcordanceDocument {
+    func plainDocument(_ engine: PandoEngine) -> ConcordanceDocument {
         let document = ConcordanceDocument()
         document.engine = engine
         document.corpusName = Self.corpusName
@@ -146,10 +146,53 @@ extension LineGroupColumnTests {
         #expect(document.rows[1].group == 3)
         #expect(document.rows[0].group == 0)
         #expect(document.hasLineGroups && document.operations.count == 1, "still part of the saved chain")
-        // Undo takes it back (by replaying the chain).
+        // Undo and redo are in place too: the marks come back exactly, no search.
         document.undoManager?.undo()
+        #expect(!document.isSearching)
         await settle(document)
-        #expect(document.rows[1].group == 0)
+        #expect(document.rows.map(\.group) == [0, 0])
+        document.undoManager?.redo()
+        #expect(!document.isSearching)
+        await settle(document)
+        #expect(document.rows.map(\.group) == [0, 3])
+        #expect(!searched)
+    }
+
+    /// Clearing a group (Operations popover) and assigning over an earlier one: only the marks change, no search.
+    @Test func clearingAndReassigningGroupsDoesNotSearchAgain() async throws {
+        guard let engine = try await groupEngine() ?? nil else { return }
+        let document = plainDocument(engine)
+        document.runQuery(#"[upos="NOUN"]"#)
+        await settle(document)
+        var searched = false
+        document.onResultsChanged = { _ in if document.isSearching { searched = true } }
+        // Each step is one action of the user: its own undo group (one run-loop turn would join them).
+        let undo = try #require(document.undoManager)
+        undo.groupsByEvent = false
+        func step(_ action: () -> Void) async {
+            undo.beginUndoGrouping()
+            action()
+            undo.endUndoGrouping()
+            #expect(!document.isSearching)
+            await settle(document)
+        }
+        await step { document.performSetLineGroups([0], group: 1) }
+        await step { document.performSetLineGroups([1], group: 2) }
+        #expect(document.rows.map(\.group) == [1, 2])
+        await step { document.performSetLineGroups([0], group: 2) }   // line 0 moves from group 1 to 2
+        #expect(document.rows.map(\.group) == [2, 2])
+        await step { document.performClearLineGroup(2) }
+        // Line 1 had only group 2; line 0 goes back to the group 1 it had before.
+        #expect(document.rows.map(\.group) == [1, 0])
+        // Undoing the clear brings both marks back, undoing the reassignment gives line 0 its group 1 again.
+        undo.undo()
+        #expect(!document.isSearching)
+        await settle(document)
+        #expect(document.rows.map(\.group) == [2, 2])
+        undo.undo()
+        await settle(document)
+        #expect(document.rows.map(\.group) == [1, 2])
+        #expect(!searched)
     }
 
     /// After a descending sort the lines are shown in the reverse of the engine's order: the group goes to the
@@ -166,5 +209,27 @@ extension LineGroupColumnTests {
         document.performSetLineGroups([0], group: 4)
         await settle(document)
         #expect(document.rows.map(\.group) == [4, 0], "the first displayed line (dog) is the one in group 4")
+    }
+}
+
+extension LineGroupColumnTests {
+    /// A result bigger than what is held in memory: a group loads only the first hits; once the last group is gone,
+    /// a replay gives the whole (paged) result back.
+    @Test func undoingTheLastGroupOfABigResultRestoresTheWholeResult() async throws {
+        guard let engine = try await groupEngine() ?? nil else { return }
+        let saved = AppSettings.shared.maxConcordanceLines
+        AppSettings.shared.maxConcordanceLines = 3
+        defer { AppSettings.shared.maxConcordanceLines = saved }
+        let document = plainDocument(engine)
+        document.runQuery("[]")
+        await settle(document)
+        let whole = document.rowCount
+        #expect(whole > 3)
+        document.performSetLineGroups([0], group: 2)
+        await settle(document)
+        #expect(document.rowCount <= 3, "the first hits only, while a group exists: \(document.rowCount)")
+        document.undoManager?.undo()
+        await settle(document)
+        #expect(document.rowCount == whole, "back to \(whole), now \(document.rowCount)")
     }
 }
