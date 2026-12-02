@@ -127,7 +127,12 @@ import Testing
         #expect(strings.contains(#"<color rgb="FF888888"/><rFont val="Calibri"/></rPr><t xml:space="preserve">/NOUN</t></r></si></sst>"#))
         #expect(files["[Content_Types].xml"]?.contains("/xl/sharedStrings.xml") == true)
         #expect(files["xl/_rels/workbook.xml.rels"]?.contains(#"Target="sharedStrings.xml""#) == true)
-        #expect(sheet.contains(#"<c r="B1" s="1""#), "the header stays bold")
+        #expect(sheet.contains(#"<c r="B1" s="1""#), "the headings are bold")
+        #expect(files["xl/styles.xml"]?.contains(#"applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>"#) == true,
+                "and centred")
+        // The Source sheet is labels and values: no headings.
+        let source = try AnalysisSourceTests.unzip(XLSXWriter.data([TableExporter.sourceSheet([.init(label: "Corpus", value: "cats")])]))
+        #expect(source["xl/worksheets/sheet1.xml"]?.contains(#"<c r="A1" t="inlineStr">"#) == true)
         #expect(files["xl/styles.xml"]?.contains(#"<alignment horizontal="right"/>"#) == true)
         // Without rich text there is no shared-string table.
         let plain = try AnalysisSourceTests.unzip(XLSXWriter.data([XLSXWriter.Sheet(name: "T", rows: [[.text("a")]])]))

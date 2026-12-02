@@ -59,7 +59,7 @@ enum TableExporter {
 
     /// The source lines as a two-column sheet ("Source"), for a workbook.
     static func sourceSheet(_ lines: [AnalysisSource.Line]) -> XLSXWriter.Sheet {
-        XLSXWriter.Sheet(name: "Source", rows: lines.map { [.text($0.label), .text($0.value)] })
+        XLSXWriter.Sheet(name: "Source", rows: lines.map { [.text($0.label), .text($0.value)] }, hasHeader: false)
     }
 
     /// A frequency table as shown (its rows in the order on screen). Numbers are plain, not grouped, for a spreadsheet.

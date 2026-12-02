@@ -49,6 +49,8 @@ enum XLSXWriter {
         var name: String
         var rows: [[Cell]]
         var alignments: [Alignment?] = []
+        /// Whether the first row holds the column headings (bold, centred); not for a list of labels and values.
+        var hasHeader = true
     }
 
     /// What Excel shows in a workbook's properties.
@@ -120,7 +122,7 @@ enum XLSXWriter {
             let name = "xl/worksheets/sheet\(index + 1).xml"
             switch sheet {
             case .whole(let whole):
-                sheetEntries.append(.data(name, Data(try worksheet(whole.rows, alignments: whole.alignments, strings: strings).utf8)))
+                sheetEntries.append(.data(name, Data(try worksheet(whole, strings: strings).utf8)))
             case .streamed(let stream):
                 sheetEntries.append(stream.part.entry(name))
             }
@@ -345,35 +347,38 @@ enum XLSXWriter {
             + "</Relationships>"
     }
 
-    /// Cell formats: 0 plain, 1 bold (the first row), 2-4 aligned left, centre, right (`Alignment.style`).
+    /// Cell formats: 0 plain, 1 bold and centred (the headings), 2-4 aligned left, centre, right (`Alignment.style`).
     private static let styles = header + #"<styleSheet xmlns="\#(main)">"#
         + #"<fonts count="2"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts>"#
         + #"<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>"#
         + #"<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"#
         + #"<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>"#
         + #"<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>"#
-        + #"<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>"#
+        + #"<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>"#
         + ["left", "center", "right"].map {
             #"<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="\#($0)"/></xf>"#
         }.joined()
         + "</cellXfs>"
         + "</styleSheet>"
 
-    private static func worksheet(_ rows: [[Cell]], alignments: [Alignment?] = [], strings: SharedStrings) throws -> String {
-        header + #"<worksheet xmlns="\#(main)">"# + columns(widths(rows)) + "<sheetData>"
-            + (try rows.enumerated().map { try row($1, index: $0, alignments: alignments, strings: strings) }.joined())
+    private static func worksheet(_ sheet: Sheet, strings: SharedStrings) throws -> String {
+        header + #"<worksheet xmlns="\#(main)">"# + columns(widths(sheet.rows)) + "<sheetData>"
+            + (try sheet.rows.enumerated().map {
+                try row($1, index: $0, alignments: sheet.alignments, header: sheet.hasHeader, strings: strings)
+            }.joined())
             + "</sheetData></worksheet>"
     }
 
-    /// Row `index` (from 0; the first is the header, bold; the others aligned as `alignments` says); rich text goes
-    /// to `strings`.
-    fileprivate static func row(_ cells: [Cell], index: Int, alignments: [Alignment?] = [], strings: SharedStrings) throws -> String {
+    /// Row `index` (from 0; the first is the headings, bold and centred, when there are some; the others aligned as
+    /// `alignments` says); rich text goes to `strings`.
+    fileprivate static func row(_ cells: [Cell], index: Int, alignments: [Alignment?] = [], header: Bool = true,
+                                strings: SharedStrings) throws -> String {
         let r = index + 1
         var xml = #"<row r="\#(r)">"#
         for (columnIndex, cell) in cells.enumerated() {
             let reference = column(columnIndex) + String(r)
             let alignment = alignments.indices.contains(columnIndex) ? alignments[columnIndex] : nil
-            let style = index == 0 ? #" s="1""# : alignment.map { #" s="\#($0.style)""# } ?? ""
+            let style = index == 0 && header ? #" s="1""# : alignment.map { #" s="\#($0.style)""# } ?? ""
             switch cell {
             case .text(let text):
                 guard !text.isEmpty else { continue }

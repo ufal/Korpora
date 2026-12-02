@@ -4784,7 +4784,7 @@ them). It is used in five places:
   attributes don't survive every copy (mail, some archivers, git, other systems), so they don't replace the rows.
 
 **Formats.** Tables (frequencies, collocations) and concordances: CSV, Tab-Separated Text and **Excel Workbook (.xlsx)**, written by
-`XLSXWriter` (no library: plain text as inline strings, rich text in the shared-string table, a bold first row, column widths, numbers as numbers so "007" stays text and counts sum; a
+`XLSXWriter` (no library: plain text as inline strings, rich text in the shared-string table, the column headings bold and centred (the Source sheet, labels and values, has none), column widths, numbers as numbers so "007" stays text and counts sum; a
 ZIP deflated with Apple's Compression framework, `StoredZip`/`Deflater`). Like RTF and Word, a workbook carries its **document
 properties** (Excel's File > Properties): Title (the window's title), Comments (`dc:description`: the source lines), Author
 "Korpora", Created - in every workbook, whether or not the Source sheet is there. Numbers and LibreOffice open .xlsx. **Numbers'
@@ -4798,6 +4798,11 @@ same runs in `xl/sharedStrings.xml` (`t="s"`) show in colour, and Numbers reads 
 shared strings, one entry per cell (no de-duplication; it is there for the runs), and plain text stays inline. A streamed sheet
 writes its shared strings the same way it writes itself, deflated into a temporary file (`XLSXWriter.SharedStrings`,
 `DeflatedPart`), so a million styled lines still don't sit in memory; a workbook without rich text has no shared-string part.
+
+**Numbers' package format (looked at 2026-12-02, a file the user saved).** A `.numbers` can now be a folder (`Index.zip`,
+`Data/`, `Metadata/Properties.plist` with fileFormatVersion 27.0.1, previews) rather than one ZIP, but `Index.zip` still holds
+the same `.iwa` parts - Snappy-framed protobuf with Apple's private schemas, no spec (IANA: none public). Still not something to
+write; .xlsx stays the way into Numbers.
 
 **A concordance as a workbook.** It is written a chunk of rows at a time (`XLSXWriter.SheetStream`, deflated into a temporary file
 as it goes, then packed), so a million lines never sit in memory: 1,048,576 rows of test text took 4.5 s and made 20 MB (372 MB
