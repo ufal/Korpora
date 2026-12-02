@@ -5,7 +5,7 @@ import KorporaEngine
 @testable import Korpora
 
 /// docs/concordance-nodes.md: the words a query's tokens matched, in the colours of the frequency composer.
-@Suite struct NodeColouringTests {
+@MainActor @Suite struct NodeColouringTests {
     @Test func aWordKnowsItsNodeAndTheTooltipSaysWhich() {
         let tokens = [
             KWICToken(word: "eats", secondaryAttributes: ["lemma": "eat"], node: 0),

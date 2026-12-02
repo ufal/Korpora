@@ -1,0 +1,123 @@
+import Cocoa
+import KorporaEngine
+import Testing
+@testable import Korpora
+
+/// The line-group column of a concordance window, against a tiny real corpus (skipped without a pando build).
+@MainActor @Suite(.serialized) final class LineGroupColumnTests {
+    private let box: TestPando.Sandbox
+    private let engine: PandoEngine?
+    private static let corpus = "korporagroups"
+    static var corpusName: String { corpus }
+    func groupEngine() async throws -> PandoEngine? { engine }
+    func findTable(in view: NSView) -> SortableTableView? { tables(in: view).first }
+    func settle(_ document: ConcordanceDocument) async { await waitUntilDone(document) }
+
+    private static let text = """
+        # newdoc id = 1
+        # sent_id = a
+        1\tthe\tthe\tDET\t_\t_\t3\tdet\t_\t_
+        2\tbig\tbig\tADJ\t_\t_\t3\tamod\t_\t_
+        3\tcat\tcat\tNOUN\t_\t_\t4\tnsubj\t_\t_
+        4\tsleeps\tsleep\tVERB\t_\t_\t0\troot\t_\t_
+
+        # sent_id = b
+        1\tthe\tthe\tDET\t_\t_\t3\tdet\t_\t_
+        2\tsmall\tsmall\tADJ\t_\t_\t3\tamod\t_\t_
+        3\tdog\tdog\tNOUN\t_\t_\t4\tnsubj\t_\t_
+        4\tbarks\tbark\tVERB\t_\t_\t0\troot\t_\t_
+
+
+        """
+
+    init() async throws {
+        box = try TestPando.Sandbox()
+        engine = try await box.buildCorpus(Self.corpus, conllu: Self.text) ? TestPando.engine() : nil
+    }
+
+    private func tables(in view: NSView) -> [SortableTableView] {
+        (view as? SortableTableView).map { [$0] } ?? view.subviews.flatMap { tables(in: $0) }
+    }
+
+    private func waitUntilDone(_ document: ConcordanceDocument) async {
+        for _ in 0..<2500 where document.isSearching { try? await Task.sleep(for: .milliseconds(2)) }
+        try? await Task.sleep(for: .milliseconds(200))
+    }
+
+    @Test func aLineGroupShowsItsColourAndNumberInTheColumn() async throws {
+        guard let engine else { return }
+        let document = ConcordanceDocument()
+        document.engine = engine
+        document.corpusName = Self.corpus
+        document.historyDefaults = UserDefaults(suiteName: "LineGroupColumnTests-\(UUID().uuidString)")!
+        let controller = ConcordanceWindowController(document: document)
+        let window = try #require(controller.window)
+        window.setContentSize(NSSize(width: 900, height: 500))
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let content = try #require(window.contentView)
+        let table = try #require(tables(in: content).first)
+
+        document.runQuery(#"[upos="NOUN"]"#)
+        await waitUntilDone(document)
+        let group = try #require(table.tableColumn(withIdentifier: .init("group")))
+        #expect(group.isHidden, "no line groups yet: no column")
+
+        // As in use: a selection on the lines, and a metadata column showing.
+        table.selectRowIndexes([0, 1], byExtendingSelection: false)
+        document.setStructuralAttributeDisplay("text.treebank")
+        await waitUntilDone(document)
+        document.performSetLineGroups([0], group: 2)
+        await waitUntilDone(document)
+        window.layoutIfNeeded()
+        #expect(!group.isHidden)
+        let index = table.column(withIdentifier: .init("group"))
+        let cell = try #require(table.view(atColumn: index, row: 0, makeIfNecessary: true) as? KWICCellView)
+        #expect(cell.textField?.stringValue == "2")
+        #expect(cell.layer?.backgroundColor != nil, "the badge colour")
+        let other = try #require(table.view(atColumn: index, row: 1, makeIfNecessary: true) as? KWICCellView)
+        #expect(other.textField?.stringValue == "")
+        #expect(group.width >= 32, "the column has its width: \(group.width)")
+
+        // What is drawn: the badge's colour inside the cell of row 0, not in that of row 1.
+        func pixel(row: Int) -> NSColor? {
+            let rect = table.frameOfCell(atColumn: index, row: row)
+            guard let bitmap = table.bitmapImageRepForCachingDisplay(in: rect) else { return nil }
+            table.cacheDisplay(in: rect, to: bitmap)
+            return bitmap.colorAt(x: 3, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB)
+        }
+        let badge = try #require(pixel(row: 0)), plain = try #require(pixel(row: 1))
+        // Group 2 is the second colour of the palette (orange): red high, blue low.
+        #expect(badge.redComponent > 0.8 && badge.blueComponent < 0.4, "badge \(badge) vs plain \(plain), column frame \(table.frameOfCell(atColumn: index, row: 0))")
+    }
+}
+
+extension LineGroupColumnTests {
+    /// A result bigger than the number of hits loaded in memory (pando pages it): a line group still shows.
+    @Test func aLineGroupShowsInAResultLargerThanTheLoadLimit() async throws {
+        guard let engine = try await groupEngine() ?? nil else { return }
+        let saved = AppSettings.shared.maxConcordanceLines
+        AppSettings.shared.maxConcordanceLines = 3
+        defer { AppSettings.shared.maxConcordanceLines = saved }
+        let document = ConcordanceDocument()
+        document.engine = engine
+        document.corpusName = Self.corpusName
+        document.historyDefaults = UserDefaults(suiteName: "LineGroupColumnTests-\(UUID().uuidString)")!
+        let controller = ConcordanceWindowController(document: document)
+        let window = try #require(controller.window)
+        window.setContentSize(NSSize(width: 900, height: 500))
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let content = try #require(window.contentView)
+        let table = try #require(findTable(in: content))
+
+        document.runQuery("[]")
+        await settle(document)
+        document.performSetLineGroups([0], group: 2)
+        await settle(document)
+        window.layoutIfNeeded()
+        let index = table.column(withIdentifier: .init("group"))
+        let cell = try #require(table.view(atColumn: index, row: 0, makeIfNecessary: true) as? KWICCellView)
+        #expect(cell.textField?.stringValue == "2", "status: \(document.status)")
+    }
+}
