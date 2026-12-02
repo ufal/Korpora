@@ -642,6 +642,7 @@ final class ConcordanceViewController: NSViewController {
         group.minWidth = 32
         group.maxWidth = 32
         group.resizingMask = []
+        group.isHidden = !document.hasLineGroups
 
         // Fixed-width (manual drag only, no auto-grow) like `group` - a
         // structural attribute value (e.g. "doc.title") is constant for
@@ -738,6 +739,13 @@ final class ConcordanceViewController: NSViewController {
         guard let column = tableView.tableColumns.first(
             where: { $0.identifier.rawValue == Column.disclosure.rawValue }) else { return }
         column.isHidden = !allowsMultipleExtendedContexts
+    }
+
+    /// The line-group column is an empty strip until a line is put in a group, so it is shown only while the
+    /// concordance has line groups (`refresh()` calls this after every change to them).
+    private func updateGroupColumn() {
+        guard let column = tableView.tableColumn(withIdentifier: .init(Column.group.rawValue)) else { return }
+        column.isHidden = !document.hasLineGroups
     }
 
     /// Header click (or programmatic assignment from `syncSortIndicators`)
@@ -1081,6 +1089,7 @@ final class ConcordanceViewController: NSViewController {
         cancelHintLabel.isHidden = !document.isSearching
         // Rows are read from the engine a window at a time (`ConcordanceDocument.row(at:)`), so the table
         // is told only how many there are.
+        updateGroupColumn()
         tableView.reloadData()
         if animated { tableView.scrollRowToVisible(0) }
         windowController?.updateToolbarState(hasLineGroups: document.hasLineGroups, viewMode: document.viewMode)
