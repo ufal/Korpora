@@ -320,9 +320,9 @@ a feature was there in the Manatee era, it was carried over in 0.4 on the new en
 | Nodes in colour, attributes per node and for context words, Metadata column and its sort | done | done | 0.6 | 0.6 smoke test: the Metadata pop-up |
 | Export of every results window (xlsx, CSV, TSV, RTF, Word) | n/a | done | 0.6 | 0.6 smoke test: xlsx |
 | Windows and concordances restored after a quit; the document File menu | n/a | done | 0.5.2, 0.6 | 0.6 smoke test (with "Close windows when quitting" off) |
-| Updates (Sparkle 2, `docs/sparkle.md`) | n/a | done | 0.5 | updates 0.5 → 0.5.1, 0.5.1 → 0.5.2, 0.5.3 → 0.6 |
-| Sentence trees: arcs under a line, the Arcs \| Tree window, export, the query as a tree (`docs/trees.md`) | done | done | not yet (on main) | used by the user while it was built (2026-12-03); no smoke test yet |
-| Signed, notarized releases | n/a | 0.4-0.6 published | 0.6 is the latest (2026-12-03) | VM smoke tests on macOS 15.7.7 as above |
+| Updates (Sparkle 2, `docs/sparkle.md`) | n/a | done | 0.5 | updates 0.5 → 0.5.1, 0.5.1 → 0.5.2, 0.5.3 → 0.6, 0.6 → 0.7 |
+| Sentence trees: arcs under a line, the Arcs \| Tree window, export, the query as a tree (`docs/trees.md`) | done | done | 0.7 | used by the user while it was built (2026-12-03); 0.7 smoke test: the query tree, Show Tree, Arcs, the inspector, PDF export |
+| Signed, notarized releases | n/a | 0.4-0.7 published | 0.7 is the latest (2026-12-03) | VM smoke tests on macOS 15.7.7 as above; the Sparkle update 0.6 → 0.7 |
 
 Tests today (2026-12-03, `scripts/pando-spike.sh test`): `KorporaEngine` 227 (XCTest), app 504 (Swift Testing), all passing.
 Open ideas for later are GitHub issues in the milestone "Future Ideas" (#17, #18).
@@ -4622,6 +4622,35 @@ Smoke test on `korpora-smoke-052`, a clone of `korpora-smoke-base` (macOS 15.7.7
 "Notarized Developer ID", it started and restored its windows. 0.5.1 still lacks the sheet fix, so that update only worked because
 no sheet was in the way; from 0.5.2 on an update relaunches with a sheet open.
 
+### Release 0.7 - published 2026-12-03
+
+`Korpora 0.7 (11)` (v0.7, from 1ad94ef): the dependency trees (arcs under a concordance line, Text | Arcs | Tree in the
+extended context window, View > Show Tree, the node inspector, export as PDF / PNG / SVG, Settings > Trees) and a dependency
+query drawn as a tree (under the query field, in the Frequency and Collocation sheets, above the frequency results)
+(docs/release-notes/0.7.md, docs/trees.md). Before the build: engine 228 and app 504 tests passing against the release pando
+(a7dbe56, the same as 0.6), and the tree queries (negation in a chain, `~` with the head later) give the same hits on it as on
+pando 0.4.11 (3,110 / 768,152 / 420,929 on UD). Built with `scripts/make-release.sh`, notarized and stapled (submissions
+`34fb7218-...` app, `d1e6cc7a-...` DMG), appcast signed. `Korpora-0.7.dmg` SHA-256 `95b5fe15...7572` (the download from GitHub
+checked against it). GitHub release with the DMG, `.sha256`, dSYM zip and `appcast.xml`; `releases/latest/download/appcast.xml`
+gives 0.7.
+
+Smoke test on `korpora-smoke-07` (clone of `korpora-smoke-base`, macOS 15.7.7), done by Claude alone for the first time (see
+"Driving the VM's screen" under the smoke-test setup): install checks 8/8 (stapler validate timed out in the VM again, validated
+on the host), exec checks 9/9. First launch: Gatekeeper's "downloaded from the Internet ... none was detected" prompt, Open;
+`smoke.conllu` opened with Korpora went to the Import Corpus sheet, imported (8 tokens); the query
+`v:[upos="VERB"] > [deprel="nsubj"] > [upos="ADJ"]`: 2 hits in node colours, the query tree under the field; View > Show Tree on
+the first line: the tree with its sentence strip, Arcs, a click on *fox* opening the inspector (the window widened to fit);
+File > Export... as PDF with the source information: checked by looking at the file. With "Close windows when quitting" off
+before launching, the concordance came back after quit and relaunch (with it switched off only while the app ran, it did not:
+the setting counts from the launch). A URL pasted into the query field by accident gave a clear error, no crash.
+**Sparkle update 0.6 to 0.7: works** (`korpora-smoke-06`): found 0.7 (11) with the notes, downloaded, signature checked,
+installed and relaunched; 0.7 (11), codesign strict ok, "Notarized Developer ID", its concordance restored. First attempt
+refused, "can't be updated if it's running from the location it was downloaded to": that VM's app had been installed by
+`release-smoke-vm.sh` (`ditto`, quarantine kept), so macOS ran it translocated (from `.../AppTranslocation/...`). Installed the
+user's way instead (the 0.6 DMG downloaded in the VM, Korpora dragged onto Applications in Finder, opened from Finder) it ran from
+`/Applications` and updated. Users install by a Finder drag, so they are not affected; for the next update test, install the
+old version by dragging.
+
 ### Release 0.6 - published 2026-12-03
 
 `Korpora 0.6 (10)` (v0.6, from 565e489 plus this record): nodes in colour and attributes for the match, each node and the context
@@ -4692,6 +4721,21 @@ is a clean macOS 15.7.7 with that done and no Korpora. For a release: `tart clon
 `scripts/smoke/smoke.conllu`, `scripts/release-smoke-vm.sh` in a folder; `tart run --dir=smoke:<folder> korpora-smoke-<ver>` (no `:ro`: the
 read-only form did not start); then from the host `tart exec korpora-smoke-<ver> bash "/Volumes/My Shared Files/smoke/release-smoke-vm.sh" install`,
 the manual first launch in the VM window, and the same with `exec`. No SSH keys are involved.
+
+**Driving the VM's screen (2026-12-03, release 0.7).** The manual part can be done from the host without a person: the Cirrus
+image runs Screen Sharing (VNC, port 5900, login admin/admin) and `tart ip <vm>` gives its address. `vncdotool` (from PyPI, in a
+throwaway venv) clicks, drags and takes screenshots; Screen Recording had to be allowed once in the VM (the user typed the admin
+password). What works and what doesn't:
+- Keep one connection open for a whole sequence (vncdotool's Python API, commands fed through a FIFO): every new connection makes
+  macOS show "Your screen is being controlled" and closes open menus.
+- Mouse clicks, double-clicks, right-clicks, drags (mouse down, a few moves, up) and plain keys (letters, Backspace, Return) work.
+  Shift does not reach the VM, so `"`, `>`, capitals can't be typed: put text on the VM's pasteboard with
+  `tart exec <vm> bash -c '... | sudo launchctl asuser $(id -u) sudo -u admin pbcopy'` and paste it from the field's right-click
+  menu. The host's pasteboard can arrive there too, so set it right before pasting.
+- Inside the VM nothing may click (no Accessibility for the agent, and the image's privacy database is not to be changed);
+  `screencapture` there and System Events' read-only queries work.
+- The tart agent's own access to Downloads, Documents and Finder raises privacy prompts in the VM; allow them by a click.
+- Screens are 2048 x 1536 pixels (a 2x display): click at twice the point coordinates.
 
 ### Release 0.4.1 - published 2026-11-07
 
