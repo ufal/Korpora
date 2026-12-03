@@ -176,7 +176,9 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
    another with a gap; the window shows the sentence of the first matched token, with a "next sentence" step.
 3. Corpora without dependencies (no `relation.head` in the corpus's info): no button, no arcs choice; an expansion shows the
    extended context. SYN 2025 has `relation.head` (labelled by `deprel`), so it gets trees too; unlike UD's, its relation is not
-   flagged `tree,acyclic` in `corpus.info`, so the layout must survive a cycle or a second root (draw what it can, never loop).
+   flagged `tree,acyclic` in `corpus.info`, so a parsed corpus can have a broken tree: a cycle, no root, a head outside the sentence. Such a sentence is **not drawn**: the
+   strip or window says "This sentence's parse tree is invalid" with the reason (the user, 2026-12-03). The check is in the engine
+   (`SentenceTree.validate`), so the views only ever get a valid tree; it must never loop on a cycle.
 4. SVG export: easy for arcs, a few lines for the tree; PDF comes free from `NSView.dataWithPDF`.
 5. Left-to-right scripts only in the first version; right-to-left (Arabic, Hebrew) mirrors the word order
    and needs the layout to be flipped. Plan for it in the layout inputs (a `direction`), build later.
