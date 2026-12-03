@@ -3,12 +3,17 @@ import KorporaEngine
 
 /// The query and a hit as coloured, named nodes, with arrows to step through the hits: the part the frequency and the
 /// collocation sheets share (docs/frequency-composer.md). It owns the two strips and loads the hits; the sheet that
-/// embeds it decides what a click on a node means.
+/// embeds it decides what a click on a node means. A dependency query is also drawn as a tree (`queryTree`, in
+/// `queryTreeBox`, hidden for any other query; docs/trees.md, step 6), and a click on its nodes picks them too.
 @MainActor
 final class QueryHitBrowser {
     let query: String
     let queryStrip = NodeStripView()
     let hitStrip = NodeStripView()
+    let queryTree = QueryTreeView()
+    /// The query tree in a frame that scrolls a wide or tall one, as tall as the tree up to `maximumTreeHeight`.
+    let queryTreeBox = NSScrollView()
+    static let maximumTreeHeight: CGFloat = 220
     let previousButton = NSButton()
     let nextButton = NSButton()
     let counterLabel = NSTextField(labelWithString: "")
@@ -21,10 +26,18 @@ final class QueryHitBrowser {
     var hitProvider: ((Int, [String]) async throws -> HitNodes)?
     /// The attributes read for each token of a hit (the popover shows them as examples).
     var attributes: [String] = []
-    /// A click on a pickable node, with the strip it was in and the span's rectangle there.
-    var onPick: ((Int, NodeStripView, NSRect) -> Void)?
+    /// A click on a pickable node, with the view it was in (a strip or the tree) and the node's rectangle there.
+    var onPick: ((Int, NSView, NSRect) -> Void)?
     /// The node drawn stronger (the anchor of a collocation).
     var selectedNode: Int? { didSet { showQuery(); showHit() } }
+
+    private var treeHeight: NSLayoutConstraint!
+
+    /// The tree's frame as tall as the tree (a note added makes it taller), up to `maximumTreeHeight`.
+    private func fitTree() {
+        queryTree.setFrameSize(queryTree.intrinsicContentSize)
+        treeHeight?.constant = min(queryTree.intrinsicContentSize.height + 2, Self.maximumTreeHeight)
+    }
 
     private(set) var hit: HitNodes?
     private(set) var hitIndex = 0
@@ -38,6 +51,23 @@ final class QueryHitBrowser {
         hitStrip.accessibilityDescription = "First hit"
         queryStrip.onPick = { [weak self] node, rect in guard let self else { return }; onPick?(node, queryStrip, rect) }
         hitStrip.onPick = { [weak self] node, rect in guard let self else { return }; onPick?(node, hitStrip, rect) }
+        queryTree.onPick = { [weak self] node, rect in guard let self else { return }; onPick?(node, queryTree, rect) }
+        queryTree.tree = QueryTree(nodes)
+        queryTree.setFrameSize(queryTree.intrinsicContentSize)
+        queryTreeBox.documentView = queryTree
+        queryTreeBox.hasHorizontalScroller = true
+        queryTreeBox.hasVerticalScroller = true
+        queryTreeBox.autohidesScrollers = true
+        queryTreeBox.borderType = .bezelBorder
+        queryTreeBox.drawsBackground = true
+        queryTreeBox.backgroundColor = .textBackgroundColor
+        queryTreeBox.isHidden = !(queryTree.tree?.isDependencyQuery ?? false)
+        queryTreeBox.translatesAutoresizingMaskIntoConstraints = false
+        treeHeight = queryTreeBox.heightAnchor.constraint(
+            equalToConstant: min(queryTree.intrinsicContentSize.height + 2, Self.maximumTreeHeight))
+        treeHeight.isActive = true
+        queryTree.onResize = { [weak self] in self?.fitTree() }
+        queryTreeBox.setAccessibilityLabel("Query tree")
         configureArrow(previousButton, symbol: "chevron.left", label: "Previous hit", action: #selector(previousHit))
         configureArrow(nextButton, symbol: "chevron.right", label: "Next hit", action: #selector(nextHit))
         counterLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
@@ -130,6 +160,7 @@ final class QueryHitBrowser {
                                selected: node.index == selectedNode))
         }
         queryStrip.setContent(text, spans: spans)
+        queryTree.selectedNodes = selectedNode.map { [$0] } ?? []
         updateNote()
     }
 

@@ -203,6 +203,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         viewMenuItem.submenu = viewMenu
         // The selected line's sentence as a tree (a corpus with dependencies), in its extended context window.
         viewMenu.addItem(withTitle: "Show Tree", action: #selector(ConcordanceViewController.showTree(_:)), keyEquivalent: "T")
+        // A dependency query drawn as a tree under the query field (a check mark: shown or not).
+        viewMenu.addItem(withTitle: "Show Query Tree", action: #selector(ConcordanceViewController.toggleQueryTree(_:)),
+                         keyEquivalent: "")
         viewMenu.addItem(.separator())
         viewMenu.addItem(withTitle: "Hide Toolbar", action: #selector(NSWindow.toggleToolbarShown(_:)), keyEquivalent: "t").keyEquivalentModifierMask = [.command, .option]
         viewMenu.addItem(withTitle: "Customize Toolbar…", action: #selector(NSWindow.runToolbarCustomizationPalette(_:)), keyEquivalent: "")

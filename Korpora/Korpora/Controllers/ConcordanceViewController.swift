@@ -6,13 +6,20 @@ final class ConcordanceViewController: NSViewController {
     private enum Column: String { case disclosure, group, doc, left, kwic, right }
 
     private let document: ConcordanceDocument
-    private let queryField = CQLQueryField()
+    let queryField = CQLQueryField()
     /// "Insert pattern": starting points for dependency relations and other hard-to-type pando-CQL.
     private let patternsButton = NSButton()
     /// The corpus `queryField.completionProvider` was built for - see
     /// `updateCompletionProvider`.
     private var completionCorpusName = ""
     private let statusLabel = NSTextField(labelWithString: "")
+    /// A dependency query drawn as a tree under the field, redrawn as it is typed (docs/trees.md, step 6); hidden for
+    /// any other query and when View > Show Query Tree is off.
+    let queryTreeView = QueryTreeView()
+    let queryTreeBox = NSScrollView()
+    private var queryTreeHeight: NSLayoutConstraint!
+    private var queryTreeGap: NSLayoutConstraint!
+    private static let maximumQueryTreeHeight: CGFloat = 160
     /// The structural (document/text) attribute shown in its own column, chosen directly in the window like the
     /// frequency composer's property list (docs/concordance-nodes.md). Hidden for a corpus without such attributes.
     private let metadataLabel = NSTextField(labelWithString: "Metadata")
@@ -137,6 +144,20 @@ final class ConcordanceViewController: NSViewController {
         metadataLabel.isHidden = true
         metadataPopUp.isHidden = true
 
+        queryTreeBox.documentView = queryTreeView
+        queryTreeBox.hasHorizontalScroller = true
+        queryTreeBox.hasVerticalScroller = true
+        queryTreeBox.autohidesScrollers = true
+        queryTreeBox.borderType = .bezelBorder
+        queryTreeBox.drawsBackground = true
+        queryTreeBox.backgroundColor = .textBackgroundColor
+        queryTreeBox.translatesAutoresizingMaskIntoConstraints = false
+        queryTreeBox.setAccessibilityLabel("Query tree")
+        queryTreeBox.isHidden = true
+        root.addSubview(queryTreeBox)
+        queryTreeHeight = queryTreeBox.heightAnchor.constraint(equalToConstant: 0)
+        queryTreeGap = queryTreeBox.topAnchor.constraint(equalTo: queryField.bottomAnchor, constant: 0)
+
         root.addSubview(statusLabel)
         root.addSubview(cancelHintLabel)
         root.addSubview(metadataLabel)
@@ -151,7 +172,11 @@ final class ConcordanceViewController: NSViewController {
             patternsButton.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -8),
             patternsButton.widthAnchor.constraint(equalToConstant: 34),
 
-            statusLabel.topAnchor.constraint(equalTo: queryField.bottomAnchor, constant: 4),
+            queryTreeGap,
+            queryTreeHeight,
+            queryTreeBox.leadingAnchor.constraint(equalTo: queryField.leadingAnchor),
+            queryTreeBox.trailingAnchor.constraint(equalTo: queryField.trailingAnchor),
+            statusLabel.topAnchor.constraint(equalTo: queryTreeBox.bottomAnchor, constant: 4),
             statusLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 8),
             statusLabel.trailingAnchor.constraint(equalTo: cancelHintLabel.leadingAnchor, constant: -8),
             statusLabel.heightAnchor.constraint(equalToConstant: 16),
@@ -177,6 +202,7 @@ final class ConcordanceViewController: NSViewController {
         setUpTableView()
         setUpContextMenu()
 
+        queryField.onChange = { [weak self] in self?.updateQueryTree() }
         queryField.text = document.initialQuery
         queryField.onSubmit = { [weak self] in self?.runQuery() }
         updateCompletionProvider()
@@ -210,7 +236,28 @@ final class ConcordanceViewController: NSViewController {
     /// rebuild. Also re-applies `usesAlternatingRowBackground`, the one
     /// setting that lives on the table view itself rather than being read
     /// fresh per-cell.
+    /// The query tree for the query as it stands: shown for a dependency query while View > Show Query Tree is on, as
+    /// tall as the tree up to `maximumQueryTreeHeight` (it scrolls beyond).
+    func updateQueryTree() {
+        let tree = QueryTree(queryField.text)
+        let shown = AppSettings.shared.showsQueryTree && tree.isDependencyQuery
+        if queryTreeView.tree != tree { queryTreeView.tree = tree }
+        queryTreeView.setFrameSize(queryTreeView.intrinsicContentSize)
+        queryTreeBox.isHidden = !shown
+        // A border is 2 points even at height 0: none while hidden, so the status line sits where it always did.
+        queryTreeBox.borderType = shown ? .bezelBorder : .noBorder
+        queryTreeGap?.constant = shown ? 6 : 0
+        queryTreeHeight?.constant = shown
+            ? min(queryTreeView.intrinsicContentSize.height + 2, Self.maximumQueryTreeHeight) : 0
+    }
+
+    /// View > Show Query Tree: for every window (a setting).
+    @objc func toggleQueryTree(_ sender: Any?) {
+        AppSettings.shared.showsQueryTree.toggle()
+    }
+
     @objc private func settingsDidChange() {
+        updateQueryTree()
         // The fonts first: the resolver also hears this notification, but not necessarily before this window does.
         ScriptFontResolver.shared.reset()
         document.refreshTypography()
@@ -1645,6 +1692,9 @@ extension ConcordanceViewController: NSMenuItemValidation {
             return document.isSearching
         case #selector(showTree(_:)):
             return document.hasDependencies && !tableView.selectedRowIndexes.isEmpty
+        case #selector(toggleQueryTree(_:)):
+            menuItem.state = AppSettings.shared.showsQueryTree ? .on : .off
+            return true
         // Operations on the result: not while line groups are in play (as in the toolbar).
         case #selector(sortTapped(_:)), #selector(shuffleTapped(_:)), #selector(sampleTapped(_:)):
             return !document.hasLineGroups

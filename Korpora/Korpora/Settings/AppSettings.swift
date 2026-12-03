@@ -65,6 +65,7 @@ final class AppSettings {
         static let arcCornerRadius = "arcCornerRadius"
         static let extendedContextOpensOn = "extendedContextOpensOn"
         static let coloursQueryNodes = "coloursQueryNodes"
+        static let showsQueryTree = "showsQueryTree"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
         static let queryValueExceptions = "queryValueExceptions"
@@ -460,6 +461,16 @@ final class AppSettings {
     var queryValueExceptions: [String] {
         get { defaults.stringArray(forKey: Key.queryValueExceptions) ?? Self.defaultQueryValueExceptions }
         set { defaults.set(newValue, forKey: Key.queryValueExceptions) }
+    }
+
+    /// Whether a dependency query is drawn as a tree under the concordance's query field, as it is typed (docs/trees.md,
+    /// step 6; View > Show Query Tree). On by default.
+    var showsQueryTree: Bool {
+        get { defaults.object(forKey: Key.showsQueryTree) as? Bool ?? true }
+        set {
+            defaults.set(newValue, forKey: Key.showsQueryTree)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
     }
 
     var coloursQueryNodes: Bool {

@@ -199,7 +199,9 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 4. (Done, see "Step 4") Export (image, PDF, SVG; CoNLL-U dropped, the user, 2026-12-03); the Tree style's hover and click
    linking.
 5. Docs: this page's "Built" section; project plan.
-6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
+6. (Done, see "Step 6") A query as a tree: in the Frequency and Collocation sheets (nodes picked there as in the strips), in
+   the frequency results (what is counted of each node under it) and under the concordance's query field, as it is typed
+   (the user chose all three, and the labels: badge + conditions, 2026-12-03).
 
 ## Built
 
@@ -353,3 +355,32 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 - Tests: `TreeExportTests` (SVG for every style parses and has every word and the label
   gaps, escaping, numbers and colours; PDF; PNG at 2x on white; the window's formats and its copy; the strip above the tree in
   order, `SpaceAfter=No`; hovering either side; a click in the strip picks, rings, the ring ends).
+
+**Step 6 (2026-12-03): a dependency query drawn as a tree.**
+- Engine: `QueryTree` (`QueryTree.swift`) reads the operators between neighbouring tokens (`QueryNodes` and `CQLLexer`), as
+  pando reads a chain: `>`/`<` a child, `>>`/`<<` a descendant, `~` the same head (under the head the query names, or an unnamed
+  head of their own), `!>`/`!<` a child left out of the hit (checked on pando: `[upos="VERB"] !> [deprel="obj"]` gives the
+  verb alone, so the node the arrow points away from is the hit), a layer (`>:deps`) kept; no operator is a sequence, no
+  edge. A node with two heads keeps both edges (the first places it); an edge that would close a circle is left out.
+  `conditions(of:)` shortens a token's conditions for a label: its top-level `&` parts, no spaces around comparisons, a plain
+  value without quotes (`upos=VERB`), `[]` as "any word", at most three lines.
+- `QueryTreeView` (drawn on a `TreeCanvas`, so it exports as the other drawings do): each node its badge in its colour (the
+  colours and names of the strips and the frequency columns) and its conditions under it; edges from below the head's lines
+  to the dependent's badge, labelled `child`, `descendant` (dashed), `without` (dashed red, the node an outline struck
+  through); an unnamed head a hollow grey pill, "any head". Laid out by `DependencyTreeLayout` in query order, an unnamed
+  head just before its first dependent. `selectedNodes` drawn ringed; `notes` a line in the node's colour under its
+  conditions; a click on a pickable node (one word, always there, not left out) calls `onPick`.
+- Where: (1) the Frequency and Collocation sheets, under the query strip (`QueryHitBrowser.queryTreeBox`, hidden for a query
+  without a dependency operator; its frame follows the tree, up to 220 pt, and scrolls beyond); a click on a node does what a
+  click in the strips does (the attribute popover; the collocation anchor); in the frequency sheet each node's counted
+  attributes are its note and it is ringed. (2) The frequency results window, above the table: the same notes from the
+  table's fields. (3) The concordance window, under the query field, redrawn as the query is typed (and when it is set from
+  the history), up to 160 pt; View > Show Query Tree (a setting, `AppSettings.showsQueryTree`, on) shows or hides it in every
+  window. `CQLQueryField.text`'s setter now calls `onChange` too.
+- Tests: `QueryTreeTests` (engine: every operator both ways, chains, two heads, `~` with and without a head, negation, a
+  sequence, nested relations and `::` not edges, a layer, generated names, the shortened conditions), `QueryTreeViewTests`
+  (the head above its dependents in query order, nothing for a sequence, the unnamed head, a click picks a pickable node
+  only, notes, SVG; the sheet with its notes and a frame that follows them, the collocation anchor picked in the tree, the
+  results window, the query field as it is typed and View > Show Query Tree).
+- Not done: a query tree in the New Concordance sheet (its field is the same `CQLQueryField`); relations written inside a
+  token (`[... & child [...]]`) stay in its conditions rather than becoming nodes.

@@ -38,6 +38,7 @@
 		319D9C33DB962719BA07A843 /* CollocationComposerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DFE13D80A39C2D7DE93D2F /* CollocationComposerTests.swift */; };
 		332D394CACC2683A315A91C0 /* ConcordanceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E0DDF2767D8F85B6A2A9DAF /* ConcordanceViewController.swift */; };
 		3386A9FFA511EDF255708B25 /* FrequencyComposerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A4101729D39BBFA3F92403 /* FrequencyComposerModelTests.swift */; };
+		41C146F9F883C9062322784A /* QueryTreeViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A3FA8B6F950427399A419F /* QueryTreeViewTests.swift */; };
 		45074C6E1CD3CB489C2A8F86 /* KWICFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBC2AD51085ABA715C92CF9 /* KWICFormatterTests.swift */; };
 		45B98E71CFDBB46AAD478F62 /* TreeColorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EB73FEE1F589179B97C693 /* TreeColorsTests.swift */; };
 		46E62C9384CB33EC972561ED /* AnchoredClipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BDF1C26993559026456D86B /* AnchoredClipView.swift */; };
@@ -98,6 +99,7 @@
 		AEAACF157ADF3C9E631B3A24 /* BarChartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65D6B6A3CFABE26AD74F85D5 /* BarChartTests.swift */; };
 		AEDD02E8CB49FEDD9B1227A4 /* CQLLexerCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A998DA8E363F315379DD0A /* CQLLexerCompletionTests.swift */; };
 		B185E021B6523F9EDA23520D /* ScriptFontsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1110D794920D23CFD5CF78 /* ScriptFontsTests.swift */; };
+		B517419BC5600F5F1843CDCC /* QueryTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA4A25B32453CA7BF8AEE86 /* QueryTreeView.swift */; };
 		B576413B507A62D77C175AFA /* CollocationComposerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDE4FABF7A76010BDB9DC82E /* CollocationComposerController.swift */; };
 		B6EEF2C1FAA3E75434B49D69 /* CQLQueryField.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF1FD3479E35618789EA56FC /* CQLQueryField.swift */; };
 		B7E32FAA82095EB4D8CD493F /* NodeStripViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E999B57B0D665098DD4259E /* NodeStripViewTests.swift */; };
@@ -165,6 +167,7 @@
 		11608D9C2360D31E4200A6D5 /* RoundArcs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundArcs.swift; sourceTree = "<group>"; };
 		118D96F87811C199B75B172C /* ConcordanceWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcordanceWindowController.swift; sourceTree = "<group>"; };
 		11A3520B55F507580A176050 /* DispersionWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispersionWindowController.swift; sourceTree = "<group>"; };
+		12A3FA8B6F950427399A419F /* QueryTreeViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryTreeViewTests.swift; sourceTree = "<group>"; };
 		16B0CD5CB7FBE2BC4564AF4D /* QueryHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryHistoryStore.swift; sourceTree = "<group>"; };
 		194EBAFB6892689A6B616369 /* AttributeDisplayPopoverController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplayPopoverController.swift; sourceTree = "<group>"; };
 		1BDF1C26993559026456D86B /* AnchoredClipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnchoredClipView.swift; sourceTree = "<group>"; };
@@ -256,6 +259,7 @@
 		BDE4FABF7A76010BDB9DC82E /* CollocationComposerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollocationComposerController.swift; sourceTree = "<group>"; };
 		BDE8E2FD74049DA17A699E82 /* FrequencyWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequencyWindowController.swift; sourceTree = "<group>"; };
 		BF875F2D06EDE10A114C5335 /* UpdatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdatesTests.swift; sourceTree = "<group>"; };
+		BFA4A25B32453CA7BF8AEE86 /* QueryTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryTreeView.swift; sourceTree = "<group>"; };
 		C282F7ACBA37B07B2EA56314 /* SentenceTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceTreeView.swift; sourceTree = "<group>"; };
 		C28CA58228116BBD3EB19765 /* AttributeDisplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributeDisplayTests.swift; sourceTree = "<group>"; };
 		C3BE7AC76198AF6B7E6BE406 /* CQLPatterns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CQLPatterns.swift; sourceTree = "<group>"; };
@@ -413,6 +417,7 @@
 				5E999B57B0D665098DD4259E /* NodeStripViewTests.swift */,
 				892F0CB7F666BA4DDAF0C975 /* PandoTestSupport.swift */,
 				D3253FB4AE0CC8DDD22A9B12 /* QueryHistoryStoreTests.swift */,
+				12A3FA8B6F950427399A419F /* QueryTreeViewTests.swift */,
 				FD475029789FD133761DB2BE /* RestorationTests.swift */,
 				983FDD1C5B8C81D6A654B8B9 /* RoundArcsTests.swift */,
 				FB1110D794920D23CFD5CF78 /* ScriptFontsTests.swift */,
@@ -448,6 +453,7 @@
 				E0E7CC814A0C5B9AE1E4A322 /* NodeColors.swift */,
 				A876CF20992C126937B834DC /* NodeStripView.swift */,
 				B60D663EE612B1052D505E72 /* PaperSafeDrawing.swift */,
+				BFA4A25B32453CA7BF8AEE86 /* QueryTreeView.swift */,
 				11608D9C2360D31E4200A6D5 /* RoundArcs.swift */,
 				0E96EF26B54474C17C36F5F8 /* SentenceArcsView.swift */,
 				C282F7ACBA37B07B2EA56314 /* SentenceTreeView.swift */,
@@ -671,6 +677,7 @@
 				B7E32FAA82095EB4D8CD493F /* NodeStripViewTests.swift in Sources */,
 				648BECFAEFA6FE5FE21E9572 /* PandoTestSupport.swift in Sources */,
 				2B2B70AE01B0E3943F49F804 /* QueryHistoryStoreTests.swift in Sources */,
+				41C146F9F883C9062322784A /* QueryTreeViewTests.swift in Sources */,
 				575F0D6F9823CCEFCBE695E9 /* RestorationTests.swift in Sources */,
 				7C175A0E59FCE02E9F3FA379 /* RoundArcsTests.swift in Sources */,
 				B185E021B6523F9EDA23520D /* ScriptFontsTests.swift in Sources */,
@@ -748,6 +755,7 @@
 				E76F024A76F4EB42FA8C29D6 /* PassageExporter.swift in Sources */,
 				F89A78E1B12E53AFE9E4F061 /* QueryHistoryStore.swift in Sources */,
 				25990BB4D15A32CD8679ACD4 /* QueryHitBrowser.swift in Sources */,
+				B517419BC5600F5F1843CDCC /* QueryTreeView.swift in Sources */,
 				C487943E8AA1B73DCB8F6F78 /* RestorationGuard.swift in Sources */,
 				589D18B7A11FC95A2BF1D7C1 /* RoundArcs.swift in Sources */,
 				5460A66C8408B07767556999 /* SamplePopoverController.swift in Sources */,

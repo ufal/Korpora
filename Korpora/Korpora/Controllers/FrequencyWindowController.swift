@@ -41,6 +41,8 @@ final class FrequencyViewController: NSViewController {
     private let details: [AnalysisSource.Line]
     private let kind: String
     private(set) var sourceHeader: AnalysisSourceHeaderView?
+    /// A dependency query drawn as a tree above the table, what is counted of each node under it (docs/trees.md, step 6).
+    private(set) var queryTree: QueryTreeView?
     let tableView = SortableTableView()
     private let scrollView = NSScrollView()
     let footer = NSTextField(labelWithString: "")
@@ -102,8 +104,44 @@ final class FrequencyViewController: NSViewController {
             top = header.bottomAnchor
             sourceHeader = header
         }
+        let tree = QueryTree(nodes)
+        if tree.isDependencyQuery {
+            let view = QueryTreeView()
+            view.tree = tree
+            var notes: [Int: String] = [:]
+            for field in source.fields {
+                guard let name = field.node, let node = nodes.nodes.first(where: { $0.name == name })?.index else { continue }
+                notes[node] = notes[node].map { "\($0), \(field.attribute)" } ?? field.attribute
+            }
+            view.notes = notes
+            view.selectedNodes = Set(notes.keys)
+            view.setFrameSize(view.intrinsicContentSize)
+            let box = NSScrollView()
+            box.documentView = view
+            box.hasHorizontalScroller = true
+            box.hasVerticalScroller = true
+            box.autohidesScrollers = true
+            box.borderType = .bezelBorder
+            box.drawsBackground = true
+            box.backgroundColor = .textBackgroundColor
+            box.translatesAutoresizingMaskIntoConstraints = false
+            box.setAccessibilityLabel("Query tree")
+            root.addSubview(box)
+            let natural = box.widthAnchor.constraint(equalToConstant: view.intrinsicContentSize.width + 2)
+            natural.priority = .defaultHigh
+            NSLayoutConstraint.activate([
+                natural,
+                box.topAnchor.constraint(equalTo: top, constant: 8),
+                box.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 12),
+                box.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -12),
+                box.heightAnchor.constraint(equalToConstant: min(view.intrinsicContentSize.height + 2,
+                                                                 QueryHitBrowser.maximumTreeHeight)),
+            ])
+            top = box.bottomAnchor
+            queryTree = view
+        }
         NSLayoutConstraint.activate([
-            container.topAnchor.constraint(equalTo: top, constant: origin == nil ? 0 : 4),
+            container.topAnchor.constraint(equalTo: top, constant: origin == nil && queryTree == nil ? 0 : 4),
             container.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             container.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             footer.topAnchor.constraint(equalTo: container.bottomAnchor, constant: 4),

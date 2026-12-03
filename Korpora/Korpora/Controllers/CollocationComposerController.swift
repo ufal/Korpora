@@ -36,6 +36,8 @@ final class CollocationComposerController: NSViewController {
     var nodes: QueryNodes { browser.nodes }
     var queryStrip: NodeStripView { browser.queryStrip }
     var hitStrip: NodeStripView { browser.hitStrip }
+    var queryTree: QueryTreeView { browser.queryTree }
+    var queryTreeBox: NSScrollView { browser.queryTreeBox }
 
     let aroundPopUp = NSPopUpButton()
     let attributePopUp = NSPopUpButton()
@@ -120,7 +122,7 @@ final class CollocationComposerController: NSViewController {
         buttons.spacing = 8
 
         let queryStrip = browser.queryStrip, hitStrip = browser.hitStrip, note = browser.noteLabel
-        let stack = NSStackView(views: [title, help, queryCaption, queryStrip, browser.hitHeader, hitStrip, note, grid, errorLabel, buttons])
+        let stack = NSStackView(views: [title, help, queryCaption, queryStrip, browser.queryTreeBox, browser.hitHeader, hitStrip, note, grid, errorLabel, buttons])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 6
@@ -129,7 +131,7 @@ final class CollocationComposerController: NSViewController {
         stack.setCustomSpacing(10, after: queryStrip)
         stack.setCustomSpacing(10, after: hitStrip)
         stack.setCustomSpacing(14, after: note)
-        for wide in [help, queryStrip, hitStrip, note, errorLabel, buttons] as [NSView] {
+        for wide in [help, queryStrip, browser.queryTreeBox, hitStrip, note, errorLabel, buttons] as [NSView] {
             wide.translatesAutoresizingMaskIntoConstraints = false
             wide.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
         }

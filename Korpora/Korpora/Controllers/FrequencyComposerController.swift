@@ -16,7 +16,19 @@ final class FrequencyComposerController: NSViewController, NSTableViewDataSource
     var hitProvider: ((Int, [String]) async throws -> HitNodes)?
     var onRun: ((_ fields: [FrequencyField], _ sortKeys: [FrequencySortKey], _ minFrequency: Int, _ nodes: QueryNodes) -> Void)?
 
-    var model = FrequencyComposerModel()
+    var model = FrequencyComposerModel() { didSet { updateTreeNotes() } }
+
+    /// Under each node of the query tree, what is counted of it; the nodes counted drawn stronger.
+    private func updateTreeNotes() {
+        var notes: [Int: String] = [:]
+        for row in model.fieldRows {
+            guard case .node(let name, let attribute) = row.kind,
+                  let node = nodes.nodes.first(where: { $0.name == name })?.index else { continue }
+            notes[node] = notes[node].map { "\($0), \(attribute)" } ?? attribute
+        }
+        browser.queryTree.notes = notes
+        browser.queryTree.selectedNodes = Set(notes.keys)
+    }
 
     private var positional: [String] = []
     private var properties: [String] = []
@@ -35,6 +47,8 @@ final class FrequencyComposerController: NSViewController, NSTableViewDataSource
     var nodes: QueryNodes { browser.nodes }
     var queryStrip: NodeStripView { browser.queryStrip }
     var hitStrip: NodeStripView { browser.hitStrip }
+    var queryTree: QueryTreeView { browser.queryTree }
+    var queryTreeBox: NSScrollView { browser.queryTreeBox }
     var previousButton: NSButton { browser.previousButton }
     var nextButton: NSButton { browser.nextButton }
     var counterLabel: NSTextField { browser.counterLabel }
@@ -55,7 +69,7 @@ final class FrequencyComposerController: NSViewController, NSTableViewDataSource
         let title = NSTextField(labelWithString: "Frequency Distribution")
         title.font = .boldSystemFont(ofSize: 13)
         let help = NSTextField(wrappingLabelWithString:
-            "Click a node in the query or in the hit, and pick the attribute to count. Add as many as you like: the table counts each combination.")
+            "Click a node in the query, its tree or the hit, and pick the attribute to count. Add as many as you like: the table counts each combination.")
         help.font = .systemFont(ofSize: 11)
         help.textColor = .secondaryLabelColor
 
@@ -100,7 +114,7 @@ final class FrequencyComposerController: NSViewController, NSTableViewDataSource
         buttons.spacing = 8
 
         let stack = NSStackView(views: [
-            title, help, queryCaption, queryStrip, hitHeader, hitStrip, noteLabel, countCaption, scroll, tableFooter,
+            title, help, queryCaption, queryStrip, browser.queryTreeBox, hitHeader, hitStrip, noteLabel, countCaption, scroll, tableFooter,
             errorLabel, buttons,
         ])
         stack.orientation = .vertical
@@ -111,7 +125,7 @@ final class FrequencyComposerController: NSViewController, NSTableViewDataSource
         stack.setCustomSpacing(10, after: queryStrip)
         stack.setCustomSpacing(10, after: hitStrip)
         stack.setCustomSpacing(12, after: noteLabel)
-        for wide in [help, queryStrip, hitStrip, noteLabel, scroll, tableFooter, errorLabel, buttons] as [NSView] {
+        for wide in [help, queryStrip, browser.queryTreeBox, hitStrip, noteLabel, scroll, tableFooter, errorLabel, buttons] as [NSView] {
             wide.translatesAutoresizingMaskIntoConstraints = false
             wide.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
         }
@@ -197,7 +211,7 @@ final class FrequencyComposerController: NSViewController, NSTableViewDataSource
 
     private func nodeName(at index: Int) -> String? { nodes.nodes.indices.contains(index) ? nodes.nodes[index].name : nil }
 
-    private func showPicker(node: Int, from strip: NodeStripView?, rect: NSRect) {
+    private func showPicker(node: Int, from strip: NSView?, rect: NSRect) {
         guard let strip, let name = nodeName(at: node), !positional.isEmpty else { return }
         popover?.close()
         let samples = browser.samples(forNode: node)

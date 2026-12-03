@@ -39,12 +39,12 @@ final class CQLQueryField: NSView {
 
     var text: String {
         get { textView.string }
-        set { textView.string = newValue; recolor(); invalidateHeight() }
+        set { textView.string = newValue; recolor(); invalidateHeight(); onChange?() }
     }
 
     /// Called when the user presses Enter (without Shift) to run the query.
     var onSubmit: (() -> Void)?
-    /// Called after every edit, so an owner can e.g. enable/disable a Search button.
+    /// Called after every edit, and when `text` is set, so an owner can e.g. enable/disable a Search button.
     var onChange: (() -> Void)?
 
     private var heightConstraint: NSLayoutConstraint!
