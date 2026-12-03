@@ -4591,6 +4591,27 @@ Smoke test on `korpora-smoke-052`, a clone of `korpora-smoke-base` (macOS 15.7.7
 "Notarized Developer ID", it started and restored its windows. 0.5.1 still lacks the sheet fix, so that update only worked because
 no sheet was in the way; from 0.5.2 on an update relaunches with a sheet open.
 
+### Release 0.6 - published 2026-12-03
+
+`Korpora 0.6 (10)` (v0.6, from 565e489 plus this record): nodes in colour and attributes for the match, each node and the context
+words; the Metadata pop-up and its column's sort; File > Export... (xlsx, CSV, TSV, RTF, Word) with where results come from; the
+document File menu; value completion in the query field with its exceptions; pairing that lets a value be split
+(docs/release-notes/0.6.md). Built with `scripts/make-release.sh` (pando a7dbe56 with RE2, the same as 0.5.3; v0.4.11 skipped on
+purpose: nothing the app uses); `UnicodeRegexTests` 8/8 on the bundled library; notarized and stapled (submissions `caeb44f6-...`
+app, `c41f786d-...` DMG), appcast signed. `Korpora-0.6.dmg` SHA-256 `5264652b...a55e88`. GitHub release with the DMG, `.sha256`,
+dSYM zip and `appcast.xml`.
+
+The first build attempt stopped at the notary check: HTTP 403, "A required agreement is missing or has expired". The Account
+Holder accepted the updated agreement on developer.apple.com; it took effect after some minutes. (A notary 403 is the agreement,
+not the credentials.)
+
+Smoke test on `korpora-smoke-06` (clone of `korpora-smoke-base`, macOS 15.7.7): install checks 8/8 (stapler validate timed out in
+the VM again, validated on the host), exec checks 9/9. The user did the first launch, imported `smoke.conllu`, and checked value
+completion, the exceptions, splitting a value, the Settings pane, the Metadata pop-up and the xlsx export: all fine. Windows were
+not restored after a quit at first: the fresh VM has "Close windows when quitting an application" on (no `NSQuitAlwaysKeepsWindows`
+in the global domain); with it off, the concordance and its frequency window came back. Sparkle update 0.5.3 to 0.6: tested by the
+user after publishing.
+
 ### Release 0.5.3 - published 2026-11-12
 
 `Korpora 0.5.3 (9)` (v0.5.3, from a9abdf4): regular expressions in queries read characters, not bytes (pando built with RE2, next section).
