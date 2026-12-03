@@ -56,6 +56,7 @@ final class AppSettings {
         static let coloursQueryNodes = "coloursQueryNodes"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
+        static let queryValueExceptions = "queryValueExceptions"
         static let corporaDirectory = "corporaDirectory"
     }
 
@@ -347,6 +348,14 @@ final class AppSettings {
     var suggestsQueryValues: Bool {
         get { defaults.object(forKey: Key.suggestsQueryValues) == nil ? true : defaults.bool(forKey: Key.suggestsQueryValues) }
         set { defaults.set(newValue, forKey: Key.suggestsQueryValues) }
+    }
+
+    /// Attributes whose values aren't offered even so: open sets, where a popup of the most frequent words gets in the
+    /// way more than it helps. `feats` here leaves out its features too. Word, lemma and form unless changed.
+    static let defaultQueryValueExceptions = ["word", "lemma", "form"]
+    var queryValueExceptions: [String] {
+        get { defaults.stringArray(forKey: Key.queryValueExceptions) ?? Self.defaultQueryValueExceptions }
+        set { defaults.set(newValue, forKey: Key.queryValueExceptions) }
     }
 
     var coloursQueryNodes: Bool {

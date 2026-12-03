@@ -5,7 +5,8 @@ import KorporaEngine
 /// per-document overrides, which stay on the concordance window's own
 /// toolbar popovers (Context). Changing a value
 /// here never affects an already-open window, only the next one created.
-/// The query editor's two switches (closing brackets, suggesting values) are the exception: they apply at once.
+/// The query editor's settings (closing brackets, suggesting values and the attributes left out) are the exception:
+/// they apply at once.
 final class ConcordanceSettingsViewController: NSViewController {
     private let leftContextField = NSTextField(string: "")
     private let rightContextField = NSTextField(string: "")
@@ -24,9 +25,10 @@ final class ConcordanceSettingsViewController: NSViewController {
         target: nil, action: nil)
     let closesBracketsButton = NSButton(checkboxWithTitle: "Close brackets and quotes as you type", target: nil, action: nil)
     let suggestsValuesButton = NSButton(checkboxWithTitle: "Suggest the corpus\u{2019}s values inside quotes", target: nil, action: nil)
+    let valueExceptionsField = NSTextField(string: "")
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 330))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 360))
 
         let contextLabel = NSTextField(labelWithString: "Default context width:")
         let leftLabel = NSTextField(labelWithString: "Left:")
@@ -62,7 +64,13 @@ final class ConcordanceSettingsViewController: NSViewController {
         suggestsValuesButton.target = self
         suggestsValuesButton.action = #selector(suggestsValuesChanged)
         suggestsValuesButton.toolTip = "Inside quotes, offer the values the corpus has for that attribute (upos, deprel, "
-            + "feats/Case, lemma, …), most frequent first."
+            + "feats/Case, …), most frequent first."
+
+        let exceptionsLabel = NSTextField(labelWithString: "Except for:")
+        valueExceptionsField.delegate = self
+        valueExceptionsField.placeholderString = "none"
+        valueExceptionsField.toolTip = "Attributes whose values aren't suggested, separated by commas: open sets such as "
+            + "word, lemma and form, where the most frequent words get in the way. feats leaves out its features too."
 
         let settings = AppSettings.shared
         leftContextField.stringValue = String(settings.defaultLeftContext)
@@ -74,13 +82,15 @@ final class ConcordanceSettingsViewController: NSViewController {
         allowMultipleExtendedContextsButton.state = settings.allowMultipleExtendedContexts ? .on : .off
         closesBracketsButton.state = settings.closesQueryBrackets ? .on : .off
         suggestsValuesButton.state = settings.suggestsQueryValues ? .on : .off
+        valueExceptionsField.stringValue = settings.queryValueExceptions.joined(separator: ", ")
+        valueExceptionsField.isEnabled = settings.suggestsQueryValues
 
         let views: [NSView] = [
             contextLabel, leftLabel, leftContextField, rightLabel, rightContextField,
             viewModeLabel, viewModeControl, maxLinesLabel, maxLinesField, extendedLabel, extendedContextField,
             extendedDisplayLabel, extendedContextDisplayControl,
             allowMultipleExtendedContextsButton,
-            queryLabel, closesBracketsButton, suggestsValuesButton,
+            queryLabel, closesBracketsButton, suggestsValuesButton, exceptionsLabel, valueExceptionsField,
         ]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -142,11 +152,17 @@ final class ConcordanceSettingsViewController: NSViewController {
             suggestsValuesButton.topAnchor.constraint(equalTo: closesBracketsButton.bottomAnchor, constant: 6),
             suggestsValuesButton.leadingAnchor.constraint(equalTo: closesBracketsButton.leadingAnchor),
             suggestsValuesButton.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -20),
+            // Indented under the switch it qualifies, as the extended-context one above.
+            exceptionsLabel.topAnchor.constraint(equalTo: suggestsValuesButton.bottomAnchor, constant: 10),
+            exceptionsLabel.leadingAnchor.constraint(equalTo: suggestsValuesButton.leadingAnchor, constant: 18),
+            valueExceptionsField.centerYAnchor.constraint(equalTo: exceptionsLabel.centerYAnchor),
+            valueExceptionsField.leadingAnchor.constraint(equalTo: exceptionsLabel.trailingAnchor, constant: 8),
+            valueExceptionsField.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -20),
         ])
 
         // A form: nothing here can use extra room, so it stays centered.
         view = SettingsLayout.centeredRoot(around: root, width: 460)
-        preferredContentSize = NSSize(width: 460, height: 370)
+        preferredContentSize = NSSize(width: 460, height: 400)
     }
 
     @objc private func viewModeChanged() {
@@ -163,6 +179,7 @@ final class ConcordanceSettingsViewController: NSViewController {
 
     @objc private func suggestsValuesChanged() {
         AppSettings.shared.suggestsQueryValues = suggestsValuesButton.state == .on
+        valueExceptionsField.isEnabled = suggestsValuesButton.state == .on
     }
 
     @objc private func allowMultipleExtendedContextsChanged() {
@@ -184,6 +201,9 @@ extension ConcordanceSettingsViewController: NSTextFieldDelegate {
             field.stringValue = settings.maxConcordanceLines.formatted()
         case extendedContextField:
             settings.defaultExtendedContextTokens = max(Int(field.stringValue) ?? settings.defaultExtendedContextTokens, 1)
+        case valueExceptionsField:
+            settings.queryValueExceptions = CQLValues.exceptions(from: field.stringValue)
+            field.stringValue = settings.queryValueExceptions.joined(separator: ", ")
         default:
             break
         }

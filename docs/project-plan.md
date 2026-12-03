@@ -4862,7 +4862,10 @@ corpus: SYN2025 `upos` 0.08 s, `lemma` 0.17 s, `form` (1.7 M distinct) 0.6 s; th
   all of UD) and split: `feats/Case` etc. join the attribute names, `[feats/` offers the feature names, and each
   feature its values by how many tokens have them. Only the attribute named `feats` (pando doesn't say which are
   `kv_pipe`; corpora come from CoNLL-U).
-- Settings > Concordance > Query editor: **Suggest the corpus's values inside quotes** (on by default).
+- Settings > Concordance > Query editor: **Suggest the corpus's values inside quotes** (on by default), **Except
+  for:** a list of attributes whose values are neither offered nor fetched (`queryValueExceptions`; `word, lemma,
+  form` by default, user 2026-12-03: open sets, where the most frequent words get in the way). `feats` there leaves
+  out its features too.
 
 **Pairing (user: rewriting `[form="something"]` as `[form="some"][form="thing"]` fought every keystroke; "maybe a
 magic key that disables the smarts, like ctrl?").** No modifier key: on the Czech keyboard the brackets already need

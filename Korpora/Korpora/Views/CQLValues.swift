@@ -88,6 +88,18 @@ enum CQLValues {
         }
     }
 
+    /// Whether `attribute` is one whose values aren't offered: named in `exceptions` itself, or a feature of one named
+    /// (`feats/Case` when `feats` is).
+    static func isException(_ attribute: String, in exceptions: [String]) -> Bool {
+        exceptions.contains(attribute) || feature(of: attribute).map { exceptions.contains($0.attribute) } == true
+    }
+
+    /// The exceptions as typed in Settings: names separated by commas or spaces.
+    static func exceptions(from text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split(whereSeparator: { $0 == "," || $0.isWhitespace }).map(String.init).filter { seen.insert($0).inserted }
+    }
+
     /// `feats/Case` → (`feats`, `Case`); nil for a plain attribute.
     static func feature(of attribute: String) -> (attribute: String, feature: String)? {
         guard let slash = attribute.firstIndex(of: "/"), slash != attribute.startIndex,

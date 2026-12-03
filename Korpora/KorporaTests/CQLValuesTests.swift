@@ -71,6 +71,7 @@ struct CQLValuesTests {
     @Test func valuesAreFetchedOnceAndTheFieldIsToldWhenTheyCome() async {
         let calls = Box()
         let provider = CQLCompletionProvider(attributeNames: ["feats", "form", "upos"], values: index(calls))
+        provider.valueExceptions = { [] }
         var told = 0
         provider.onValuesLoaded = { told += 1 }
         let context = CQLCompletionContext.attributeValue(attribute: "upos", typed: "N")
@@ -84,10 +85,26 @@ struct CQLValuesTests {
         #expect(provider.candidates(for: context) == nil, "switched off in Settings")
     }
 
+    @Test func exceptionsAreNeitherOfferedNorFetched() async {
+        let calls = Box()
+        let provider = CQLCompletionProvider(attributeNames: ["feats", "form", "upos"], values: index(calls))
+        provider.valueExceptions = { ["form", "upos"] }
+        #expect(provider.candidates(for: .attributeValue(attribute: "upos", typed: "")) == nil)
+        #expect(provider.candidates(for: .attributeValue(attribute: "form", typed: "")) == nil)
+        await settle()
+        #expect(calls.items.isEmpty, "not fetched either")
+        provider.valueExceptions = { ["feats"] }
+        #expect(provider.candidates(for: .attributeValue(attribute: "feats/Case", typed: "")) == nil, "a feature of one")
+        #expect(CQLValues.exceptions(from: " word,lemma  form, word ") == ["word", "lemma", "form"])
+        #expect(CQLValues.exceptions(from: "") == [])
+        #expect(AppSettings.defaultQueryValueExceptions == ["word", "lemma", "form"])
+    }
+
     @Test func featuresBecomeNamesAndHaveTheirOwnValues() async {
         let calls = Box()
         let values = index(calls)
         let provider = CQLCompletionProvider(attributeNames: ["feats", "form", "upos"], values: values)
+        provider.valueExceptions = { [] }
         values.prefetchFeatures()
         await settle()
         #expect(provider.candidates(for: .attributeName(prefix: "fe")) == ["feats", "feats/Case", "feats/Number"])
@@ -112,6 +129,7 @@ struct CQLValuesTests {
 
             """), TestPando.engine() != nil else { return }
         let provider = CQLCompletionProvider(corpusName: "korporavalues")
+        provider.valueExceptions = { [] }
         let context = CQLCompletionContext.attributeValue(attribute: "upos", typed: "")
         _ = provider.candidates(for: context)
         var upos: [String]?

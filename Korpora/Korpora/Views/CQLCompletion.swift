@@ -247,6 +247,8 @@ final class CQLCompletionProvider {
     var onValuesLoaded: (() -> Void)?
     /// Whether values are offered (Settings > Concordance).
     var suggestsValues: () -> Bool = { AppSettings.shared.suggestsQueryValues }
+    /// Attributes whose values aren't offered (Settings > Concordance; `word`, `lemma`, `form` unless changed).
+    var valueExceptions: () -> [String] = { AppSettings.shared.queryValueExceptions }
     /// The attributes of each region (`text`: genre, title), for the tags `<text gen`.
     private(set) var structureAttributes: [String: [String]] = [:]
 
@@ -326,7 +328,9 @@ final class CQLCompletionProvider {
             return Self.matching(values?.featureNames(of: attribute) ?? [], prefix: prefix)
         case .attributeValue(let attribute, let typed):
             // Nil while they're fetched: `onValuesLoaded` brings the popup then.
-            guard suggestsValues(), let known = values?.values(of: attribute) else { return nil }
+            // An exception isn't even fetched.
+            guard suggestsValues(), !CQLValues.isException(attribute, in: valueExceptions()),
+                  let known = values?.values(of: attribute) else { return nil }
             return CQLValues.candidates(known, typed: typed)
         case .globalCondition(let prefix):
             return Self.matching(nodeNames + Self.globalFunctions, prefix: prefix)
