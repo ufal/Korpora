@@ -58,6 +58,7 @@
 		59AFE9670946AAB1EA909E6B /* ExtendedContextWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA43F9ABDBD901D9CBCD50AE /* ExtendedContextWindowTests.swift */; };
 		5A55156663F63ABDE6E02881 /* AttributeDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28CA58228116BBD3EB19765 /* AttributeDisplayTests.swift */; };
 		5CA68CD8C6685246032E243F /* FrequencyComposerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F19C975A049C346E2002EEB /* FrequencyComposerController.swift */; };
+		5FD92D97F03E31AACD1B7336 /* TreeExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A02E99CAA306DC4B39A723 /* TreeExportTests.swift */; };
 		6277F53E976159C5958D88C6 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2244ED579AEB14CE01DD800F /* AppDelegate.swift */; };
 		648BECFAEFA6FE5FE21E9572 /* PandoTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892F0CB7F666BA4DDAF0C975 /* PandoTestSupport.swift */; };
 		650935436FE97247095EE3DE /* CQLPatternTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B4A1DC93D5DF6251665F15 /* CQLPatternTests.swift */; };
@@ -70,6 +71,7 @@
 		753C61BDF55CC67A1C13E23A /* ExtendedContextOverlayInsetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE6AD349C15F21FFD850145 /* ExtendedContextOverlayInsetTests.swift */; };
 		783FF9B911459886EE1970D0 /* NodeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E7CC814A0C5B9AE1E4A322 /* NodeColors.swift */; };
 		78B53C98D1A5A167B0CA9400 /* Korpora.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0BFAF9063885A84A320C7405 /* Korpora.icon */; };
+		7B2302B8E799B076D4696287 /* TreeCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB3841778293B2CF8345D62 /* TreeCanvas.swift */; };
 		7C175A0E59FCE02E9F3FA379 /* RoundArcsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983FDD1C5B8C81D6A654B8B9 /* RoundArcsTests.swift */; };
 		7C51472C41F8F9E040526D02 /* SettingsFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB308D76FA5C93BE1B12F54A /* SettingsFlowTests.swift */; };
 		7F41071BF0E94BB152F02C33 /* ConcordanceExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE043A10DE130AB36BA0F1C /* ConcordanceExporter.swift */; };
@@ -220,6 +222,7 @@
 		7F2DB228AD53B0694A7A7C2C /* ConcordanceOperationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcordanceOperationTests.swift; sourceTree = "<group>"; };
 		7F74892CDE3F550C94B79B31 /* NewSubcorpusPopoverController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewSubcorpusPopoverController.swift; sourceTree = "<group>"; };
 		892F0CB7F666BA4DDAF0C975 /* PandoTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PandoTestSupport.swift; sourceTree = "<group>"; };
+		8AB3841778293B2CF8345D62 /* TreeCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeCanvas.swift; sourceTree = "<group>"; };
 		8BA396783428D5410E30C0F8 /* ConcordanceDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcordanceDocument.swift; sourceTree = "<group>"; };
 		8C96B037E83D866DF340BD0A /* PassageExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassageExporter.swift; sourceTree = "<group>"; };
 		8CE440FCBF2248C9252300CE /* SettingsLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLayout.swift; sourceTree = "<group>"; };
@@ -230,6 +233,7 @@
 		8F19C975A049C346E2002EEB /* FrequencyComposerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequencyComposerController.swift; sourceTree = "<group>"; };
 		91CE8F8CB611E321AAA51650 /* SubcorpusValuePickerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubcorpusValuePickerModelTests.swift; sourceTree = "<group>"; };
 		91DBECD55D37CD667C9B81DC /* NodeAttributePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeAttributePicker.swift; sourceTree = "<group>"; };
+		92A02E99CAA306DC4B39A723 /* TreeExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeExportTests.swift; sourceTree = "<group>"; };
 		92A4101729D39BBFA3F92403 /* FrequencyComposerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequencyComposerModelTests.swift; sourceTree = "<group>"; };
 		947FCA743FF6733EB8925895 /* ScriptFonts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptFonts.swift; sourceTree = "<group>"; };
 		983FDD1C5B8C81D6A654B8B9 /* RoundArcsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundArcsTests.swift; sourceTree = "<group>"; };
@@ -418,6 +422,7 @@
 				BA83D921173BF557AD3E691A /* TableExporterTests.swift */,
 				6483D27295A44D6449A8BDF9 /* ToolbarGroupTests.swift */,
 				A7EB73FEE1F589179B97C693 /* TreeColorsTests.swift */,
+				92A02E99CAA306DC4B39A723 /* TreeExportTests.swift */,
 				5965E4EA8B48F06C775AEE35 /* TreesSettingsTests.swift */,
 				50429E54926CEE548BDD9820 /* UnicodeScriptTests.swift */,
 				BF875F2D06EDE10A114C5335 /* UpdatesTests.swift */,
@@ -449,6 +454,7 @@
 				D0F115CEAC930466168A9217 /* SortableTableView.swift */,
 				BC8BD92725D214DE0958CDD0 /* TableChartContainerView.swift */,
 				04F5AB7C27DB4F5A06D61A9A /* TokenInspectorView.swift */,
+				8AB3841778293B2CF8345D62 /* TreeCanvas.swift */,
 				6D818E1C0CE3B1D52E9F1D32 /* TreeColors.swift */,
 				54A99C5F88D490DDA3B9D49F /* WindowPrinting.swift */,
 			);
@@ -674,6 +680,7 @@
 				93694BFB7D04DFAB73188271 /* TableExporterTests.swift in Sources */,
 				ED4128B36A80A7168711F606 /* ToolbarGroupTests.swift in Sources */,
 				45B98E71CFDBB46AAD478F62 /* TreeColorsTests.swift in Sources */,
+				5FD92D97F03E31AACD1B7336 /* TreeExportTests.swift in Sources */,
 				D5677BD0E5737A51C3D2B4B7 /* TreesSettingsTests.swift in Sources */,
 				DA2EEF3E76DF1BE3F5518902 /* UnicodeScriptTests.swift in Sources */,
 				490CEDD4E2BDE3B6707728B1 /* UpdatesTests.swift in Sources */,
@@ -756,6 +763,7 @@
 				92CD8B0C154930D89044012F /* TableExporter.swift in Sources */,
 				730722C8B866B0ED9843051C /* TokenInspectorView.swift in Sources */,
 				4EACCC5BFE236FE4B27AACC1 /* TransferProgressSheetController.swift in Sources */,
+				7B2302B8E799B076D4696287 /* TreeCanvas.swift in Sources */,
 				15F10994410FD3E101729A38 /* TreeColors.swift in Sources */,
 				91DA8A1B02EFCD109058D6F0 /* TreesSettingsViewController.swift in Sources */,
 				4AB1276625BB1338E6EEFCA0 /* UnicodeScript.swift in Sources */,

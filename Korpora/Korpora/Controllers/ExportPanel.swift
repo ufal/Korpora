@@ -31,6 +31,17 @@ struct ExportFormatOption: Equatable {
         contentType: UTType("org.openxmlformats.wordprocessingml.document") ?? UTType(filenameExtension: "docx") ?? .data,
         key: "docx")
 
+    static let pdf = ExportFormatOption(title: "PDF", contentType: .pdf, key: "pdf")
+    static let png = ExportFormatOption(title: "PNG Image", contentType: .png, key: "png")
+    static let svg = ExportFormatOption(title: "SVG Image", contentType: .svg, key: "svg")
+    static let conllu = ExportFormatOption(
+        title: "CoNLL-U", contentType: UTType(filenameExtension: "conllu", conformingTo: .plainText) ?? .plainText,
+        key: "conllu")
+
+    /// The formats of a dependency drawing (the extended context window's arcs or tree): the sentence showing as a
+    /// picture, or the hit's sentences as CoNLL-U.
+    static let drawing: [ExportFormatOption] = [.pdf, .png, .svg, .conllu]
+
     /// The formats of a table of results. In a workbook the source information is a sheet of its own, so the table
     /// stays as it is for other programs; Numbers and LibreOffice open it too.
     static let tables: [ExportFormatOption] = [.csv, .tsv, .xlsx]

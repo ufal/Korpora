@@ -154,6 +154,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         inspector.isHidden = true
         arcsView.allowsSelection = true
         treeView.allowsSelection = true
+        treeView.showsSentence = true
         arcsView.onSelectionChange = { [weak self] in self?.select($0) }
         treeView.onSelectionChange = { [weak self] in self?.select($0) }
 
@@ -405,24 +406,9 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
 
     /// File > Print… (see `WindowPrinting`): the passage, or the arcs or the tree when they are showing.
     @objc func printWindowContents(_ sender: Any?) {
-        // The arcs or the tree: a copy of the drawing, the whole of it.
-        if display != .text, let shown = shownTree {
-            let trees = [shown]
-            let drawing: NSView
-            if display == .arcs {
-                let arcs = SentenceArcsView()
-                arcs.language = language
-                arcs.colourNodes = colourNodes
-                arcs.trees = trees
-                drawing = arcs
-            } else {
-                let tree = SentenceTreeView()
-                tree.language = language
-                tree.colourNodes = colourNodes
-                tree.trees = trees
-                drawing = tree
-            }
-            drawing.setFrameSize(drawing.intrinsicContentSize)
+        // The arcs or the tree: a copy of the drawing, the whole of it, in the light appearance.
+        if let drawing = drawingCopy() {
+            drawing.appearance = NSAppearance(named: .aqua)
             WindowPrinting.run(drawing, jobTitle: view.window?.title ?? "Extended Context", in: view.window)
             return
         }
@@ -439,16 +425,74 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         origin?.allLines(info.detailLines) ?? [.init(label: "Corpus", value: info.corpusName)] + info.detailLines
     }
 
-    /// File > Export… (`ResultsExporting`): the passage as plain text, RTF or Word, the match and its nodes in their
-    /// colours (not in plain text), after where it comes from; RTF and Word also carry that in their own properties.
+    /// A copy of the drawing showing (the arcs or the tree of the sentence showing), the whole of it, with nothing
+    /// picked, hovered or linked: for printing and for a file. Nil while the text shows or there is no tree.
+    func drawingCopy() -> (any TreeDrawing)? {
+        guard display != .text, let shown = shownTree else { return nil }
+        let drawing: any TreeDrawing
+        if display == .arcs {
+            let arcs = SentenceArcsView()
+            arcs.language = language
+            arcs.colourNodes = colourNodes
+            arcs.trees = [shown]
+            drawing = arcs
+        } else {
+            let tree = SentenceTreeView()
+            tree.language = language
+            tree.colourNodes = colourNodes
+            tree.trees = [shown]
+            drawing = tree
+        }
+        drawing.setFrameSize(drawing.intrinsicContentSize)
+        return drawing
+    }
+
+    /// File > Export… (`ResultsExporting`). The text: the passage as plain text, RTF or Word, the match and its nodes
+    /// in their colours (not in plain text), after where it comes from; RTF and Word also carry that in their own
+    /// properties. The arcs or the tree: the sentence showing as PDF, PNG or SVG (docs/trees.md, step 4), in the light
+    /// appearance. In a corpus with dependencies, CoNLL-U from either: the hit's sentences, where they come from as
+    /// comments.
     @objc func exportResults(_ sender: Any?) {
         let window = view.window
         let lines = sourceLines
         let text = attributedText
         let title = origin?.title("Extended Context") ?? "Extended Context"
-        ExportPanel.run(in: window, suggestedName: "Extended Context", formats: ExportFormatOption.text,
-                        formatDefaultsKey: "ExportTextFormat") { choice in
+        let drawing = drawingCopy()
+        let formats = drawing != nil ? ExportFormatOption.drawing
+            : ExportFormatOption.text + (loadTrees != nil ? [.conllu] : [])
+        let trees = self.trees
+        let loadTrees = self.loadTrees
+        ExportPanel.run(in: window, suggestedName: "Extended Context", formats: formats,
+                        formatDefaultsKey: drawing != nil ? "ExportDrawingFormat" : "ExportTextFormat") { choice in
+            let source = choice.includeSource ? lines : []
             do {
+                if choice.format == .conllu {
+                    Task { @MainActor in
+                        do {
+                            var read = trees ?? []
+                            if trees == nil, let loadTrees { read = try await loadTrees() }
+                            let comments = source.map { "\($0.label.lowercased()) = \($0.value)" }
+                            try Data(SentenceTree.conllu(read, comments: comments).utf8).write(to: choice.url, options: .atomic)
+                            ExportMetadata.write(lines, to: choice.url)
+                        } catch {
+                            ExportPanel.showError(error, in: window)
+                        }
+                    }
+                    return
+                }
+                if let drawing {
+                    let data: Data?
+                    switch choice.format {
+                    case .pdf: data = TreeDrawingExport.pdf(drawing)
+                    case .png: data = TreeDrawingExport.png(drawing)
+                    default:
+                        data = Data(TreeDrawingExport.svg(drawing, title: title, description: source.map(\.text)).utf8)
+                    }
+                    guard let data else { throw CocoaError(.fileWriteUnknown) }
+                    try data.write(to: choice.url, options: .atomic)
+                    ExportMetadata.write(lines, to: choice.url)
+                    return
+                }
                 let data = try PassageExporter.data(text, format: choice.format, title: title,
                                                     source: choice.includeSource ? lines : [], metadata: lines)
                 try data.write(to: choice.url, options: .atomic)

@@ -10,7 +10,7 @@ import KorporaEngine
 ///
 /// Used under an expanded concordance line (`ConcordanceViewController`) and in the extended context window. Its size is
 /// `intrinsicContentSize`: as wide as the sentence needs (a scroll view around it scrolls a long one sideways).
-final class SentenceArcsView: NSView, NSViewToolTipOwner {
+final class SentenceArcsView: NSView, NSViewToolTipOwner, TreeDrawing {
     var trees: [SentenceTree] = [] { didSet { rebuild() } }
     /// The corpus's language, for the fonts of the words (as in the concordance).
     var language: String? { didSet { rebuild() } }
@@ -290,13 +290,10 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     }
 
     /// The highlight of a picked word's box.
-    static func drawSelection(around rect: NSRect) {
+    static func drawSelection(around rect: NSRect, on canvas: TreeCanvas) {
         let path = NSBezierPath(roundedRect: rect.insetBy(dx: -3, dy: -2), xRadius: 4, yRadius: 4)
-        NSColor.selectedContentBackgroundColor.withAlphaComponent(0.15).setFill()
-        path.fill()
-        NSColor.selectedContentBackgroundColor.setStroke()
-        path.lineWidth = 1.5
-        path.stroke()
+        canvas.fill(path, colour: NSColor.selectedContentBackgroundColor.withAlphaComponent(0.15))
+        canvas.stroke(path, colour: .selectedContentBackgroundColor, width: 1.5)
     }
 
     // MARK: Colours
@@ -330,6 +327,11 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     // MARK: Drawing
 
     override func draw(_ dirtyRect: NSRect) {
+        render(on: AppKitTreeCanvas())
+    }
+
+    /// The drawing, on the screen or into a file (`TreeDrawingExport`).
+    func render(on canvas: TreeCanvas) {
         let font = labelFont
         let base = Self.margin + arcsHeight - 2
         let colours = TreeColors.current(avoiding: Self.hitColours(of: trees, colourNodes: colourNodes))
@@ -338,24 +340,26 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
             let tokens = item.tree.tokens
             for index in item.words.indices {
                 let rect = wordRect(item, index)
-                if selection == TokenSelection(sentence: sentence, token: index) { Self.drawSelection(around: rect) }
+                if selection == TokenSelection(sentence: sentence, token: index) {
+                    Self.drawSelection(around: rect, on: canvas)
+                }
                 let word = Self.recoloured(item.words[index], isMatch: tokens[index].isMatch, colours: colours)
-                word.draw(at: NSPoint(x: rect.midX - word.size().width / 2, y: rect.minY))
+                canvas.draw(word, at: NSPoint(x: rect.midX - word.size().width / 2, y: rect.minY))
                 for (line, label) in item.labels[index].enumerated() {
                     let text = Self.coloured(label, attribute: labelAttributes[line], colours: colours)
-                    text.draw(at: NSPoint(x: rect.midX - text.size().width / 2,
-                                          y: rect.minY + wordHeight + CGFloat(line) * labelHeight))
+                    canvas.draw(text, at: NSPoint(x: rect.midX - text.size().width / 2,
+                                                  y: rect.minY + wordHeight + CGFloat(line) * labelHeight))
                 }
             }
             guard item.tree.isValid else {
                 let message = invalidMessage(for: item.tree, font: font)
-                message.draw(at: NSPoint(x: left, y: Self.margin + arcsHeight - 4 - ceil(message.size().height) - 4))
+                canvas.draw(message, at: NSPoint(x: left, y: Self.margin + arcsHeight - 4 - ceil(message.size().height) - 4))
                 continue
             }
             for (index, arc) in item.layout.arcs.enumerated() {
                 // An arc between two matched words in the match colour, its relation too.
                 let both = tokens[arc.dependent].isMatch && tokens[arc.head].isMatch
-                drawArc(from: left + CGFloat(arc.headX), to: left + CGFloat(arc.dependentX), base: base, level: arc.level,
+                drawArc(on: canvas, from: left + CGFloat(arc.headX), to: left + CGFloat(arc.dependentX), base: base, level: arc.level,
                         height: item.arcHeights[index],
                         label: tokens[arc.dependent].relation, font: font,
                         colour: both ? AppSettings.shared.matchColor : colours.edges,
@@ -368,21 +372,19 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
                 let label = NSAttributedString(string: relation.isEmpty ? "root" : relation,
                                                attributes: [.font: font, .foregroundColor: colours.relations])
                 let size = label.size()
-                label.draw(at: NSPoint(x: x - size.width / 2, y: top - size.height / 2))
+                canvas.draw(label, at: NSPoint(x: x - size.width / 2, y: top - size.height / 2))
                 let path = NSBezierPath()
                 path.move(to: NSPoint(x: x, y: top + size.height / 2))
                 path.line(to: NSPoint(x: x, y: base))
-                colours.edges.setStroke()
-                path.lineWidth = 1
-                path.stroke()
-                drawArrowhead(at: NSPoint(x: x, y: base), from: NSPoint(x: x, y: top), colour: colours.edges)
+                canvas.stroke(path, colour: colours.edges, width: 1)
+                drawArrowhead(on: canvas, at: NSPoint(x: x, y: base), from: NSPoint(x: x, y: top), colour: colours.edges)
             }
         }
     }
 
     /// An arc from the head up to its top, `height` above the line, and down to the dependent, with an arrowhead there,
     /// in the style chosen; the label in a gap of the top.
-    private func drawArc(from head: CGFloat, to dependent: CGFloat, base: CGFloat, level: Int, height: CGFloat,
+    private func drawArc(on canvas: TreeCanvas, from head: CGFloat, to dependent: CGFloat, base: CGFloat, level: Int, height: CGFloat,
                          label: String, font: NSFont, colour: NSColor, labelColour: NSColor) {
         let text = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: labelColour])
         let size = text.size()
@@ -423,23 +425,15 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
             path.line(to: NSPoint(x: dependent, y: base))
             lastFrom = dependentTop
         }
-        colour.setStroke()
-        path.lineWidth = 1
         let labelRect = NSRect(x: middle - size.width / 2, y: top - size.height / 2, width: size.width, height: size.height)
-        NSGraphicsContext.saveGraphicsState()
-        // The label's gap: everything but the label's box (even-odd).
-        let clip = NSBezierPath(rect: bounds)
-        clip.append(NSBezierPath(rect: labelRect.insetBy(dx: -3, dy: 0)))
-        clip.windingRule = .evenOdd
-        clip.addClip()
-        path.stroke()
-        NSGraphicsContext.restoreGraphicsState()
-        text.draw(at: labelRect.origin)
-        drawArrowhead(at: NSPoint(x: dependent, y: base), from: lastFrom, colour: colour)
+        // The label in a gap of the line.
+        canvas.stroke(path, colour: colour, width: 1, outside: labelRect.insetBy(dx: -3, dy: 0))
+        canvas.draw(text, at: labelRect.origin)
+        drawArrowhead(on: canvas, at: NSPoint(x: dependent, y: base), from: lastFrom, colour: colour)
     }
 
     /// A small filled triangle with its tip at `point`, pointing along the line from `from`.
-    private func drawArrowhead(at point: NSPoint, from: NSPoint, colour: NSColor) {
+    private func drawArrowhead(on canvas: TreeCanvas, at point: NSPoint, from: NSPoint, colour: NSColor) {
         let dx = point.x - from.x, dy = point.y - from.y
         let length = max((dx * dx + dy * dy).squareRoot(), 0.001)
         let (ux, uy) = (dx / length, dy / length)
@@ -449,8 +443,7 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         path.line(to: NSPoint(x: back.x - 3 * uy, y: back.y + 3 * ux))
         path.line(to: NSPoint(x: back.x + 3 * uy, y: back.y - 3 * ux))
         path.close()
-        colour.setFill()
-        path.fill()
+        canvas.fill(path, colour: colour)
     }
 
     override func viewDidChangeEffectiveAppearance() {
