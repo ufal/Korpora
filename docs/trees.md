@@ -1,16 +1,21 @@
-# Trees: showing the dependency tree of a sentence (plan, 2026-11-08)
+# Trees: showing the dependency tree of a sentence (plan, 2026-11-08; revised 2026-12-03)
 
-Status: plan only, nothing built. **Target: version 0.5.** Blocked on pando (CoNLL-U of a hit's sentence in
-the C API: not there in 0.4.9; the user is asking for it). First for the Sentence view of a concordance; later maybe for queries
-(a query drawn as a tree, see the node-picker notes in the frequency and collocation design) and for
-frequency results.
+Status: plan only, nothing built. **Next big feature after 0.6. Not blocked any more:** pando's `fragment` option (in the pinned
+a7dbe56) carries a hit's whole sentence with every token's head, checked 2026-12-03 (see "The data"). First for the concordance
+(arcs under a line, and a tree window); later maybe for queries (a query drawn as a tree, see the node-picker notes in the frequency
+and collocation design) and for frequency results.
 
 ## What the user gets
 
-When the concordance is in **Sentence** mode, a button on the right border of a row (or on the selected
-row) opens the tree of that sentence: words in sentence order along the bottom, an arc or an edge from each
-word to its head, the relation label on it, the matched words highlighted. The window is small and
-stays beside the concordance; arrow keys step to the previous and next hit.
+Two places, both for a corpus with dependencies, in KWIC and Sentence view alike (the tree is always of the hit's whole sentence):
+
+1. **Arcs under the line, in the concordance itself** (the user, 2026-12-03). Expanding a line (its disclosure triangle, or the
+   expand command) can show the sentence's dependency arcs directly below the row, instead of the extended context. Which one an
+   expansion shows is a setting; with arcs there, **double-click opens the extended context in its window**, so both stay one
+   gesture away. See "Arcs as the line's expansion" below.
+2. **A tree window**: a button on the right border of a row (or View > Show Tree for the selected row) opens the tree of that
+   sentence in a small window that stays beside the concordance and follows the selected row; arrow keys step to the previous and
+   next hit. Arcs or the PDT-style tree, with the node inspector.
 
 ## Two drawing styles (from the request)
 
@@ -84,38 +89,44 @@ system's; no web content in a corpus tool; and a window of 20 to 80 words is tri
 ## What the tree needs: the data
 
 For one sentence: for every token its **id, form, lemma, upos, feats, head and deprel**, and the
-information which tokens the query matched (for highlighting).
+information which tokens the query matched, and which node each is (for highlighting in the nodes' colours).
 
-What pando gives us today (checked 2026-11-08, pando 0.4.8):
+**Answer (checked 2026-12-03, against the release's own `libpando` at a7dbe56 and the full UD index): pando's `fragment` option
+gives all of it, through the C API, today.** A query page with `"sentence": true, "fragment": true` and `attrs` = the attributes
+wanted carries, for each hit, `fragment`: the hit's sentence as XML,
+`<s id="s-663065"><tok id="w-9933279" lemma="in" upos="ADP" deprel="case" head="w-9933280">In</tok> ...</s>`.
+- **The whole sentence, exactly**: one `<s>` from its first to its last token. A hit across a sentence boundary
+  (`[form="\."][form="The"]`) gives both sentences in full, as two `<s>` elements, each with its own `root`.
+- **Heads link to ids**: `id` is `w-<corpus position + 1>` (UD corpora have no `id` attribute of their own: the CoNLL-U ID column is
+  not indexed), and `head` is another token's `id` in the same `<s>`. The root has `deprel="root"` and **no** `head` attribute.
+  So the tree is built by id, not by order (the context-attribute code matches by order; this one must not).
+- **Which tokens matched, and as which node**: the hit's `highlight_map` has `match` (token ids) and `groups` with the named nodes
+  (`a:[upos="VERB"] > b:[deprel="nsubj"]` gives `{"id": "a", "tok_ids": ["w-3"]}, {"id": "b", ...}`); the hit's `tokens` also give
+  `group` per token. The concordance's own node mapping (`KWICToken.node`) applies as well.
+- **Attributes**: whichever are asked in `attrs` (form is the element's text); an attribute that is empty or `_` is left out.
+  `misc` is not a token attribute in pando's UD index (some of its keys are: `Gloss`, `Translit`, `CorrectForm`, `Vform`, ...), so the
+  inspector shows the ones the corpus has.
+- **Multiword tokens** (`del` = `de` + `el`): the fragment has the syntactic words only, which is what the tree draws. The surface
+  form is a `contr` region (`contr_form`); the sentence strip can show it later (open question 6).
+- **Empty nodes** (`24.1` in EWT): not indexed, so not in the fragment; they belong to the enhanced graph only, the basic tree is
+  complete without them. Enhanced dependencies are a separate relation (`relation.deps` in `corpus.info`), not in the fragment.
+- **Cost**: one hit with its sentence and six attributes, about 6 KB of JSON and well under 2 ms (warm) on the whole UD collection.
+  Asking for one hit when a line is expanded is instant; a page of hits with fragments is the cost measured for context attributes
+  (docs/concordance-nodes.md: 42 ms for 751 hits).
 
-| route | head? | verdict |
-|---|---|---|
-| `pando` CLI `--conllu` | yes: full sentence as CoNLL-U (`head`, `deprel`, `# sent_id`, `# text`, and `# pando_match_tokens = 34,37` for the matched tokens) | exactly what we need, but CLI only |
-| C API hit page (`attrs`, `sentence`) | no: `head` is not a positional attribute; `deprel` is | not enough |
-| C API `tabulate` | no: `match.head` is "unknown token or region attribute"; `match.deprel` works | not enough |
-| `match.head`-like fields in `pando_query` | no | |
-
-So **the heads are not reachable through the C API.** This is a request for pando, in the same spirit as
-the region-values one: a way to get the dependency structure of a sentence, either
-
-- an `attrs` value `head` (and `id`, the position in the sentence) in hit pages, so that a Sentence-mode page
-  already carries the tree; or
-- a `"conllu": true` option on hit pages (as the CLI's `--conllu`), returning the sentence as CoNLL-U with
-  the match tokens marked.
-
-Either costs pando little (the dependency index is there: `dependency_index.h`). The user files pando
-issues himself; a draft can be written when the plan is accepted. **Fallback with no pando change:**
-none that is honest. Reading the dependency index files directly would depend on pando's on-disk layout,
-which is not an API (the same objection as for the `.lex` scan, which was accepted only for a cache that
-may fail). So: ask pando first, build the viewer against a protocol that can be backed by either option.
+So no pando request is needed. The earlier finding (2026-11-08: "heads are not reachable through the C API", only the CLI's
+`--conllu`) is superseded: the fragment's `head` was not known then. A `"conllu": true` option would still be nice for "Copy CoNLL-U"
+with the original IDs, comments and MWT lines, but the tree does not wait for it: the copy can be written from the fragment (IDs
+renumbered from 1, `# sent_id` and `# text` from the `s` attributes where the corpus has them).
 
 ## Design
 
-**Engine layer** (`KorporaEngine`): `SentenceTree` (tokens: id, form, lemma, upos, feats, head, deprel;
-`matched: Set<Int>`; `sentID`, `text`), and one method on `ConcordanceHandle`,
-`sentenceTree(at hit: Int) -> SentenceTree?`, nil for a corpus without dependencies. The pando
-implementation parses the CoNLL-U or the head attribute, whichever pando offers. The mock engine returns a
-fixed tree for tests.
+**Engine layer** (`KorporaEngine`): `SentenceTree` (tokens in order: id, form, lemma, upos, feats, deprel, every other attribute
+asked for, `head` as an index into the tokens or nil for the root; `matched` and the node of each matched token; the sentence's
+`sentID` and `text` where the corpus has them; several trees when the hit crosses a sentence boundary), and one method on
+`ConcordanceHandle`, `sentenceTrees(at hit: Int) async throws -> [SentenceTree]`, empty for a corpus without dependencies (no
+`relation.head` in its info). The pando implementation asks pando for that one hit with `sentence` and `fragment` and parses the
+fragment with what `PandoFragment` already does, building heads by id. The mock engine returns a fixed tree for tests.
 
 **Layout** (pure functions, unit-testable without a window):
 - *Arcs*: x positions from word widths (measured with the script fonts) and a gap; an arc per dependency;
@@ -135,26 +146,48 @@ head and relation as the label.
 twenty windows), with Arcs | Tree, previous and next hit, Copy as image, Save as PDF/SVG, and "Copy CoNLL-U"
 (the sentence, ready to paste into a treebank tool).
 
-**Button**: in Sentence mode, a small tree glyph at the right border of the row (a trailing accessory in the
+**Button**: a small tree glyph at the right border of the row (a trailing accessory in the
 KWIC cell), shown only for corpora with dependencies; also View ▸ Show Tree (⌥⌘T) for the selected row. It
 loads the one sentence on demand (one request for one hit: a few milliseconds), never the page.
 
+### Arcs as the line's expansion (added 2026-12-03, the user's request)
+
+Today a line expands in place to show its **extended context** (Settings > Concordance, "Extended context display: Window | Inline";
+with "Allow several at once" a disclosure triangle per line), and double-click shows the extended context in the chosen place.
+
+New: **what an expanded line shows is a setting**, Settings > Concordance, "Expanding a line shows: Extended context | Dependency
+arcs" (arcs only offered, and only used, for a corpus with dependencies; a corpus without them falls back to the extended context).
+With **Dependency arcs**:
+- the disclosure triangle (and the expand command, the same one the inline extended context uses) opens a strip **below the row**,
+  the width of the table, with the sentence's arcs drawn as in the arcs style: words in sentence order on one line, arcs above them,
+  relation labels on the arcs, the root arrow, the matched words in the match colour or the nodes' colours;
+- **double-click opens the extended context in its window**, whatever "Extended context display" says (inline is taken by the arcs);
+- several lines can be open at once, as with the inline extended context (the row height comes from the arcs' height, the deepest
+  nesting); a long sentence scrolls sideways inside its strip, the row does not grow wider than the table;
+- hovering a word shows the same tooltip as in the concordance; clicking a word opens the tree window on that word (and its
+  inspector), so the strip is the quick look and the window the full one.
+
+The strip is the same `SentenceArcsView` the window uses (a view, not a cell drawing), in the expanded row's view; layout and drawing
+are shared. It loads the one sentence when the row is expanded, and keeps it while the lines are loaded.
+
 ## Open questions
-1. Which pando route (head in hit pages, or CoNLL-U output)? The user's call, to be asked of pando.
-2. Does the Sentence view always hold the whole sentence? (`context` = the enclosing sentence: yes, but a
-   hit across a sentence boundary has more than one; the tree is for the sentence of the first matched
-   token, the others get a "next sentence" step.)
-3. Corpora without dependencies (SYN 2025 has `deprel`? to check): the button is hidden when pando says
-   there is no dependency structure.
+1. ~~Which pando route?~~ Settled 2026-12-03: the `fragment` option, already in the pinned pando (see "The data").
+2. A hit across a sentence boundary: the fragment gives every sentence it touches in full. The arcs strip draws them one after
+   another with a gap; the window shows the sentence of the first matched token, with a "next sentence" step.
+3. Corpora without dependencies (no `relation.head` in the corpus's info): no button, no arcs choice; an expansion shows the
+   extended context. SYN 2025 has `relation.head` (labelled by `deprel`), so it gets trees too; unlike UD's, its relation is not
+   flagged `tree,acyclic` in `corpus.info`, so the layout must survive a cycle or a second root (draw what it can, never loop).
 4. SVG export: easy for arcs, a few lines for the tree; PDF comes free from `NSView.dataWithPDF`.
 5. Left-to-right scripts only in the first version; right-to-left (Arabic, Hebrew) mirrors the word order
    and needs the layout to be flipped. Plan for it in the layout inputs (a `direction`), build later.
+6. Multiword tokens: show the surface form (`del`) over its syntactic words in the strip, as UD viewers do? Needs the `contr`
+   region of the sentence (not in the fragment); later.
 
 ## Steps
-1. Pando request drafted (head in hit pages or CoNLL-U output); meanwhile the layout code and
-   `SentenceTree` with a CoNLL-U parser, tested on the CLI's output for UD sentences (non-projective ones
-   included).
-2. `SentenceTreeView`, arcs; the window; the button; mock engine; snapshot tests.
-3. Tree layout, the toggle, export.
-4. Docs: this page's "Built" section; project plan.
-5. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
+1. Engine: `SentenceTree`, `sentenceTrees(at:)` from the fragment (heads by id, several sentences, the root), tests against pando
+   (UD sentences, a non-projective one, a hit across a boundary, a two-node query's nodes). Arcs layout as pure functions, tested.
+2. `SentenceArcsView`; **the arcs strip as a line's expansion** with its setting, double-click to the extended context window.
+3. The tree window: the button and View > Show Tree, arcs there too, the inspector.
+4. Tree layout, the Arcs | Tree toggle, export (image, PDF, SVG, CoNLL-U).
+5. Docs: this page's "Built" section; project plan.
+6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.

@@ -325,9 +325,10 @@ All Swift/C++ code builds cleanly and all tests pass (`swift test` in
 ## Open goals (refreshed 2026-09-29)
 
 **Planned for 0.5 (added 2026-11-08):**
-- **Sentence tree display** (`docs/trees.md`): a button in Sentence view opens the dependency tree of the
-  sentence (arcs and a PDT-style tree, drawn natively, node inspector on click). Waits for pando's C API to
-  return the CoNLL-U of a hit's sentence (to be asked for; checked 2026-11-08, pando 0.4.9: not there yet).
+- **Sentence tree display** (`docs/trees.md`, revised 2026-12-03; the next big feature after 0.6): the sentence's dependency arcs
+  directly under an expanded concordance line (a setting; double-click then opens the extended context window), and a tree window
+  (arcs and a PDT-style tree, drawn natively, node inspector on click). **Not blocked any more**: pando's `fragment` option, in the
+  pinned a7dbe56, gives the hit's whole sentence with every token's `head` (checked 2026-12-03 on full UD); no pando request needed.
 - **Frequency and collocation by node: built 2026-11-08, to try by hand** (design: `docs/frequency-composer.md`):
   pick a node as a span in the query text; multi-level `count by a.x, b.y` (pando has it); `coll on <node>`
   (pando has it, tested on UD).
