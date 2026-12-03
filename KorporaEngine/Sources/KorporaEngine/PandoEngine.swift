@@ -82,7 +82,8 @@ public actor PandoCorpus: CorpusHandle {
             return StructureInfo(name: name, attributes: entry["attrs"] as? [String] ?? [])
         }
         return CorpusInfo(name: name, sizeTokens: object["size"] as? Int ?? 0,
-                          attributes: attributes, structures: StructureInfo.ordered(structures))
+                          attributes: attributes, structures: StructureInfo.ordered(structures),
+                          hasDependencies: object["has_deps"] as? Bool ?? false)
     }
 
     // MARK: Attribute values (`show values`)

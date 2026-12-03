@@ -629,6 +629,18 @@ public actor PandoConcordance: ConcordanceHandle {
         return HitNodes(words: left + match + right, matchRange: left.count..<(left.count + match.count), tokens: tokens)
     }
 
+    public func sentenceTrees(forViewRow row: Int, attributes: [String]) throws -> [SentenceTree] {
+        guard let index = sourceIndex(forRow: row) else { throw PandoError.failure("That hit isn\u{2019}t there any more.") }
+        var attrs = attributes.filter { $0 != "form" }
+        if !attrs.contains("deprel") { attrs.append("deprel") }
+        guard let hit = try hitPage(offset: index, count: 1, context: Self.minimumWindow, attrs: attrs,
+                                    sentence: true, fragment: true).first else {
+            throw PandoError.failure("pando returned no context for that hit.")
+        }
+        // Whether the corpus has dependencies at all is `CorpusInfo.hasDependencies`: without them every word is a root.
+        return SentenceTree.trees(fromHit: hit, nodeCount: nodeCount)
+    }
+
     // MARK: Analyses
 
     private static func measureName(_ measure: AssociationMeasure) -> String {

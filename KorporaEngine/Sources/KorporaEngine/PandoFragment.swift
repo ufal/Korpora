@@ -53,6 +53,35 @@ enum PandoFragment {
         return result
     }
 
+    /// The sentences of `xml` (each `<s>` element, `sentence` on) with their `id` and tokens in order. Tokens
+    /// outside any `<s>` make one sentence of their own, so nothing is lost.
+    static func sentences(_ xml: String) -> [(id: String?, tokens: [[String: String]])] {
+        var result: [(id: String?, tokens: [[String: String]])] = []
+        var rest = Substring(xml)
+        while let open = rest.range(of: "<s") {
+            let after = rest[open.upperBound...]
+            // `<s ` or `<s>`: not `<sub` or the like.
+            guard let next = after.first, next == " " || next == ">" else {
+                rest = after
+                continue
+            }
+            let loose = rest[..<open.lowerBound]
+            if loose.contains("<tok") { result.append((nil, tokens(String(loose)))) }
+            guard let tagEnd = after.firstIndex(of: ">") else { break }
+            let tag = after[..<tagEnd]
+            var id: String?
+            if let idStart = tag.range(of: "id=\""), let idEnd = tag[idStart.upperBound...].firstIndex(of: "\"") {
+                id = unescape(String(tag[idStart.upperBound..<idEnd]))
+            }
+            let body = after[after.index(after: tagEnd)...]
+            let close = body.range(of: "</s>")
+            result.append((id, tokens(String(body[..<(close?.lowerBound ?? body.endIndex)]))))
+            rest = close.map { body[$0.upperBound...] } ?? Substring()
+        }
+        if rest.contains("<tok") { result.append((nil, tokens(String(rest)))) }
+        return result
+    }
+
     private static func unescape(_ text: String) -> String {
         guard text.contains("&") else { return text }
         return text.replacingOccurrences(of: "&lt;", with: "<")

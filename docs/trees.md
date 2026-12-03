@@ -124,8 +124,8 @@ renumbered from 1, `# sent_id` and `# text` from the `s` attributes where the co
 **Engine layer** (`KorporaEngine`): `SentenceTree` (tokens in order: id, form, lemma, upos, feats, deprel, every other attribute
 asked for, `head` as an index into the tokens or nil for the root; `matched` and the node of each matched token; the sentence's
 `sentID` and `text` where the corpus has them; several trees when the hit crosses a sentence boundary), and one method on
-`ConcordanceHandle`, `sentenceTrees(at hit: Int) async throws -> [SentenceTree]`, empty for a corpus without dependencies (no
-`relation.head` in its info). The pando implementation asks pando for that one hit with `sentence` and `fragment` and parses the
+`ConcordanceHandle`, `sentenceTrees(forViewRow:attributes:) async throws -> [SentenceTree]`; whether a corpus has dependencies at
+all is `CorpusInfo.hasDependencies` (pando's `has_deps` in its info). The pando implementation asks pando for that one hit with `sentence` and `fragment` and parses the
 fragment with what `PandoFragment` already does, building heads by id. The mock engine returns a fixed tree for tests.
 
 **Layout** (pure functions, unit-testable without a window):
@@ -178,7 +178,8 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
    extended context. SYN 2025 has `relation.head` (labelled by `deprel`), so it gets trees too; unlike UD's, its relation is not
    flagged `tree,acyclic` in `corpus.info`, so a parsed corpus can have a broken tree: a cycle, no root, a head outside the sentence. Such a sentence is **not drawn**: the
    strip or window says "This sentence's parse tree is invalid" with the reason (the user, 2026-12-03). The check is in the engine
-   (`SentenceTree.validate`), so the views only ever get a valid tree; it must never loop on a cycle.
+   (`SentenceTree.problem(heads:)`): an invalid tree keeps its words but has no heads and says why (`problemDescription`), so a
+   view can't draw it by mistake; the check walks each word once and never loops on a cycle.
 4. SVG export: easy for arcs, a few lines for the tree; PDF comes free from `NSView.dataWithPDF`.
 5. Left-to-right scripts only in the first version; right-to-left (Arabic, Hebrew) mirrors the word order
    and needs the layout to be flipped. Plan for it in the layout inputs (a `direction`), build later.
@@ -193,3 +194,19 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 4. Tree layout, the Arcs | Tree toggle, export (image, PDF, SVG, CoNLL-U).
 5. Docs: this page's "Built" section; project plan.
 6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
+
+## Built
+
+**Step 1 (2026-12-03): the data and the arcs layout, no UI yet.**
+- Engine: `SentenceTree` (`KorporaEngine/SentenceTree.swift`): tokens with form, attributes, `head` (an index), `isMatch`,
+  `node`; `problem` (`noRoot`, `cycle`, `headOutside`) and `problemDescription`; `depths`. `SentenceTree.trees(fromHit:nodeCount:)`
+  reads a hit's fragment: one tree per `<s>` (`PandoFragment.sentences`), heads by id within the sentence (a corpus's own ids
+  repeat across sentences), the matched words by position (the match starts at index `left.count` of the fragment), nodes when the
+  query's listed tokens are its nodes (`nodeCount`, as for `KWICToken.node`). `PandoConcordance.sentenceTrees(forViewRow:attributes:)`
+  asks for that one hit with `sentence` and `fragment` (`deprel` always among the attributes). `CorpusInfo.hasDependencies` from
+  `has_deps`. Tests: `SentenceTreeTests` (11; the pando ones on small fixtures: a whole sentence with heads, a two-node query's
+  nodes, a hit across a boundary, a non-projective sentence).
+- App: `DependencyArcsLayout` (`Views/DependencyArcsLayout.swift`), pure: word positions from widths and a gap; arc levels from the
+  shortest span up (1 + the highest overlapping arc already placed, a shared end is not an overlap), so nested arcs nest, crossing
+  ones differ; arc ends spread on a word (leftward ones on its left half, rightward on its right, the longer outside, clear of a
+  root's arrow); the roots with their arrow's x. Tests: `DependencyArcsLayoutTests` (7).

@@ -100,6 +100,11 @@ public protocol ConcordanceHandle: Actor {
     /// Hit `row` of the view with `context` words each side, and for each token of the query the word it matched and
     /// its `attributes` (docs/frequency-composer.md). A default (a throw) is provided for engines without it.
     func hitNodes(forViewRow row: Int, context: Int, attributes: [String]) async throws -> HitNodes
+
+    /// The dependency trees of hit `row`'s sentence (more than one when the hit crosses a sentence boundary), each
+    /// token with `attributes` (docs/trees.md). Without dependencies (`CorpusInfo.hasDependencies`) every word is a root. A default (a throw) is
+    /// provided for engines without it.
+    func sentenceTrees(forViewRow row: Int, attributes: [String]) async throws -> [SentenceTree]
 }
 
 extension ConcordanceHandle {

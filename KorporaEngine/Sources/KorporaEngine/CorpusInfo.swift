@@ -54,12 +54,16 @@ public struct CorpusInfo: Sendable {
     public let sizeTokens: Int
     public let attributes: [String]
     public let structures: [StructureInfo]
+    /// Whether the corpus has a dependency tree (pando's `has_deps`): what trees are drawn from (docs/trees.md).
+    public let hasDependencies: Bool
 
-    public init(name: String, sizeTokens: Int, attributes: [String], structures: [StructureInfo]) {
+    public init(name: String, sizeTokens: Int, attributes: [String], structures: [StructureInfo],
+                hasDependencies: Bool = false) {
         self.name = name
         self.sizeTokens = sizeTokens
         self.attributes = attributes
         self.structures = structures
+        self.hasDependencies = hasDependencies
     }
 }
 
