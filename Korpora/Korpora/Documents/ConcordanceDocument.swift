@@ -727,6 +727,11 @@ final class ConcordanceDocument: NSDocument {
     /// future rapid double-action) would otherwise fire concurrently.
     private var currentReplayTask: Task<Void, Never>?
 
+    /// Waits for the replay or in-place line-group update running now (tests: a fixed sleep raced it under load).
+    func replayFinished() async {
+        await currentReplayTask?.value
+    }
+
     /// Bumped by every `replay()`. A replay that finds it isn't the latest
     /// any more (it was cancelled or overtaken while waiting its turn) drops
     /// its results and leaves the document's state to the newer one.

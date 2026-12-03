@@ -193,8 +193,9 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 2b. (Done, the user's requests after trying step 2) Square | Round | Curved arcs to compare; the arcs under a line centred on the
    Match column; the extended context window resizable, with Text | Arcs | Tree in its header (so the Tree layout of step 4 is
    built, and the window is the tree window for now).
-3. The tree window's rest: View > Show Tree (from the selected line, without double-click), a word in the arcs strip opening it,
-   "next sentence" for a hit across a boundary. (The inspector: done, step 2f.)
+3. (Done, see "Step 3") The tree window's rest: View > Show Tree, a hit across a boundary one sentence at a time, the inspector
+   (2f). Not done, by decision (2026-12-03): a click on a word in the concordance's arcs strip opening the window (a click there
+   stays the table's).
 4. Export (image, PDF, SVG, CoNLL-U); the Tree style's hover and click linking.
 5. Docs: this page's "Built" section; project plan.
 6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
@@ -303,3 +304,15 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   attribute by name; "Hide empty" (on) leaves out empty and `_` values. A click on it again or beside the words, or Escape, lets
   it go; the text view has no inspector. Under a concordance line the arcs don't pick (`allowsSelection` off): a click there is
   the table's. Tests: `ExtendedContextWindowTests` (a click picks, both drawings agree, the rows, letting go, empty values).
+
+**Step 3 (2026-12-03): View > Show Tree; a hit across a boundary one sentence at a time.**
+- View > Show Tree (Shift-Command-T; Option-Command-T is Hide Toolbar): the selected line's (the first of several) extended context
+  window, opened on its tree. Enabled in a corpus with dependencies with a line selected. `ConcordanceViewController.showTree`;
+  the window is opened by `openExtendedContextWindow(for:showing:)`, which double-click and the row menu use too.
+- The window draws one sentence at a time: at first the one the hit's first matched word is in; for a hit across a boundary the
+  header has "Sentence 1 of 2" and back/forward steps (only then, and not for the text). A step lets the picked word go. Print
+  prints the sentence showing.
+- Tests: `DependencyArcsExpansionTests` (Show Tree validated by a selected line, opening the second line's tree),
+  `ExtendedContextWindowTests` (the sentence of the first match, stepping, the steps hidden for one sentence and for the text).
+- A test fix on the way: `LineGroupColumnTests` waited a fixed 200 ms for the in-place line-group update, which lost the race
+  under the load of the whole run (2 failures in 3 runs); it now awaits the update (`ConcordanceDocument.replayFinished`).

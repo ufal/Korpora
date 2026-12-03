@@ -1411,33 +1411,49 @@ final class ConcordanceViewController: NSViewController {
         guard row >= 0, row < document.rowCount else { return }
         // With the arcs as the line's expansion, the extended context is always the window's.
         guard AppSettings.shared.extendedContextDisplayMode == .inline, !expansionShowsArcs else {
-            Task { @MainActor in
-                do {
-                    let text = try await document.extendedContext(at: row)
-                    let info = try await document.extendedContextInfo(at: row)
-                    // Unless several are allowed (6.6a), a new Extended
-                    // Context replaces the open one instead of stacking -
-                    // matching what the sheet it replaced could do, and
-                    // what inline mode does in the same setting. Only
-                    // Extended Context windows are closed: Collocations/
-                    // Frequency share `auxiliaryWindowControllers` but
-                    // aren't governed by this setting.
-                    if !allowsMultipleExtendedContexts {
-                        closeExtendedContextWindows()
-                    }
-                    let document = self.document
-                    show(ExtendedContextWindowController(
-                        info: info, before: text.before, match: text.match, after: text.after, matchNodes: text.matchNodes,
-                        source: document.analysisSource(), language: self.contextLanguage(text.all),
-                        trees: document.hasDependencies ? { try await document.sentenceTrees(at: row) } : nil,
-                        colourNodes: !self.nodeNamesForColouring().isEmpty))
-                } catch {
-                    self.showErrorAlert(error)
-                }
-            }
+            openExtendedContextWindow(for: row)
             return
         }
         toggleInlineExtendedContext(for: row)
+    }
+
+    /// View > Show Tree: the selected line's extended context window, showing its sentence's tree (docs/trees.md, step 3).
+    /// With several lines selected, the first.
+    @objc func showTree(_ sender: Any?) {
+        guard let row = tableView.selectedRowIndexes.first, row < document.rowCount, document.hasDependencies else { return }
+        openExtendedContextWindow(for: row, showing: .tree)
+    }
+
+    /// The extended context window for a line, showing the passage or (a corpus with dependencies) a drawing.
+    private func openExtendedContextWindow(for row: Int, showing display: ExtendedContextDisplay = .text) {
+        Task { @MainActor in
+            do {
+                let text = try await document.extendedContext(at: row)
+                let info = try await document.extendedContextInfo(at: row)
+                // Unless several are allowed (6.6a), a new Extended
+                // Context replaces the open one instead of stacking -
+                // matching what the sheet it replaced could do, and
+                // what inline mode does in the same setting. Only
+                // Extended Context windows are closed: Collocations/
+                // Frequency share `auxiliaryWindowControllers` but
+                // aren't governed by this setting.
+                if !allowsMultipleExtendedContexts {
+                    closeExtendedContextWindows()
+                }
+                let document = self.document
+                let controller = ExtendedContextWindowController(
+                    info: info, before: text.before, match: text.match, after: text.after, matchNodes: text.matchNodes,
+                    source: document.analysisSource(), language: self.contextLanguage(text.all),
+                    trees: document.hasDependencies ? { try await document.sentenceTrees(at: row) } : nil,
+                    colourNodes: !self.nodeNamesForColouring().isEmpty)
+                show(controller)
+                if display != .text, let content = controller.contentViewController as? ExtendedContextDetailViewController {
+                    await content.show(display)
+                }
+            } catch {
+                self.showErrorAlert(error)
+            }
+        }
     }
 
     /// Closes any open Extended Context windows. `show(_:)`'s
@@ -1624,6 +1640,8 @@ extension ConcordanceViewController: NSMenuItemValidation {
         switch menuItem.action {
         case #selector(cancelSearch(_:)):
             return document.isSearching
+        case #selector(showTree(_:)):
+            return document.hasDependencies && !tableView.selectedRowIndexes.isEmpty
         // Operations on the result: not while line groups are in play (as in the toolbar).
         case #selector(sortTapped(_:)), #selector(shuffleTapped(_:)), #selector(sampleTapped(_:)):
             return !document.hasLineGroups

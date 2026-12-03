@@ -41,7 +41,9 @@ import Testing
 
     private func waitUntilDone(_ document: ConcordanceDocument) async {
         for _ in 0..<2500 where document.isSearching { try? await Task.sleep(for: .milliseconds(2)) }
-        try? await Task.sleep(for: .milliseconds(200))
+        // The in-place line-group update runs as a task of its own, not a search: wait for it, not a fixed time.
+        await document.replayFinished()
+        try? await Task.sleep(for: .milliseconds(50))
     }
 
     @Test func aLineGroupShowsItsColourAndNumberInTheColumn() async throws {

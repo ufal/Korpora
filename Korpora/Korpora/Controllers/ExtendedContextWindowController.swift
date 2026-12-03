@@ -47,6 +47,16 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     private let colourNodes: Bool
     /// The hit's trees once read (the first switch to Arcs or Tree reads them).
     private(set) var trees: [SentenceTree]?
+    /// The sentence the drawings show, of a hit across a sentence boundary: at first the one its first matched word is in.
+    private(set) var sentenceIndex = 0
+    /// The sentence the drawings show.
+    var shownTree: SentenceTree? { trees.flatMap { $0.indices.contains(sentenceIndex) ? $0[sentenceIndex] : nil } }
+    /// "Sentence 1 of 2" and its steps, for a hit across a sentence boundary.
+    let sentenceLabel = NSTextField(labelWithString: "")
+    let sentenceStepper = NSSegmentedControl(
+        images: [NSImage(systemSymbolName: "chevron.left", accessibilityDescription: "Previous sentence")!,
+                 NSImage(systemSymbolName: "chevron.right", accessibilityDescription: "Next sentence")!],
+        trackingMode: .momentary, target: nil, action: nil)
 
     /// Text | Arcs | Tree, in a corpus with dependencies.
     let displayControl = NSSegmentedControl(labels: ["Text", "Arcs", "Tree"], trackingMode: .selectOne,
@@ -58,6 +68,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     private var arcsScroll: NSScrollView!
     private var treeScroll: NSScrollView!
     private let messageLabel = NSTextField(wrappingLabelWithString: "")
+    private var sentenceStack: NSStackView?
     /// The picked word's attributes, beside the arcs or the tree while a word is picked in them.
     let inspector = TokenInspectorView()
     private var drawingTrailing: [NSLayoutConstraint] = []
@@ -137,7 +148,20 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         arcsView.onSelectionChange = { [weak self] in self?.select($0) }
         treeView.onSelectionChange = { [weak self] in self?.select($0) }
 
-        let views: [NSView] = [headerStack, displayControl, scrollView, arcsScroll, treeScroll, messageLabel, inspector]
+        sentenceLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        sentenceLabel.textColor = .secondaryLabelColor
+        sentenceStepper.segmentStyle = .rounded
+        sentenceStepper.controlSize = .small
+        sentenceStepper.target = self
+        sentenceStepper.action = #selector(stepSentence(_:))
+        sentenceStepper.setToolTip("The previous sentence of the hit", forSegment: 0)
+        sentenceStepper.setToolTip("The next sentence of the hit", forSegment: 1)
+        let sentenceStack = NSStackView(views: [sentenceLabel, sentenceStepper])
+        sentenceStack.spacing = 6
+        self.sentenceStack = sentenceStack
+        sentenceStack.isHidden = true
+
+        let views: [NSView] = [headerStack, displayControl, sentenceStack, scrollView, arcsScroll, treeScroll, messageLabel, inspector]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(v)
@@ -147,7 +171,9 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         var constraints = [
             headerStack.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
             headerStack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
-            headerStack.trailingAnchor.constraint(lessThanOrEqualTo: displayControl.leadingAnchor, constant: -12),
+            headerStack.trailingAnchor.constraint(lessThanOrEqualTo: sentenceStack.leadingAnchor, constant: -12),
+            sentenceStack.centerYAnchor.constraint(equalTo: displayControl.centerYAnchor),
+            sentenceStack.trailingAnchor.constraint(equalTo: displayControl.leadingAnchor, constant: -12),
             displayControl.topAnchor.constraint(equalTo: root.topAnchor, constant: 14),
             displayControl.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
 
@@ -184,12 +210,31 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         view = root
     }
 
+    /// Draws sentence `index` of the hit (one at a time: a hit across a boundary steps through them), nothing picked.
+    func showSentence(_ index: Int) {
+        guard let trees, trees.indices.contains(index) else { return }
+        sentenceIndex = index
+        arcsView.trees = [trees[index]]
+        arcsView.setFrameSize(arcsView.intrinsicContentSize)
+        treeView.trees = [trees[index]]
+        treeView.setFrameSize(treeView.intrinsicContentSize)
+        select(nil)
+        sentenceLabel.stringValue = "Sentence \(index + 1) of \(trees.count)"
+        sentenceStepper.setEnabled(index > 0, forSegment: 0)
+        sentenceStepper.setEnabled(index < trees.count - 1, forSegment: 1)
+        for scroll in [arcsScroll, treeScroll] { (scroll?.contentView as? AnchoredClipView)?.scrollToAnchor() }
+    }
+
+    @objc private func stepSentence(_ sender: NSSegmentedControl) {
+        showSentence(sentenceIndex + (sender.selectedSegment == 0 ? -1 : 1))
+    }
+
     /// A word picked in the arcs or the tree: picked in both, its attributes beside the drawing; nil lets it go.
     func select(_ selection: TokenSelection?) {
         arcsView.selection = selection
         treeView.selection = selection
-        if let selection, let trees, trees.indices.contains(selection.sentence) {
-            inspector.show(trees[selection.sentence], token: selection.token)
+        if let selection, let tree = shownTree, tree.tokens.indices.contains(selection.token) {
+            inspector.show(tree, token: selection.token)
         }
         updateInspector()
     }
@@ -234,12 +279,9 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
                 trees = read
                 arcsView.language = language
                 arcsView.colourNodes = colourNodes
-                arcsView.trees = read
-                arcsView.setFrameSize(arcsView.intrinsicContentSize)
                 treeView.language = language
                 treeView.colourNodes = colourNodes
-                treeView.trees = read
-                treeView.setFrameSize(treeView.intrinsicContentSize)
+                showSentence(read.firstIndex { $0.tokens.contains(where: \.isMatch) } ?? 0)
                 messageLabel.stringValue = read.isEmpty ? "This hit has no dependency tree." : ""
             } catch {
                 messageLabel.stringValue = "The sentence\u{2019}s tree could not be read: \(error.localizedDescription)"
@@ -250,6 +292,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         arcsScroll.isHidden = chosen != .arcs
         treeScroll.isHidden = chosen != .tree
         messageLabel.isHidden = chosen == .text || messageLabel.stringValue.isEmpty
+        sentenceStack?.isHidden = chosen == .text || (trees?.count ?? 0) < 2
         updateInspector()
         for scroll in [arcsScroll, treeScroll] where scroll?.isHidden == false {
             (scroll?.contentView as? AnchoredClipView)?.scrollToAnchor()
@@ -259,7 +302,8 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     /// File > Print… (see `WindowPrinting`): the passage, or the arcs or the tree when they are showing.
     @objc func printWindowContents(_ sender: Any?) {
         // The arcs or the tree: a copy of the drawing, the whole of it.
-        if display != .text, let trees {
+        if display != .text, let shown = shownTree {
+            let trees = [shown]
             let drawing: NSView
             if display == .arcs {
                 let arcs = SentenceArcsView()

@@ -170,4 +170,38 @@ import Testing
         let disclosure = try #require(table.tableColumn(withIdentifier: .init("disclosure")))
         #expect(disclosure.isHidden)
     }
+
+    @Test func viewShowTreeOpensTheSelectedLinesTree() async throws {
+        guard let engine else { return }
+        let document = ConcordanceDocument()
+        document.engine = engine
+        document.corpusName = Self.corpus
+        document.historyDefaults = UserDefaults(suiteName: "DependencyArcsExpansionTests-\(UUID().uuidString)")!
+        let controller = ConcordanceWindowController(document: document)
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let viewController = try #require(window.contentViewController as? ConcordanceViewController)
+        let content = try #require(window.contentView)
+        let table = try #require(tables(in: content).first)
+        document.runQuery(#"[upos="NOUN"]"#)
+        await waitUntilDone(document)
+
+        let item = NSMenuItem(title: "Show Tree", action: #selector(ConcordanceViewController.showTree(_:)), keyEquivalent: "")
+        #expect(!viewController.validateMenuItem(item), "no line selected")
+        table.selectRowIndexes([1], byExtendingSelection: false)
+        #expect(viewController.validateMenuItem(item))
+        let before = Set(NSApp.windows.map(ObjectIdentifier.init))
+        viewController.showTree(nil)
+        var opened: ExtendedContextDetailViewController?
+        for _ in 0..<200 where opened?.trees == nil {
+            try? await Task.sleep(for: .milliseconds(10))
+            opened = NSApp.windows.filter { !before.contains(ObjectIdentifier($0)) }
+                .compactMap { $0.contentViewController as? ExtendedContextDetailViewController }.first
+        }
+        let detail = try #require(opened)
+        defer { detail.view.window?.orderOut(nil) }
+        #expect(detail.display == .tree)
+        #expect(detail.treeView.trees.first?.tokens.map(\.form) == ["the", "small", "dog", "barks"], "the second line's")
+    }
 }

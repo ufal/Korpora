@@ -126,4 +126,40 @@ import Testing
         #expect(all.contains { $0.name == "misc" } && all.contains { $0.name == "xpos" })
         #expect(!TokenInspectorView.items(for: 1, in: tree, hidingEmpty: true).contains { $0.name == "misc" })
     }
+
+    @Test func aHitAcrossTwoSentencesStepsThroughThem() async throws {
+        let first = SentenceTree(tokens: [.init(form: "fish", attributes: ["deprel": "root"], isMatch: true)])
+        let second = SentenceTree(tokens: [.init(form: "a", attributes: ["deprel": "det"], head: 1, isMatch: true),
+                                           .init(form: "dog", attributes: ["deprel": "root"])])
+        let notMatched = SentenceTree(tokens: [.init(form: "so", attributes: ["deprel": "root"])])
+        let controller = ExtendedContextWindowController(info: info, before: "", match: "fish a", after: "dog",
+                                                         trees: { [notMatched, first, second] })
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
+        await content.show(.arcs)
+        // The sentence of the first matched word, one at a time.
+        #expect(content.sentenceIndex == 1)
+        #expect(content.arcsView.trees == [first])
+        #expect(content.sentenceLabel.stringValue == "Sentence 2 of 3")
+        #expect(content.sentenceStepper.superview?.isHidden == false)
+        content.select(TokenSelection(sentence: 0, token: 0))
+        content.sentenceStepper.selectedSegment = 1
+        content.sentenceStepper.sendAction(content.sentenceStepper.action, to: content.sentenceStepper.target)
+        #expect(content.treeView.trees == [second])
+        #expect(content.arcsView.selection == nil, "a new sentence, nothing picked")
+        #expect(!content.sentenceStepper.isEnabled(forSegment: 1))
+        await content.show(.text)
+        #expect(content.sentenceStepper.superview?.isHidden == true)
+    }
+
+    @Test func oneSentenceHasNoSteps() async throws {
+        let tree = SentenceTree(tokens: [.init(form: "cat", attributes: ["deprel": "root"], isMatch: true)])
+        let controller = ExtendedContextWindowController(info: info, before: "", match: "cat", after: "", trees: { [tree] })
+        let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
+        _ = content.view
+        await content.show(.tree)
+        #expect(content.sentenceStepper.superview?.isHidden == true)
+    }
 }
