@@ -4609,8 +4609,8 @@ Smoke test on `korpora-smoke-06` (clone of `korpora-smoke-base`, macOS 15.7.7): 
 the VM again, validated on the host), exec checks 9/9. The user did the first launch, imported `smoke.conllu`, and checked value
 completion, the exceptions, splitting a value, the Settings pane, the Metadata pop-up and the xlsx export: all fine. Windows were
 not restored after a quit at first: the fresh VM has "Close windows when quitting an application" on (no `NSQuitAlwaysKeepsWindows`
-in the global domain); with it off, the concordance and its frequency window came back. Sparkle update 0.5.3 to 0.6: tested by the
-user after publishing.
+in the global domain); with it off, the concordance and its frequency window came back. **Sparkle update 0.5.3 to 0.6: works** (the
+user, after publishing, 2026-12-03).
 
 ### Release 0.5.3 - published 2026-11-12
 
