@@ -1,4 +1,4 @@
-# Trees: showing the dependency tree of a sentence (plan, 2026-11-08; revised 2026-12-03)
+# Trees: showing the dependency tree of a sentence (plan, 2026-11-08; revised 2026-12-03; done 2026-12-03)
 
 Status: plan only, nothing built. **Next big feature after 0.6. Not blocked any more:** pando's `fragment` option (in the pinned
 a7dbe56) carries a hit's whole sentence with every token's head, checked 2026-12-03 (see "The data"). First for the concordance
@@ -182,9 +182,10 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
    view can't draw it by mistake; the check walks each word once and never loops on a cycle.
 4. ~~SVG export~~ Done in step 4: the drawings draw on a `TreeCanvas`, AppKit's or one that writes SVG.
 5. Left-to-right scripts only in the first version; right-to-left (Arabic, Hebrew) mirrors the word order
-   and needs the layout to be flipped. Plan for it in the layout inputs (a `direction`), build later.
+   and needs the layout to be flipped. Plan for it in the layout inputs (a `direction`), build later: issue #17 (milestone
+   Future Ideas).
 6. Multiword tokens: show the surface form (`del`) over its syntactic words in the strip, as UD viewers do? Needs the `contr`
-   region of the sentence (not in the fragment); later.
+   region of the sentence (not in the fragment); later: issue #18 (milestone Future Ideas).
 
 ## Steps
 1. Engine: `SentenceTree`, `sentenceTrees(at:)` from the fragment (heads by id, several sentences, the root), tests against pando
@@ -198,7 +199,8 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
    stays the table's).
 4. (Done, see "Step 4") Export (image, PDF, SVG; CoNLL-U dropped, the user, 2026-12-03); the Tree style's hover and click
    linking.
-5. Docs: this page's "Built" section; project plan.
+5. (Done) Docs: this page's "Built" section; project plan. The plan is done; what is left are open questions 5 and 6,
+   issues #17 and #18.
 6. (Done, see "Step 6") A query as a tree: in the Frequency and Collocation sheets (nodes picked there as in the strips), in
    the frequency results (what is counted of each node under it) and under the concordance's query field, as it is typed
    (the user chose all three, and the labels: badge + conditions, 2026-12-03).

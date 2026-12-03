@@ -329,7 +329,7 @@ All Swift/C++ code builds cleanly and all tests pass (`swift test` in
   directly under an expanded concordance line (a setting; double-click then opens the extended context window), and a tree window
   (arcs and a PDT-style tree, drawn natively, node inspector on click). **Not blocked any more**: pando's `fragment` option, in the
   pinned a7dbe56, gives the hit's whole sentence with every token's `head` (checked 2026-12-03 on full UD); no pando request needed.
-  **Built through step 4 (2026-12-03)**: arcs under a line, the extended context window's Text | Arcs | Tree (which it opens on
+  **Done (2026-12-03), to try by hand**; right-to-left scripts and multiword tokens are issues #17 and #18 (Future Ideas). Built: arcs under a line, the extended context window's Text | Arcs | Tree (which it opens on
   is a setting; it fits what it shows), node inspector, View > Show Tree, export as PDF / PNG / SVG, the tree's
   sentence strip linked by hover and click, and (step 6) a dependency query drawn as a tree in the Frequency and Collocation
   sheets, the frequency results and under the query field.
