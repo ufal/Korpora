@@ -283,3 +283,15 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   Appearance: words, labels (the attributes under a word but the relation, new), relations (on an arc, and under a word wherever
   `deprel` is chosen), edges, nodes, and Defaults. "Expanding a line shows" stays in Settings > Concordance.
 - Tests: `TreesSettingsTests` (the fields, the drawings following the labels, every style drawing).
+
+**Step 2e (2026-12-03): round arcs that are round, a corner radius.**
+- Square: up, across a flat top and down, the corners quarter circles of the radius set in Settings > Trees ("Corner radius",
+  0-24 pt, 12 by default; an arc's height and length can only make it smaller). 24 is the most that keeps a corner clear of the
+  lower arcs ending beside it on the same word.
+- Slanted: its corners rounded by the same radius.
+- Round: half ellipses (`RoundArcs`), as in the Quinductor paper's figures, no longer tied to levels. Each arc's natural height
+  makes a short arc about half a circle and a long one flatter; taken from the shortest up, an arc is raised to clear every arc
+  nested in it and that arc's label, and to stand a label above any arc it overlaps. Why nesting is enough: with the longer arc's
+  end nearer a word's middle (step 2d), a nested arc lies strictly inside the arc around it, so the ellipse can always be made to
+  pass over it. Non-projective arcs still cross, as they must. `RoundArcsTests` samples 200 random projective trees on real
+  layouts: no arc comes within 2 points of an arc nested in it.

@@ -34,7 +34,7 @@ import Testing
             .corpora: NSSize(width: 840, height: 470),
             .appearance: NSSize(width: 460, height: 620),
             .concordance: NSSize(width: 460, height: 432),
-            .trees: NSSize(width: 460, height: 340),
+            .trees: NSSize(width: 460, height: 376),
         ]
         for pane in SettingsWindowController.Pane.allCases {
             SettingsWindowController.shared.showPane(pane)

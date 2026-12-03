@@ -7,6 +7,8 @@ import Cocoa
 final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
     let arcStyleControl = NSSegmentedControl(labels: ArcStyle.allCases.map(\.title), trackingMode: .selectOne,
                                              target: nil, action: nil)
+    let cornerSlider = NSSlider(value: 0, minValue: 0, maxValue: AppSettings.maximumArcCornerRadius, target: nil, action: nil)
+    private let cornerValueLabel = NSTextField(labelWithString: "")
     let arcLabelsField = NSTextField(string: "")
     let treeLabelsField = NSTextField(string: "")
     /// Words, labels, relations, edges, nodes.
@@ -14,16 +16,24 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
     private static let colorTitles = ["Words", "Labels", "Relations", "Edges", "Nodes"]
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 300))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 336))
 
         let styleLabel = NSTextField(labelWithString: "Arc style:")
         arcStyleControl.segmentStyle = .texturedRounded
         arcStyleControl.target = self
         arcStyleControl.action = #selector(arcStyleChanged)
-        arcStyleControl.setToolTip("Straight up, across and down, with slightly rounded corners.", forSegment: 0)
-        arcStyleControl.setToolTip("A continuous curve: round corners, a flat top.", forSegment: 1)
-        arcStyleControl.setToolTip("Straight sides leaning in a little: the arcs on a word meet in it without merging.",
-                                   forSegment: 2)
+        arcStyleControl.setToolTip("Straight up, across and down, the corners rounded as set below.", forSegment: 0)
+        arcStyleControl.setToolTip("Half ellipses: a short arc about half a circle, a long one flatter.", forSegment: 1)
+        arcStyleControl.setToolTip("Straight sides leaning in a little, so the arcs on a word meet in it without merging; "
+            + "the corners rounded as set below.", forSegment: 2)
+        let cornerLabel = NSTextField(labelWithString: "Corner radius:")
+        cornerSlider.target = self
+        cornerSlider.action = #selector(cornerRadiusChanged)
+        cornerSlider.numberOfTickMarks = 7
+        cornerSlider.toolTip = "How round the corners of the square and slanted arcs are: 0 is a sharp corner. An arc\u{2019}s "
+            + "own height and length can make it rounder than that, never less round."
+        cornerValueLabel.textColor = .secondaryLabelColor
+        cornerValueLabel.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 
         let underTitle = NSTextField(labelWithString: "Under each word:")
         underTitle.font = .boldSystemFont(ofSize: 12)
@@ -71,7 +81,7 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         colorHint.font = .systemFont(ofSize: 11)
         colorHint.textColor = .secondaryLabelColor
 
-        let views: [NSView] = [styleLabel, arcStyleControl, underTitle, arcLabel, arcLabelsField, treeLabel, treeLabelsField,
+        let views: [NSView] = [styleLabel, arcStyleControl, cornerLabel, cornerSlider, cornerValueLabel, underTitle, arcLabel, arcLabelsField, treeLabel, treeLabelsField,
                                hint, colorsTitle, colorStack, defaultsButton, colorHint]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -84,7 +94,15 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
             arcStyleControl.centerYAnchor.constraint(equalTo: styleLabel.centerYAnchor),
             arcStyleControl.leadingAnchor.constraint(equalTo: styleLabel.trailingAnchor, constant: 8),
 
-            underTitle.topAnchor.constraint(equalTo: styleLabel.bottomAnchor, constant: 22),
+            cornerLabel.topAnchor.constraint(equalTo: styleLabel.bottomAnchor, constant: 16),
+            cornerLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
+            cornerSlider.centerYAnchor.constraint(equalTo: cornerLabel.centerYAnchor),
+            cornerSlider.leadingAnchor.constraint(equalTo: cornerLabel.trailingAnchor, constant: 8),
+            cornerSlider.widthAnchor.constraint(equalToConstant: 160),
+            cornerValueLabel.centerYAnchor.constraint(equalTo: cornerLabel.centerYAnchor),
+            cornerValueLabel.leadingAnchor.constraint(equalTo: cornerSlider.trailingAnchor, constant: 8),
+
+            underTitle.topAnchor.constraint(equalTo: cornerLabel.bottomAnchor, constant: 22),
             underTitle.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
             arcLabel.topAnchor.constraint(equalTo: underTitle.bottomAnchor, constant: 10),
             arcLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 36),
@@ -114,13 +132,15 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         update()
         // A form: nothing here can use extra room, so it stays centered.
         view = SettingsLayout.centeredRoot(around: root, width: 460)
-        preferredContentSize = NSSize(width: 460, height: 340)
+        preferredContentSize = NSSize(width: 460, height: 376)
     }
 
     /// The controls from the settings.
     private func update() {
         let settings = AppSettings.shared
         arcStyleControl.selectedSegment = ArcStyle.allCases.firstIndex(of: settings.arcStyle) ?? 1
+        cornerSlider.doubleValue = settings.arcCornerRadius
+        updateCorner()
         arcLabelsField.stringValue = settings.arcWordLabels.joined(separator: ", ")
         treeLabelsField.stringValue = settings.treeNodeLabels.joined(separator: ", ")
         let colours = [settings.treeWordColor, settings.treeLabelColor, settings.treeRelationColor, settings.treeEdgeColor,
@@ -130,6 +150,18 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
 
     @objc private func arcStyleChanged() {
         AppSettings.shared.arcStyle = ArcStyle.allCases[max(arcStyleControl.selectedSegment, 0)]
+        updateCorner()
+    }
+
+    @objc private func cornerRadiusChanged() {
+        AppSettings.shared.arcCornerRadius = cornerSlider.doubleValue.rounded()
+        updateCorner()
+    }
+
+    /// The radius in points; the slider only for the styles with corners.
+    private func updateCorner() {
+        cornerValueLabel.stringValue = "\(Int(cornerSlider.doubleValue.rounded())) pt"
+        cornerSlider.isEnabled = AppSettings.shared.arcStyle != .round
     }
 
     @objc private func colorChanged(_ sender: NSColorWell) {

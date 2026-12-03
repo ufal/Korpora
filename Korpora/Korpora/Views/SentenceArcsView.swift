@@ -25,9 +25,9 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     }
     private static let margin: CGFloat = 6
     private static let sentenceGap: CGFloat = 36
-    /// The square style's corners.
-    private static let cornerRadius: CGFloat = 5
     private var style: ArcStyle { AppSettings.shared.arcStyle }
+    /// The square and slanted styles' corners (Settings > Trees).
+    private var cornerRadius: CGFloat { CGFloat(AppSettings.shared.arcCornerRadius) }
 
     private struct Placed {
         var tree: SentenceTree
@@ -36,6 +36,10 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         /// Under each word, a line for each attribute chosen (empty where the word has no value).
         var labels: [[NSAttributedString]]
         var offset: CGFloat
+        /// The height of each of `layout.arcs` above the line, to its top.
+        var arcHeights: [CGFloat]
+        /// Where the root's arrow starts, above every arc.
+        var rootHeight: CGFloat
     }
 
     private var placed: [Placed] = []
@@ -100,7 +104,7 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         labelHeight = ceil(font.ascender - font.descender + font.leading)
         levelHeight = labelHeight + 4
         labelAttributes = AppSettings.shared.arcWordLabels
-        var maxLevel = 0
+        var highest: CGFloat = 0
         var anyInvalid = false
         var x: CGFloat = 0
         placed = trees.map { tree in
@@ -119,18 +123,24 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
             let layout = makeLayout(widths: widths, heads: tree.isValid ? heads : heads.map { _ in nil },
                                     labels: tree.tokens.map(\.relation), font: font)
             var advance = CGFloat(layout.width)
+            let arcHeights = self.arcHeights(of: layout, tree: tree, font: font)
+            // One level more for the root arrow and its label.
+            let rootHeight = style == .round
+                ? (arcHeights.max() ?? 0) + levelHeight
+                : height(ofLevel: layout.maxLevel + 1)
             if tree.isValid {
-                maxLevel = max(maxLevel, layout.maxLevel)
+                highest = max(highest, rootHeight)
             } else {
                 anyInvalid = true
                 advance = max(advance, ceil(invalidMessage(for: tree, font: font).size().width))
             }
             defer { x += advance + Self.sentenceGap }
-            return Placed(tree: tree, layout: layout, words: words, labels: labels, offset: x)
+            return Placed(tree: tree, layout: layout, words: words, labels: labels, offset: x, arcHeights: arcHeights,
+                          rootHeight: rootHeight)
         }
         contentWidth = max(x - Self.sentenceGap, 0)
-        // One level more for the root arrow and its label; a message line where a tree can't be drawn.
-        arcsHeight = trees.isEmpty ? 0 : CGFloat(maxLevel + 1) * levelHeight + 4
+        // Room for the root's label above its arrow; a message line where a tree can't be drawn.
+        arcsHeight = trees.isEmpty ? 0 : ceil(highest + levelHeight / 2 + 4)
         if anyInvalid { arcsHeight = max(arcsHeight, labelHeight + 12) }
         wordHeight = placed.flatMap(\.words).map { ceil($0.size().height) }.max() ?? 0
         invalidateIntrinsicContentSize()
@@ -151,25 +161,36 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     /// An arc's height above the line (to its flat top) at `level`.
     private func height(ofLevel level: Int) -> CGFloat { CGFloat(level) * levelHeight - levelHeight / 2 }
 
-    /// The round style's corners: quarter circles up to one and a half levels, as high as the arc at most. Steep enough
-    /// at the ends that an arc stays clear of the lower arcs ending next to it on the same word.
-    private func roundRadius(level: Int, span: CGFloat) -> CGFloat {
-        min(1.5 * levelHeight, height(ofLevel: level), span / 2)
-    }
-
     /// How far the slanted style's sides lean in: a little more for a higher arc, but less steeply, so the arcs on a
     /// word fan out from it without crossing.
     private func slant(level: Int, span: CGFloat) -> CGFloat {
         min(4 + 2 * CGFloat(level), span / 4)
     }
 
+    /// The radius of a square or slanted arc's corners: the setting, as far as the arc's height and length allow.
+    private func cornerRadius(height: CGFloat, span: CGFloat) -> CGFloat {
+        max(min(cornerRadius, height, span / 2 - 2), 0)
+    }
+
     /// The room an arc's ends take along its top, besides its label.
     private func endRoom(level: Int) -> CGFloat {
+        let corners = 2 * min(cornerRadius, height(ofLevel: level))
         switch style {
-        case .square: 2 * Self.cornerRadius + 8
-        case .round: 2 * min(1.5 * levelHeight, height(ofLevel: level)) + 6
-        case .slanted: 2 * (4 + 2 * CGFloat(level)) + 6
+        case .square: return corners + 8
+        case .round: return 24
+        case .slanted: return corners + 2 * (4 + 2 * CGFloat(level)) + 8
         }
+    }
+
+    /// Each arc's height: by its level, or for the round style as high as it must be to clear what it spans.
+    private func arcHeights(of layout: DependencyArcsLayout, tree: SentenceTree, font: NSFont) -> [CGFloat] {
+        guard style == .round else { return layout.arcs.map { height(ofLevel: $0.level) } }
+        let arcs = layout.arcs.map { arc in
+            RoundArcs.Arc(left: min(arc.headX, arc.dependentX), right: max(arc.headX, arc.dependentX),
+                          labelWidth: Double(NSAttributedString(string: tree.tokens[arc.dependent].relation,
+                                                                attributes: [.font: font]).size().width))
+        }
+        return RoundArcs.heights(of: arcs, labelHeight: Double(labelHeight)).map { CGFloat($0) }
     }
 
     /// The layout with room for every arc's label on its top: where a label is wider than the arc's flat top, the gap
@@ -287,17 +308,18 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
                 message.draw(at: NSPoint(x: left, y: Self.margin + arcsHeight - 4 - ceil(message.size().height) - 4))
                 continue
             }
-            for arc in item.layout.arcs {
+            for (index, arc) in item.layout.arcs.enumerated() {
                 // An arc between two matched words in the match colour, its relation too.
                 let both = tokens[arc.dependent].isMatch && tokens[arc.head].isMatch
                 drawArc(from: left + CGFloat(arc.headX), to: left + CGFloat(arc.dependentX), base: base, level: arc.level,
+                        height: item.arcHeights[index],
                         label: tokens[arc.dependent].relation, font: font,
                         colour: both ? AppSettings.shared.matchColor : colours.edges,
                         labelColour: both ? AppSettings.shared.matchColor : colours.relations)
             }
             for root in item.layout.roots {
                 let x = left + CGFloat(root.x)
-                let top = base - height(ofLevel: item.layout.maxLevel + 1)
+                let top = base - item.rootHeight
                 let relation = tokens[root.index].relation
                 let label = NSAttributedString(string: relation.isEmpty ? "root" : relation,
                                                attributes: [.font: font, .foregroundColor: colours.relations])
@@ -314,13 +336,13 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         }
     }
 
-    /// An arc from the head up to its flat top at `level`'s height and down to the dependent, with an arrowhead there,
+    /// An arc from the head up to its top, `height` above the line, and down to the dependent, with an arrowhead there,
     /// in the style chosen; the label in a gap of the top.
-    private func drawArc(from head: CGFloat, to dependent: CGFloat, base: CGFloat, level: Int, label: String,
-                         font: NSFont, colour: NSColor, labelColour: NSColor) {
+    private func drawArc(from head: CGFloat, to dependent: CGFloat, base: CGFloat, level: Int, height: CGFloat,
+                         label: String, font: NSFont, colour: NSColor, labelColour: NSColor) {
         let text = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: labelColour])
         let size = text.size()
-        let top = base - height(ofLevel: level)
+        let top = base - height
         let middle = (head + dependent) / 2
         let span = abs(dependent - head)
         let direction: CGFloat = dependent >= head ? 1 : -1
@@ -328,28 +350,34 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         path.move(to: NSPoint(x: head, y: base))
         // Where the last stretch into the dependent comes from, for the arrowhead's direction.
         var lastFrom = NSPoint(x: dependent, y: top)
+        // A corner at `point` towards `next`: rounded (`appendArc` runs a line to where the curve starts), or sharp.
+        func corner(_ point: NSPoint, towards next: NSPoint, radius: CGFloat) {
+            if radius > 0.5 { path.appendArc(from: point, to: next, radius: radius) } else { path.line(to: point) }
+        }
         switch style {
         case .square:
-            let radius = min(Self.cornerRadius, span / 2, base - top)
-            path.line(to: NSPoint(x: head, y: top + radius))
-            path.curve(to: NSPoint(x: head + direction * radius, y: top), controlPoint1: NSPoint(x: head, y: top),
-                       controlPoint2: NSPoint(x: head, y: top))
-            path.line(to: NSPoint(x: dependent - direction * radius, y: top))
-            path.curve(to: NSPoint(x: dependent, y: top + radius), controlPoint1: NSPoint(x: dependent, y: top),
-                       controlPoint2: NSPoint(x: dependent, y: top))
+            let radius = cornerRadius(height: height, span: span)
+            corner(NSPoint(x: head, y: top), towards: NSPoint(x: dependent, y: top), radius: radius)
+            corner(NSPoint(x: dependent, y: top), towards: NSPoint(x: dependent, y: base), radius: radius)
             path.line(to: NSPoint(x: dependent, y: base))
         case .round:
-            // Quarter circles (`appendArc` runs a line to where each starts) and the flat top between them.
-            let radius = roundRadius(level: level, span: span)
-            path.appendArc(from: NSPoint(x: head, y: top), to: NSPoint(x: dependent, y: top), radius: radius)
-            path.appendArc(from: NSPoint(x: dependent, y: top), to: NSPoint(x: dependent, y: base), radius: radius)
-            path.line(to: NSPoint(x: dependent, y: base))
+            // Half an ellipse: two quarters, each a cubic (the usual 0.5523 handles).
+            let k: CGFloat = 0.5523
+            let rx = (dependent - head) / 2
+            path.curve(to: NSPoint(x: middle, y: top), controlPoint1: NSPoint(x: head, y: base - k * height),
+                       controlPoint2: NSPoint(x: middle - k * rx, y: top))
+            path.curve(to: NSPoint(x: dependent, y: base), controlPoint1: NSPoint(x: middle + k * rx, y: top),
+                       controlPoint2: NSPoint(x: dependent, y: base - k * height))
         case .slanted:
             let lean = slant(level: level, span: span)
-            path.line(to: NSPoint(x: head + direction * lean, y: top))
-            path.line(to: NSPoint(x: dependent - direction * lean, y: top))
+            // Rounder corners need room along the top and up the side: a little less than the square's.
+            let radius = min(cornerRadius(height: height, span: span - 2 * lean), height * 0.7)
+            let headTop = NSPoint(x: head + direction * lean, y: top)
+            let dependentTop = NSPoint(x: dependent - direction * lean, y: top)
+            corner(headTop, towards: dependentTop, radius: radius)
+            corner(dependentTop, towards: NSPoint(x: dependent, y: base), radius: radius)
             path.line(to: NSPoint(x: dependent, y: base))
-            lastFrom = NSPoint(x: dependent - direction * lean, y: top)
+            lastFrom = dependentTop
         }
         colour.setStroke()
         path.lineWidth = 1

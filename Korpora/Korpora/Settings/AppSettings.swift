@@ -62,6 +62,7 @@ final class AppSettings {
         static let allowMultipleExtendedContexts = "allowMultipleExtendedContexts"
         static let lineExpansion = "lineExpansion"
         static let arcStyle = "arcStyle"
+        static let arcCornerRadius = "arcCornerRadius"
         static let coloursQueryNodes = "coloursQueryNodes"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
@@ -348,6 +349,21 @@ final class AppSettings {
         get { color(forKey: Key.treeWordColor) ?? TreeColors.defaultWords }
         set { setColor(newValue, forKey: Key.treeWordColor) }
     }
+    /// The corners of the square and slanted arcs (points; 0 is a sharp corner). Each arc's own height and length limit
+    /// it, and so does `maximumArcCornerRadius`, beyond which an arc's corner would cut into the arcs nested in it.
+    static let defaultArcCornerRadius = 12.0
+    static let maximumArcCornerRadius = 24.0
+    var arcCornerRadius: Double {
+        get {
+            let value = defaults.object(forKey: Key.arcCornerRadius) as? Double ?? Self.defaultArcCornerRadius
+            return min(max(value, 0), Self.maximumArcCornerRadius)
+        }
+        set {
+            defaults.set(newValue, forKey: Key.arcCornerRadius)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
     /// The attributes under a word other than its relation (in the arcs, `upos` by default).
     var treeLabelColor: NSColor {
         get { color(forKey: Key.treeLabelColor) ?? TreeColors.defaultLabels }
