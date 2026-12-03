@@ -1,19 +1,20 @@
 import AppKit
 import KorporaEngine
 
-/// A sentence's dependency arcs (docs/trees.md, the arcs style): the words in one line in sentence order, each word's
-/// `upos` under it, an arc above the line from each head to its dependent with the relation on it, and an arrow from
-/// above to the root. Positions come from `DependencyArcsLayout`; this view only measures and draws. Several sentences
-/// (a hit across a boundary) stand one after another. A tree that is not valid is not drawn: its words are, with a
-/// line saying why (`SentenceTree.problemDescription`).
+/// A sentence's dependency arcs (docs/trees.md, the arcs style): the words in one line in sentence order, the attributes
+/// chosen in Settings > Trees under each word (`upos` by default), an arc above the line from each head to its dependent
+/// with the relation on it, and an arrow from above to the root. Positions come from `DependencyArcsLayout`; this view
+/// only measures and draws, in the style chosen (`ArcStyle`) and the tree colours (`TreeColors`). Several sentences (a
+/// hit across a boundary) stand one after another. A tree that is not valid is not drawn: its words are, with a line
+/// saying why (`SentenceTree.problemDescription`).
 ///
-/// Used under an expanded concordance line (`ConcordanceViewController`) and, later, in the tree window. Its size is
+/// Used under an expanded concordance line (`ConcordanceViewController`) and in the extended context window. Its size is
 /// `intrinsicContentSize`: as wide as the sentence needs (a scroll view around it scrolls a long one sideways).
 final class SentenceArcsView: NSView, NSViewToolTipOwner {
     var trees: [SentenceTree] = [] { didSet { rebuild() } }
     /// The corpus's language, for the fonts of the words (as in the concordance).
     var language: String? { didSet { rebuild() } }
-    /// The names of the query's nodes when their words are drawn in the nodes' colours (two or more, setting on).
+    /// Whether matched words are drawn in their query nodes' colours (two or more nodes, setting on).
     var colourNodes = false { didSet { rebuild() } }
 
     override var isFlipped: Bool { true }
@@ -27,30 +28,25 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     /// The square style's corners.
     private static let cornerRadius: CGFloat = 5
     private var style: ArcStyle { AppSettings.shared.arcStyle }
-    /// The room an arc needs along the line besides its label: the square style's corners, the round style's sides
-    /// (half a level each), a little for the curved style's label standing on top.
-    private var labelRoom: CGFloat {
-        switch style {
-        case .square: 2 * Self.cornerRadius + 8
-        case .round: levelHeight + 8
-        case .curved: 6
-        }
-    }
 
     private struct Placed {
         var tree: SentenceTree
         var layout: DependencyArcsLayout
         var words: [NSAttributedString]
-        var tags: [NSAttributedString]
+        /// Under each word, a line for each attribute chosen (empty where the word has no value).
+        var labels: [[NSAttributedString]]
         var offset: CGFloat
     }
 
     private var placed: [Placed] = []
+    /// The attributes under the words, in order (`AppSettings.arcWordLabels`).
+    private var labelAttributes: [String] = []
     private var levelHeight: CGFloat = 16
+    private var labelHeight: CGFloat = 12
     private var arcsHeight: CGFloat = 0
     private var wordHeight: CGFloat = 0
-    private var tagHeight: CGFloat = 0
     private var contentWidth: CGFloat = 0
+    private var labelsHeight: CGFloat { CGFloat(labelAttributes.count) * labelHeight }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -62,7 +58,7 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
 
     deinit { NotificationCenter.default.removeObserver(self) }
 
-    /// The corners may have changed (the label gaps depend on them).
+    /// The style, the labels or the colours may have changed.
     @objc private func settingsDidChange() {
         let size = intrinsicContentSize
         rebuild()
@@ -70,7 +66,8 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     }
 
     /// Where the hit is along the view: the middle of its matched words (of the first sentence that has any), or the
-    /// middle of the view without one. The concordance puts this under the line's match.
+    /// middle of the view without one. A sentence wider than the concordance line starts scrolled to put it under the
+    /// match.
     var matchCentreX: CGFloat {
         for item in placed {
             let matched = item.tree.tokens.indices.filter { item.tree.tokens[$0].isMatch }
@@ -81,7 +78,8 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
     }
 
     override var intrinsicContentSize: NSSize {
-        NSSize(width: contentWidth + 2 * Self.margin, height: Self.margin + arcsHeight + wordHeight + tagHeight + Self.margin)
+        NSSize(width: contentWidth + 2 * Self.margin,
+               height: Self.margin + arcsHeight + wordHeight + labelsHeight + Self.margin)
     }
 
     /// The height for `trees` without making a view (the concordance sizes its row with it).
@@ -92,31 +90,34 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         return view.intrinsicContentSize.height
     }
 
+    /// The value of `attribute` for a token: `deprel` is its relation.
+    static func value(of attribute: String, for token: SentenceTree.Token) -> String {
+        attribute == "deprel" ? token.relation : token.attributes[attribute] ?? ""
+    }
+
     private func rebuild() {
         let font = labelFont
-        let labelHeight = ceil(font.ascender - font.descender + font.leading)
+        labelHeight = ceil(font.ascender - font.descender + font.leading)
         levelHeight = labelHeight + 4
+        labelAttributes = AppSettings.shared.arcWordLabels
         var maxLevel = 0
         var anyInvalid = false
         var x: CGFloat = 0
         placed = trees.map { tree in
             let words = tree.tokens.map { token -> NSAttributedString in
-                let colour: NSColor
-                if token.isMatch, colourNodes, let node = token.node {
-                    colour = NodeColors.color(at: node)
-                } else {
-                    colour = token.isMatch ? AppSettings.shared.matchColor : .labelColor
-                }
-                return KWICCellView.styledText(token.form, bold: token.isMatch, color: colour, language: language)
+                KWICCellView.styledText(token.form, bold: token.isMatch,
+                                        color: Self.colour(of: token, colourNodes: colourNodes), language: language)
             }
-            let tags = tree.tokens.map { token in
-                NSAttributedString(string: token.attributes["upos"] ?? "",
-                                   attributes: [.font: font, .foregroundColor: NSColor.tertiaryLabelColor])
+            // Coloured when drawn (`TreeColors`).
+            let labels = tree.tokens.map { token in
+                labelAttributes.map { NSAttributedString(string: Self.value(of: $0, for: token), attributes: [.font: font]) }
             }
-            let widths = zip(words, tags).map { word, tag in Double(ceil(max(word.size().width, tag.size().width))) }
+            let widths = zip(words, labels).map { word, lines in
+                Double(ceil(([word] + lines).map { $0.size().width }.max() ?? 0))
+            }
             let heads = tree.tokens.map(\.head)
-            let layout = Self.layout(widths: widths, heads: tree.isValid ? heads : heads.map { _ in nil },
-                                     labels: tree.tokens.map(\.relation), font: font, room: labelRoom)
+            let layout = makeLayout(widths: widths, heads: tree.isValid ? heads : heads.map { _ in nil },
+                                    labels: tree.tokens.map(\.relation), font: font)
             var advance = CGFloat(layout.width)
             if tree.isValid {
                 maxLevel = max(maxLevel, layout.maxLevel)
@@ -125,16 +126,13 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
                 advance = max(advance, ceil(invalidMessage(for: tree, font: font).size().width))
             }
             defer { x += advance + Self.sentenceGap }
-            return Placed(tree: tree, layout: layout, words: words, tags: tags, offset: x)
+            return Placed(tree: tree, layout: layout, words: words, labels: labels, offset: x)
         }
         contentWidth = max(x - Self.sentenceGap, 0)
         // One level more for the root arrow and its label; a message line where a tree can't be drawn.
         arcsHeight = trees.isEmpty ? 0 : CGFloat(maxLevel + 1) * levelHeight + 4
-        // The curved style's labels stand on their arcs: the highest needs room above it.
-        if style == .curved, maxLevel > 0 { arcsHeight += levelHeight / 2 }
         if anyInvalid { arcsHeight = max(arcsHeight, labelHeight + 12) }
         wordHeight = placed.flatMap(\.words).map { ceil($0.size().height) }.max() ?? 0
-        tagHeight = placed.contains { $0.tags.contains { $0.length > 0 } } ? labelHeight : 0
         invalidateIntrinsicContentSize()
         rebuildToolTips()
         setAccessibilityElement(true)
@@ -143,24 +141,56 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         needsDisplay = true
     }
 
-    /// The layout with room for every arc's label on its arc: where a label is wider than the arc, the gap after the
-    /// arc's left word grows by what is missing, and the words are placed again (a few rounds settle it).
-    private static func layout(widths: [Double], heads: [Int?], labels: [String], font: NSFont,
-                               room: CGFloat) -> DependencyArcsLayout {
+    static func colour(of token: SentenceTree.Token, colourNodes: Bool) -> NSColor {
+        if token.isMatch, colourNodes, let node = token.node { return NodeColors.color(at: node) }
+        return token.isMatch ? AppSettings.shared.matchColor : .labelColor
+    }
+
+    // MARK: The shape of an arc
+
+    /// An arc's height above the line (to its flat top) at `level`.
+    private func height(ofLevel level: Int) -> CGFloat { CGFloat(level) * levelHeight - levelHeight / 2 }
+
+    /// The round style's corners: quarter circles up to one and a half levels, as high as the arc at most. Steep enough
+    /// at the ends that an arc stays clear of the lower arcs ending next to it on the same word.
+    private func roundRadius(level: Int, span: CGFloat) -> CGFloat {
+        min(1.5 * levelHeight, height(ofLevel: level), span / 2)
+    }
+
+    /// How far the slanted style's sides lean in: a little more for a higher arc, but less steeply, so the arcs on a
+    /// word fan out from it without crossing.
+    private func slant(level: Int, span: CGFloat) -> CGFloat {
+        min(4 + 2 * CGFloat(level), span / 4)
+    }
+
+    /// The room an arc's ends take along its top, besides its label.
+    private func endRoom(level: Int) -> CGFloat {
+        switch style {
+        case .square: 2 * Self.cornerRadius + 8
+        case .round: 2 * min(1.5 * levelHeight, height(ofLevel: level)) + 6
+        case .slanted: 2 * (4 + 2 * CGFloat(level)) + 6
+        }
+    }
+
+    /// The layout with room for every arc's label on its top: where a label is wider than the arc's flat top, the gap
+    /// after the arc's left word grows by what is missing, and the words are placed again (a few rounds settle it).
+    private func makeLayout(widths: [Double], heads: [Int?], labels: [String], font: NSFont) -> DependencyArcsLayout {
         let labelWidths = labels.map { Double(NSAttributedString(string: $0, attributes: [.font: font]).size().width) }
+        // The slanted style's ends come together in a word: closer than the others'.
+        let spacing: Double = style == .slanted ? 3 : 6
         var gaps = [Double](repeating: 12, count: max(widths.count - 1, 0))
-        var layout = DependencyArcsLayout(widths: widths, heads: heads, gaps: gaps)
+        var layout = DependencyArcsLayout(widths: widths, heads: heads, gaps: gaps, anchorSpacing: spacing)
         for _ in 0..<4 {
             var grew = false
             for arc in layout.arcs {
-                let missing = labelWidths[arc.dependent] + Double(room) - abs(arc.headX - arc.dependentX)
+                let missing = labelWidths[arc.dependent] + Double(endRoom(level: arc.level)) - abs(arc.headX - arc.dependentX)
                 if missing > 0.5, gaps.indices.contains(arc.left) {
                     gaps[arc.left] += ceil(missing)
                     grew = true
                 }
             }
             guard grew else { break }
-            layout = DependencyArcsLayout(widths: widths, heads: heads, gaps: gaps)
+            layout = DependencyArcsLayout(widths: widths, heads: heads, gaps: gaps, anchorSpacing: spacing)
         }
         return layout
     }
@@ -174,12 +204,13 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
 
     private func wordRect(_ item: Placed, _ index: Int) -> NSRect {
         NSRect(x: Self.margin + item.offset + CGFloat(item.layout.wordX[index]), y: Self.margin + arcsHeight,
-               width: CGFloat(item.layout.widths[index]), height: wordHeight + tagHeight)
+               width: CGFloat(item.layout.widths[index]), height: wordHeight + labelsHeight)
     }
 
-    /// Each word's lemma, tag, relation and features on hover, as in the concordance.
-    /// The words' tooltips: the view is their owner (a tooltip's owner is not retained, so a string as the owner
-    /// is freed before the tooltip shows, and AppKit crashes on it).
+    // MARK: Tooltips
+
+    /// The words' tooltips: the view is their owner (a tooltip's owner is not retained, so a string as the owner is
+    /// freed before the tooltip shows, and AppKit crashes on it).
     private(set) var toolTips: [(rect: NSRect, text: String)] = []
 
     private func rebuildToolTips() {
@@ -194,6 +225,17 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
               userData data: UnsafeMutableRawPointer?) -> String {
         toolTips.first { $0.rect.contains(point) }?.text ?? ""
     }
+
+    /// A word's form; its lemma, tag, relation and head; its features (the arcs and the tree alike).
+    static func toolTip(for index: Int, in tree: SentenceTree) -> String {
+        let token = tree.tokens[index]
+        var first = [token.attributes["lemma"], token.attributes["upos"], token.relation]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        if let head = token.head { first += " \u{2192} " + tree.tokens[head].form }
+        return [token.form, first, token.attributes["feats"] ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    // MARK: Colours
 
     /// The colours of the hit's words, which the drawing's own colours keep clear of (`TreeColors`).
     static func hitColours(of trees: [SentenceTree], colourNodes: Bool) -> [NSColor] {
@@ -213,14 +255,15 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         return copy
     }
 
-    /// A word's form; its lemma, tag, relation and head; its features (the arcs and the tree alike).
-    static func toolTip(for index: Int, in tree: SentenceTree) -> String {
-        let token = tree.tokens[index]
-        var first = [token.attributes["lemma"], token.attributes["upos"], token.relation]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
-        if let head = token.head { first += " \u{2192} " + tree.tokens[head].form }
-        return [token.form, first, token.attributes["feats"] ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
+    /// A label under a word in its colour: the relation's, or the other labels'.
+    static func coloured(_ label: NSAttributedString, attribute: String, colours: TreeColors) -> NSAttributedString {
+        let copy = NSMutableAttributedString(attributedString: label)
+        copy.addAttribute(.foregroundColor, value: attribute == "deprel" ? colours.relations : colours.labels,
+                          range: NSRange(location: 0, length: copy.length))
+        return copy
     }
+
+    // MARK: Drawing
 
     override func draw(_ dirtyRect: NSRect) {
         let font = labelFont
@@ -228,12 +271,16 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         let colours = TreeColors.current(avoiding: Self.hitColours(of: trees, colourNodes: colourNodes))
         for item in placed {
             let left = Self.margin + item.offset
+            let tokens = item.tree.tokens
             for index in item.words.indices {
                 let rect = wordRect(item, index)
-                let word = Self.recoloured(item.words[index], isMatch: item.tree.tokens[index].isMatch, colours: colours)
+                let word = Self.recoloured(item.words[index], isMatch: tokens[index].isMatch, colours: colours)
                 word.draw(at: NSPoint(x: rect.midX - word.size().width / 2, y: rect.minY))
-                let tag = item.tags[index]
-                tag.draw(at: NSPoint(x: rect.midX - tag.size().width / 2, y: rect.minY + wordHeight))
+                for (line, label) in item.labels[index].enumerated() {
+                    let text = Self.coloured(label, attribute: labelAttributes[line], colours: colours)
+                    text.draw(at: NSPoint(x: rect.midX - text.size().width / 2,
+                                          y: rect.minY + wordHeight + CGFloat(line) * labelHeight))
+                }
             }
             guard item.tree.isValid else {
                 let message = invalidMessage(for: item.tree, font: font)
@@ -241,22 +288,18 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
                 continue
             }
             for arc in item.layout.arcs {
-                let tokens = item.tree.tokens
                 // An arc between two matched words in the match colour, its relation too.
                 let both = tokens[arc.dependent].isMatch && tokens[arc.head].isMatch
-                drawArc(from: left + CGFloat(arc.headX), to: left + CGFloat(arc.dependentX), base: base,
-                        top: base - CGFloat(arc.level) * levelHeight + levelHeight / 2,
+                drawArc(from: left + CGFloat(arc.headX), to: left + CGFloat(arc.dependentX), base: base, level: arc.level,
                         label: tokens[arc.dependent].relation, font: font,
                         colour: both ? AppSettings.shared.matchColor : colours.edges,
                         labelColour: both ? AppSettings.shared.matchColor : colours.relations)
             }
             for root in item.layout.roots {
                 let x = left + CGFloat(root.x)
-                // Above the labels standing on the highest arcs, in the curved style.
-                let top = base - CGFloat(item.layout.maxLevel + 1) * levelHeight + levelHeight / 2
-                    - (style == .curved && item.layout.maxLevel > 0 ? levelHeight / 2 : 0)
-                let label = NSAttributedString(string: item.tree.tokens[root.index].relation.isEmpty
-                                                   ? "root" : item.tree.tokens[root.index].relation,
+                let top = base - height(ofLevel: item.layout.maxLevel + 1)
+                let relation = tokens[root.index].relation
+                let label = NSAttributedString(string: relation.isEmpty ? "root" : relation,
                                                attributes: [.font: font, .foregroundColor: colours.relations])
                 let size = label.size()
                 label.draw(at: NSPoint(x: x - size.width / 2, y: top - size.height / 2))
@@ -266,26 +309,28 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
                 colours.edges.setStroke()
                 path.lineWidth = 1
                 path.stroke()
-                drawArrowhead(at: NSPoint(x: x, y: base), colour: colours.edges)
+                drawArrowhead(at: NSPoint(x: x, y: base), from: NSPoint(x: x, y: top), colour: colours.edges)
             }
         }
     }
 
-    /// An arc from the head to the dependent, its highest point at `top`, with an arrowhead at the dependent; in the
-    /// style chosen (`ArcStyle`). The label is in a gap of the line at the top, or (curved) stands on the arc.
-    private func drawArc(from head: CGFloat, to dependent: CGFloat, base: CGFloat, top: CGFloat, label: String,
+    /// An arc from the head up to its flat top at `level`'s height and down to the dependent, with an arrowhead there,
+    /// in the style chosen; the label in a gap of the top.
+    private func drawArc(from head: CGFloat, to dependent: CGFloat, base: CGFloat, level: Int, label: String,
                          font: NSFont, colour: NSColor, labelColour: NSColor) {
         let text = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: labelColour])
         let size = text.size()
+        let top = base - height(ofLevel: level)
         let middle = (head + dependent) / 2
+        let span = abs(dependent - head)
+        let direction: CGFloat = dependent >= head ? 1 : -1
         let path = NSBezierPath()
         path.move(to: NSPoint(x: head, y: base))
-        var labelOrigin = NSPoint(x: middle - size.width / 2, y: top - size.height / 2)
+        // Where the last stretch into the dependent comes from, for the arrowhead's direction.
+        var lastFrom = NSPoint(x: dependent, y: top)
         switch style {
         case .square:
-            // Up, across, down; slightly rounded corners.
-            let direction: CGFloat = dependent >= head ? 1 : -1
-            let radius = min(Self.cornerRadius, abs(dependent - head) / 2, max(base - top, 0))
+            let radius = min(Self.cornerRadius, span / 2, base - top)
             path.line(to: NSPoint(x: head, y: top + radius))
             path.curve(to: NSPoint(x: head + direction * radius, y: top), controlPoint1: NSPoint(x: head, y: top),
                        controlPoint2: NSPoint(x: head, y: top))
@@ -294,41 +339,43 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
                        controlPoint2: NSPoint(x: dependent, y: top))
             path.line(to: NSPoint(x: dependent, y: base))
         case .round:
-            // Half an ellipse standing on the line: two quarters, each a cubic (the usual 0.5523 handles).
-            let k: CGFloat = 0.5523
-            let rx = (dependent - head) / 2, ry = base - top
-            path.curve(to: NSPoint(x: middle, y: top), controlPoint1: NSPoint(x: head, y: base - k * ry),
-                       controlPoint2: NSPoint(x: middle - k * rx, y: top))
-            path.curve(to: NSPoint(x: dependent, y: base), controlPoint1: NSPoint(x: middle + k * rx, y: top),
-                       controlPoint2: NSPoint(x: dependent, y: base - k * ry))
-        case .curved:
-            // displaCy's arc: one cubic, both handles straight above the ends; its top is 3/4 of the way to them.
-            let handle = base - (base - top) / 0.75
-            path.curve(to: NSPoint(x: dependent, y: base), controlPoint1: NSPoint(x: head, y: handle),
-                       controlPoint2: NSPoint(x: dependent, y: handle))
-            labelOrigin.y = top - size.height - 1
+            // Quarter circles (`appendArc` runs a line to where each starts) and the flat top between them.
+            let radius = roundRadius(level: level, span: span)
+            path.appendArc(from: NSPoint(x: head, y: top), to: NSPoint(x: dependent, y: top), radius: radius)
+            path.appendArc(from: NSPoint(x: dependent, y: top), to: NSPoint(x: dependent, y: base), radius: radius)
+            path.line(to: NSPoint(x: dependent, y: base))
+        case .slanted:
+            let lean = slant(level: level, span: span)
+            path.line(to: NSPoint(x: head + direction * lean, y: top))
+            path.line(to: NSPoint(x: dependent - direction * lean, y: top))
+            path.line(to: NSPoint(x: dependent, y: base))
+            lastFrom = NSPoint(x: dependent - direction * lean, y: top)
         }
         colour.setStroke()
         path.lineWidth = 1
+        let labelRect = NSRect(x: middle - size.width / 2, y: top - size.height / 2, width: size.width, height: size.height)
         NSGraphicsContext.saveGraphicsState()
-        if style != .curved {
-            // The label's gap: everything but the label's box (even-odd).
-            let clip = NSBezierPath(rect: bounds)
-            clip.append(NSBezierPath(rect: NSRect(origin: labelOrigin, size: size).insetBy(dx: -3, dy: 0)))
-            clip.windingRule = .evenOdd
-            clip.addClip()
-        }
+        // The label's gap: everything but the label's box (even-odd).
+        let clip = NSBezierPath(rect: bounds)
+        clip.append(NSBezierPath(rect: labelRect.insetBy(dx: -3, dy: 0)))
+        clip.windingRule = .evenOdd
+        clip.addClip()
         path.stroke()
         NSGraphicsContext.restoreGraphicsState()
-        text.draw(at: labelOrigin)
-        drawArrowhead(at: NSPoint(x: dependent, y: base), colour: colour)
+        text.draw(at: labelRect.origin)
+        drawArrowhead(at: NSPoint(x: dependent, y: base), from: lastFrom, colour: colour)
     }
 
-    private func drawArrowhead(at point: NSPoint, colour: NSColor) {
+    /// A small filled triangle with its tip at `point`, pointing along the line from `from`.
+    private func drawArrowhead(at point: NSPoint, from: NSPoint, colour: NSColor) {
+        let dx = point.x - from.x, dy = point.y - from.y
+        let length = max((dx * dx + dy * dy).squareRoot(), 0.001)
+        let (ux, uy) = (dx / length, dy / length)
+        let back = NSPoint(x: point.x - 5 * ux, y: point.y - 5 * uy)
         let path = NSBezierPath()
         path.move(to: point)
-        path.line(to: NSPoint(x: point.x - 3, y: point.y - 5))
-        path.line(to: NSPoint(x: point.x + 3, y: point.y - 5))
+        path.line(to: NSPoint(x: back.x - 3 * uy, y: back.y + 3 * ux))
+        path.line(to: NSPoint(x: back.x + 3 * uy, y: back.y - 3 * ux))
         path.close()
         colour.setFill()
         path.fill()

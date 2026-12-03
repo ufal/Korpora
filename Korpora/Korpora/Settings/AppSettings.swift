@@ -49,6 +49,9 @@ final class AppSettings {
         static let structuralAttributeColor = "structuralAttributeColor"
         static let matchColor = "matchColor"
         static let treeWordColor = "treeWordColor"
+        static let treeLabelColor = "treeLabelColor"
+        static let arcWordLabels = "arcWordLabels"
+        static let treeNodeLabels = "treeNodeLabels"
         static let treeRelationColor = "treeRelationColor"
         static let treeEdgeColor = "treeEdgeColor"
         static let treeNodeColor = "treeNodeColor"
@@ -278,8 +281,7 @@ final class AppSettings {
         }
     }
 
-    /// How the dependency arcs are drawn (docs/trees.md): square corners, round (elliptical) or curved (Bézier, as
-    /// displaCy). A switch to compare them; it may go.
+    /// How the dependency arcs are drawn (docs/trees.md): square, round or slanted. A switch to compare them; it may go.
     var arcStyle: ArcStyle {
         get { defaults.string(forKey: Key.arcStyle).flatMap(ArcStyle.init(rawValue:)) ?? .round }
         set {
@@ -346,6 +348,11 @@ final class AppSettings {
         get { color(forKey: Key.treeWordColor) ?? TreeColors.defaultWords }
         set { setColor(newValue, forKey: Key.treeWordColor) }
     }
+    /// The attributes under a word other than its relation (in the arcs, `upos` by default).
+    var treeLabelColor: NSColor {
+        get { color(forKey: Key.treeLabelColor) ?? TreeColors.defaultLabels }
+        set { setColor(newValue, forKey: Key.treeLabelColor) }
+    }
     var treeRelationColor: NSColor {
         get { color(forKey: Key.treeRelationColor) ?? TreeColors.defaultRelations }
         set { setColor(newValue, forKey: Key.treeRelationColor) }
@@ -361,10 +368,29 @@ final class AppSettings {
 
     /// Back to the default tree colours (which follow light and dark, unlike a colour picked in a well).
     func resetTreeColors() {
-        for key in [Key.treeWordColor, Key.treeRelationColor, Key.treeEdgeColor, Key.treeNodeColor] {
+        for key in [Key.treeWordColor, Key.treeLabelColor, Key.treeRelationColor, Key.treeEdgeColor, Key.treeNodeColor] {
             defaults.removeObject(forKey: key)
         }
         NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+    }
+
+    /// The attributes shown under each word, a line each, below the form: in the arcs (whose relations are on the arcs)
+    /// and in the tree (where a node's relation is under its word). `deprel` is the relation.
+    static let defaultArcWordLabels = ["upos"]
+    static let defaultTreeNodeLabels = ["deprel"]
+    var arcWordLabels: [String] {
+        get { defaults.stringArray(forKey: Key.arcWordLabels) ?? Self.defaultArcWordLabels }
+        set {
+            defaults.set(newValue, forKey: Key.arcWordLabels)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+    var treeNodeLabels: [String] {
+        get { defaults.stringArray(forKey: Key.treeNodeLabels) ?? Self.defaultTreeNodeLabels }
+        set {
+            defaults.set(newValue, forKey: Key.treeNodeLabels)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
     }
 
     /// Whether the concordance table stripes alternating rows - see

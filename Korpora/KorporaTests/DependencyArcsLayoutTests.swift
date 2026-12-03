@@ -56,13 +56,20 @@ struct DependencyArcsLayoutTests {
         #expect(toFish.dependentX == layout.wordX[3] + 10)
     }
 
-    @Test func theLongerArcEndsOutside() {
-        // a big cat: on "cat", the arc from "a" (longer, higher) ends left of the one from "big".
+    @Test func theLongerArcEndsNearerTheMiddleSoItDoesNotCrossTheShorter() {
+        // a big cat: on "cat", the arc from "a" (longer, higher) ends right of the one from "big", nearer the middle;
+        // left of it, it would rise through the top of the arc from "big".
         let layout = DependencyArcsLayout(widths: [10, 20, 40], heads: [2, 2, nil])
         let fromA = try! #require(layout.arcs.first { $0.dependent == 0 })
         let fromBig = try! #require(layout.arcs.first { $0.dependent == 1 })
-        #expect(fromA.headX < fromBig.headX)
-        #expect(fromBig.headX < layout.wordX[2] + 20)
+        #expect(fromA.headX > fromBig.headX)
+        #expect(fromA.headX < layout.wordX[2] + 20, "left of the root's arrow")
+        // The same to the right: the cat eats fish today, "eats" -> "today" nearer the middle than "eats" -> "fish".
+        let right = DependencyArcsLayout(widths: [20, 20, 40, 20, 30], heads: [1, 2, nil, 2, 2])
+        let toFish = try! #require(right.arcs.first { $0.dependent == 3 })
+        let toToday = try! #require(right.arcs.first { $0.dependent == 4 })
+        #expect(toToday.headX < toFish.headX)
+        #expect(toToday.headX > right.wordX[2] + 20)
     }
 
     @Test func aForestHasAnArrowForEachRoot() {

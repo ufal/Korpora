@@ -9,8 +9,6 @@ final class AppearanceSettingsViewController: NSViewController {
     private let positionalColorWell = NSColorWell()
     private let structuralColorWell = NSColorWell()
     let matchColorWell = NSColorWell()
-    /// The dependency arcs' and trees' words, relations, edges and nodes (`TreeColors`).
-    let treeColorWells = (0..<4).map { _ in NSColorWell() }
     let appearancePopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let alternatingRowCheckbox = NSButton(
         checkboxWithTitle: "Alternate row background", target: nil, action: nil)
@@ -46,7 +44,7 @@ final class AppearanceSettingsViewController: NSViewController {
     }
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 636))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 590))
         // Follow the window when it's resized, like the Corpora pane: the table of fonts takes the extra width and height.
         root.autoresizingMask = [.width, .height]
 
@@ -127,31 +125,6 @@ final class AppearanceSettingsViewController: NSViewController {
         structuralColorWell.target = self
         structuralColorWell.action = #selector(structuralColorChanged)
 
-        let treeLabel = NSTextField(labelWithString: "Dependency trees:")
-        let treeTitles = ["Words", "Relations", "Edges", "Nodes"]
-        let treeStack = NSStackView()
-        treeStack.spacing = 10
-        for (index, well) in treeColorWells.enumerated() {
-            well.target = self
-            well.action = #selector(treeColorChanged)
-            well.setAccessibilityLabel("Dependency tree \(treeTitles[index].lowercased()) color")
-            well.widthAnchor.constraint(equalToConstant: 34).isActive = true
-            let caption = NSTextField(labelWithString: treeTitles[index])
-            caption.font = .systemFont(ofSize: 10)
-            caption.textColor = .secondaryLabelColor
-            let column = NSStackView(views: [well, caption])
-            column.orientation = .vertical
-            column.spacing = 2
-            treeStack.addArrangedSubview(column)
-        }
-        let treeDefaultsButton = NSButton(title: "Defaults", target: self, action: #selector(resetTreeColors))
-        treeDefaultsButton.controlSize = .small
-        treeDefaultsButton.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        treeDefaultsButton.toolTip = "The default colours, which follow light and dark (a colour where it would look like the "
-            + "match's or a query token's gives way to another anyway)"
-        treeStack.addArrangedSubview(treeDefaultsButton)
-        updateTreeColorWells()
-
         alternatingRowCheckbox.state = AppSettings.shared.usesAlternatingRowBackground ? .on : .off
         alternatingRowCheckbox.target = self
         alternatingRowCheckbox.action = #selector(alternatingRowChanged)
@@ -164,7 +137,7 @@ final class AppearanceSettingsViewController: NSViewController {
         let views: [NSView] = [
             appearanceLabel, appearancePopUp, scriptTitle, scriptHint, scriptScrollView, addButton, removeButton, changeScriptFontButton,
             colorsTitle, positionalLabel, positionalColorWell, structuralLabel, structuralColorWell,
-            matchLabel, matchColorWell, treeLabel, treeStack,
+            matchLabel, matchColorWell,
             alternatingRowCheckbox, nodeColoursCheckbox,
         ]
         for v in views {
@@ -222,12 +195,7 @@ final class AppearanceSettingsViewController: NSViewController {
             matchColorWell.leadingAnchor.constraint(equalTo: matchLabel.trailingAnchor, constant: 8),
             matchColorWell.widthAnchor.constraint(equalToConstant: 44),
 
-            treeLabel.topAnchor.constraint(equalTo: matchLabel.bottomAnchor, constant: 12),
-            treeLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
-            treeStack.topAnchor.constraint(equalTo: treeLabel.topAnchor, constant: -4),
-            treeStack.leadingAnchor.constraint(equalTo: treeLabel.trailingAnchor, constant: 8),
-
-            alternatingRowCheckbox.topAnchor.constraint(equalTo: treeStack.bottomAnchor, constant: 12),
+            alternatingRowCheckbox.topAnchor.constraint(equalTo: matchLabel.bottomAnchor, constant: 12),
             alternatingRowCheckbox.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
             nodeColoursCheckbox.topAnchor.constraint(equalTo: alternatingRowCheckbox.bottomAnchor, constant: 8),
             nodeColoursCheckbox.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
@@ -236,7 +204,7 @@ final class AppearanceSettingsViewController: NSViewController {
         ])
 
         view = root
-        preferredContentSize = NSSize(width: 460, height: 666)
+        preferredContentSize = NSSize(width: 460, height: 620)
         reloadRows()
     }
 
@@ -251,28 +219,6 @@ final class AppearanceSettingsViewController: NSViewController {
 
     @objc private func matchColorChanged() {
         AppSettings.shared.matchColor = matchColorWell.color
-    }
-
-    @objc private func treeColorChanged(_ sender: NSColorWell) {
-        let settings = AppSettings.shared
-        switch treeColorWells.firstIndex(of: sender) {
-        case 0: settings.treeWordColor = sender.color
-        case 1: settings.treeRelationColor = sender.color
-        case 2: settings.treeEdgeColor = sender.color
-        case 3: settings.treeNodeColor = sender.color
-        default: break
-        }
-    }
-
-    @objc private func resetTreeColors() {
-        AppSettings.shared.resetTreeColors()
-        updateTreeColorWells()
-    }
-
-    private func updateTreeColorWells() {
-        let settings = AppSettings.shared
-        let colours = [settings.treeWordColor, settings.treeRelationColor, settings.treeEdgeColor, settings.treeNodeColor]
-        for (well, colour) in zip(treeColorWells, colours) { well.color = colour }
     }
 
     @objc private func structuralColorChanged() {

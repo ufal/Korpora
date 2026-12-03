@@ -37,14 +37,23 @@ enum LineExpansion: String, Codable {
     case dependencyArcs
 }
 
-/// How the dependency arcs are drawn (`AppSettings.arcStyle`).
+/// How the dependency arcs are drawn (`AppSettings.arcStyle`). Every style has a flat top at the arc's level, which
+/// with the ends ordered on a word (`DependencyArcsLayout`) keeps an arc clear of the arcs nested in it.
 enum ArcStyle: String, Codable, CaseIterable {
     /// Straight up, across and down, with slightly rounded corners; the label in a gap of the line.
     case square
-    /// Half an ellipse from the head to the dependent (as in the Quinductor paper's figures); the label in a gap at the top.
+    /// A continuous curve: the corners quarter circles up to one and a half levels high, so a low arc is all curve.
     case round
-    /// A Bézier curve, its control points above both ends (as displaCy draws, and Stanza with it); the label on top.
-    case curved
+    /// Straight sides leaning in a little, so the arcs on a word come together in it without merging into one line.
+    case slanted
+
+    var title: String {
+        switch self {
+        case .square: "Square"
+        case .round: "Round"
+        case .slanted: "Slanted"
+        }
+    }
 }
 
 enum ExtendedContextDisplayMode: String, Codable {

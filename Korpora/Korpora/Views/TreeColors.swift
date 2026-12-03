@@ -1,18 +1,21 @@
 import AppKit
 
-/// The colours of a dependency drawing (the arcs and the tree, docs/trees.md): the words, the relations (edge labels), the
-/// edges and the nodes. Each is a setting (Settings > Appearance); the defaults keep clear of the query nodes' palette
-/// (`NodeColors`) and the match's red. Where one of them comes too close to a colour the hit's words are drawn in (the match
+/// The colours of a dependency drawing (the arcs and the tree, docs/trees.md): the words, the labels under them, the
+/// relations (on an arc, or under a word in the tree), the edges and the nodes. Each is a setting (Settings > Trees); the
+/// defaults keep clear of the query nodes' palette (`NodeColors`) and the match's red. Where one of them comes too close to a colour the hit's words are drawn in (the match
 /// colour, a node's colour, or a colour the user chose), it gives way to the first of `alternatives` that is clear of all of
 /// them, so a relation is never in the blue of the first node.
 struct TreeColors {
     var words: NSColor
+    /// The attributes under a word, but the relation (which is in `relations` wherever it is).
+    var labels: NSColor
     var relations: NSColor
     var edges: NSColor
     var nodes: NSColor
 
     // The defaults, light and dark.
     static let defaultWords = NSColor.labelColor
+    static let defaultLabels = NSColor.secondaryLabelColor
     /// Dark gold: no node is yellow.
     static let defaultRelations = dynamic(light: (0.62, 0.45, 0.00), dark: (0.93, 0.76, 0.32))
     /// Slate grey.
@@ -28,6 +31,7 @@ struct TreeColors {
     /// The colours set in Settings, each kept clear of `avoiding` (the colours of the hit's words).
     static func current(avoiding used: [NSColor], settings: AppSettings = .shared) -> TreeColors {
         TreeColors(words: clear(settings.treeWordColor, of: used),
+                   labels: clear(settings.treeLabelColor, of: used),
                    relations: clear(settings.treeRelationColor, of: used),
                    edges: clear(settings.treeEdgeColor, of: used),
                    nodes: clear(settings.treeNodeColor, of: used))

@@ -268,3 +268,18 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   words in the text colour, the relations dark gold (they were blue, the first node's colour), the edges slate grey, the nodes
   grey. Where one comes too close to a colour the hit's words are drawn in (also a colour the user picked), it gives way to the
   first of a few alternatives clear of them all. An edge between two matched words stays in the match colour.
+
+**Step 2d (2026-12-03): Square | Round | Slanted, no crossings, Settings > Trees.**
+- A crossing that wasn't the tree's: where several arcs left a word the same way, the longer (higher) one stood outside the shorter,
+  so its side rose through the shorter arc's top (in every style; "hearing" in the test sentence). `DependencyArcsLayout` now puts
+  the longer nearer the word's middle; then an arc with a flat top clears the arcs nested in it (`DependencyArcsLayoutTests`).
+- Styles (`ArcStyle`): Square (step 2's); Round, a continuous curve, quarter-circle corners up to one and a half levels (all curve
+  for a low arc; steep enough at the ends to clear the lower arcs ending beside it, which the half ellipse was not); Slanted,
+  straight sides leaning in by 4 + 2 per level (at most a quarter of the arc), so the sides on a word fan out from it without
+  crossing, with the ends closer together on the word (3 points against 6). The curved (displaCy) and elliptical styles are gone.
+  The layout makes room for a label on the flat top by the style's ends (`endRoom`). An arrowhead points along its side.
+- Settings > Trees (`TreesSettingsViewController`): the arc style; the attributes under each word, for the arcs (`upos`) and for
+  the tree (`deprel`) apart, a line each under the form (`AppSettings.arcWordLabels`, `treeNodeLabels`); the colours, moved from
+  Appearance: words, labels (the attributes under a word but the relation, new), relations (on an arc, and under a word wherever
+  `deprel` is chosen), edges, nodes, and Defaults. "Expanding a line shows" stays in Settings > Concordance.
+- Tests: `TreesSettingsTests` (the fields, the drawings following the labels, every style drawing).

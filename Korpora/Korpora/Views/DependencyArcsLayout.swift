@@ -9,7 +9,7 @@ import Foundation
 /// shared end, taking the arcs from the shortest span up. So nested arcs nest, two arcs that meet at a word sit side by
 /// side, and arcs that cross (a non-projective tree) get different heights. Where several arcs meet at a word their
 /// ends are spread over the word, the arcs to the left on its left half and those to the right on its right half, the
-/// longer ones outside, so they don't start in one point.
+/// longer ones nearer the middle, so they don't start in one point and a higher arc doesn't cross a lower one's top.
 struct DependencyArcsLayout: Equatable {
     struct Arc: Equatable {
         var dependent: Int
@@ -87,8 +87,9 @@ struct DependencyArcsLayout: Equatable {
                 guard !list.isEmpty else { return }
                 let step = min(anchorSpacing, half / (Double(list.count) + reserved + 0.5))
                 for (rank, end) in list.enumerated() {
-                    // Rank from the centre outwards: the nearest word's arc innermost.
-                    let fromCentre = towardsLeft ? Double(list.count - rank) - 1 + reserved : Double(rank) + reserved
+                    // From the centre outwards, the farthest word's arc first: a longer arc, which is higher, stands
+                    // nearer the centre, so it rises clear of the shorter arcs' tops (outside, it would cross them).
+                    let fromCentre = towardsLeft ? Double(rank) + reserved : Double(list.count - rank) - 1 + reserved
                     let offset = fromCentre * step + (reserved == 0 && list.count == 1 ? 0 : step / 2)
                     let x = towardsLeft ? centre - offset : centre + offset
                     if end.isHead { arcs[end.arc].headX = x } else { arcs[end.arc].dependentX = x }

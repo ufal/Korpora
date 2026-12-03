@@ -3,7 +3,7 @@ import KorporaEngine
 
 /// A sentence's dependency tree in the Tree style (docs/trees.md, the PDT style of the UDPipe web service and Treex): the
 /// root at the top, every word one row below its head, left to right in sentence order (`DependencyTreeLayout`). A node
-/// is a dot with its word under it and the relation under the word; straight edges join each dot to its head's. The
+/// is a dot with its word under it and the attributes chosen in Settings > Trees under the word (the relation by default); straight edges join each dot to its head's. The
 /// matched words are bold in the match colour (or their node's), their dots too. Several sentences (a hit across a
 /// boundary) stand side by side. A tree that is not valid is not drawn: its words stand in a line, with a line saying why.
 ///
@@ -28,12 +28,16 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
         var tree: SentenceTree
         var layout: DependencyTreeLayout
         var words: [NSAttributedString]
-        var relations: [NSAttributedString]
+        /// Under each word, a line for each attribute chosen (`AppSettings.treeNodeLabels`).
+        var labels: [[NSAttributedString]]
         var offset: CGFloat
     }
 
     private var placed: [Placed] = []
     private var messageHeight: CGFloat = 0
+    /// The attributes under the words, in order, and a line's height.
+    private var labelAttributes: [String] = []
+    private var labelHeight: CGFloat = 12
     private var contentSize = NSSize.zero
 
     /// The words' tooltips, the view their owner (see `SentenceArcsView`: a string as the owner crashes).
@@ -49,8 +53,12 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
 
     deinit { NotificationCenter.default.removeObserver(self) }
 
-    /// The colours may have changed.
-    @objc private func settingsDidChange() { needsDisplay = true }
+    /// The labels or the colours may have changed.
+    @objc private func settingsDidChange() {
+        let size = intrinsicContentSize
+        rebuild()
+        if intrinsicContentSize != size, frame.size == size { setFrameSize(intrinsicContentSize) }
+    }
 
     func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint,
               userData data: UnsafeMutableRawPointer?) -> String {
@@ -63,6 +71,8 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
 
     private func rebuild() {
         let font = labelFont
+        labelAttributes = AppSettings.shared.treeNodeLabels
+        labelHeight = ceil(font.ascender - font.descender + font.leading)
         var x: CGFloat = 0
         var height: CGFloat = 0
         messageHeight = 0
@@ -71,11 +81,17 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
                 KWICCellView.styledText(token.form, bold: token.isMatch, color: colour(of: token), language: language)
             }
             // Coloured when drawn (`TreeColors`).
-            let relations = tree.tokens.map { token in NSAttributedString(string: token.relation, attributes: [.font: font]) }
-            let widths = zip(words, relations).map { Double(ceil(max($0.size().width, $1.size().width))) }
-            let heights = zip(words, relations).map { word, relation in
+            let labels = tree.tokens.map { token in
+                labelAttributes.map {
+                    NSAttributedString(string: SentenceArcsView.value(of: $0, for: token), attributes: [.font: font])
+                }
+            }
+            let widths = zip(words, labels).map { word, lines in
+                Double(ceil(([word] + lines).map { $0.size().width }.max() ?? 0))
+            }
+            let heights = words.map { word in
                 Double(2 * Self.dotRadius + Self.dotGap + ceil(word.size().height)
-                       + (relation.length > 0 ? ceil(relation.size().height) : 0))
+                       + CGFloat(labelAttributes.count) * labelHeight)
             }
             let depths = tree.depths ?? tree.tokens.map { _ in 0 }
             let layout = DependencyTreeLayout(widths: widths, heights: heights, depths: depths)
@@ -87,7 +103,7 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
             }
             height = max(height, CGFloat(layout.height))
             defer { x += advance + Self.sentenceGap }
-            return Placed(tree: tree, layout: layout, words: words, relations: relations, offset: x)
+            return Placed(tree: tree, layout: layout, words: words, labels: labels, offset: x)
         }
         contentSize = NSSize(width: max(x - Self.sentenceGap, 0), height: height + messageHeight)
         invalidateIntrinsicContentSize()
@@ -118,7 +134,8 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
         NSRect(x: Self.margin + item.offset + CGFloat(item.layout.x[index]),
                y: Self.margin + messageHeight + CGFloat(item.layout.y[index]),
                width: CGFloat(item.layout.widths[index]),
-               height: 2 * Self.dotRadius + Self.dotGap + item.words[index].size().height + item.relations[index].size().height)
+               height: 2 * Self.dotRadius + Self.dotGap + ceil(item.words[index].size().height)
+                   + CGFloat(labelAttributes.count) * labelHeight)
     }
 
     private func dotCentre(_ item: Placed, _ index: Int) -> NSPoint {
@@ -160,10 +177,11 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
                 NSColor.textBackgroundColor.withAlphaComponent(0.9).setFill()
                 NSRect(x: rect.minX - 1, y: wordY, width: rect.width + 2, height: rect.maxY - wordY).fill()
                 word.draw(at: NSPoint(x: rect.midX - word.size().width / 2, y: wordY))
-                let relation = NSMutableAttributedString(attributedString: item.relations[index])
-                relation.addAttribute(.foregroundColor, value: colours.relations,
-                                      range: NSRange(location: 0, length: relation.length))
-                relation.draw(at: NSPoint(x: rect.midX - relation.size().width / 2, y: wordY + ceil(word.size().height)))
+                for (line, label) in item.labels[index].enumerated() {
+                    let text = SentenceArcsView.coloured(label, attribute: labelAttributes[line], colours: colours)
+                    text.draw(at: NSPoint(x: rect.midX - text.size().width / 2,
+                                          y: wordY + ceil(word.size().height) + CGFloat(line) * labelHeight))
+                }
             }
         }
     }

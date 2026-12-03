@@ -12,12 +12,13 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSW
     private(set) var currentPane: Pane = .corpora
 
     enum Pane: String, CaseIterable {
-        case corpora, appearance, concordance
+        case corpora, appearance, concordance, trees
 
         var title: String {
             switch self {
             case .appearance: return "Appearance"
             case .concordance: return "Concordance"
+            case .trees: return "Trees"
             case .corpora: return "Corpora"
             }
         }
@@ -26,6 +27,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSW
             switch self {
             case .appearance: return "textformat"
             case .concordance: return "text.alignleft"
+            case .trees: return "point.3.connected.trianglepath.dotted"
             case .corpora: return "internaldrive"
             }
         }
@@ -36,6 +38,7 @@ final class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSW
             switch self {
             case .appearance: return AppearanceSettingsViewController()
             case .concordance: return ConcordanceSettingsViewController()
+            case .trees: return TreesSettingsViewController()
             case .corpora: return CorporaSettingsViewController()
             }
         }
