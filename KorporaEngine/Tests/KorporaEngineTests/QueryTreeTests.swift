@@ -46,6 +46,27 @@ final class QueryTreeTests: XCTestCase {
         XCTAssertTrue(notUnder.vertices[0].isNegated)
     }
 
+    /// As pando reads a negation in a chain (checked on UD, pando 0.4.11): the dependent is left out, unless another
+    /// dependency operator ties it to the chain; then the head.
+    func testInAChainTheNodeLeftOutIsTheOneNothingElseHangsOn() {
+        // `[upos="VERB"] !> [deprel="obj"] > [deprel="advmod"]`: an obj with no verb as its head, and its advmod.
+        let chained = QueryTree(#"v:[upos="VERB"] !> o:[deprel="obj"] > a:[deprel="advmod"]"#)
+        XCTAssertEqual(chained.vertices.map(\.isNegated), [true, false, false])
+        XCTAssertEqual(edges(#"v:[upos="VERB"] !> o:[deprel="obj"] > a:[deprel="advmod"]"#), ["v>!o", "o>a"])
+        XCTAssertTrue(chained.leavesOutHead(chained.edges[0]))
+        // `[deprel="obj"] !< [upos="VERB"] > [deprel="advmod"]`: a verb with no obj, and its advmod.
+        let verb = QueryTree(#"o:[deprel="obj"] !< v:[upos="VERB"] > a:[deprel="advmod"]"#)
+        XCTAssertEqual(verb.vertices.map(\.isNegated), [true, false, false])
+        XCTAssertFalse(verb.leavesOutHead(verb.edges[0]))
+        // `V > S !< N`: the subject, its head not a noun.
+        let subject = QueryTree(#"v:[upos="VERB"] > s:[deprel="nsubj"] !< n:[upos="NOUN"]"#)
+        XCTAssertEqual(subject.vertices.map(\.isNegated), [false, false, true])
+        XCTAssertEqual(subject.heads, [nil, 0, nil], "placed under its head in the hit, not the one left out")
+        // A sequence doesn't tie: `V !> O [punct]` still leaves out the obj.
+        XCTAssertEqual(QueryTree(#"[upos="VERB"] !> [deprel="obj"] [deprel="punct"]"#).vertices.map(\.isNegated),
+                       [false, true, false])
+    }
+
     func testASequenceAndOtherTextAreNotEdges() {
         XCTAssertEqual(edges(#"[upos="ADJ"] [upos="NOUN"]"#), [])
         XCTAssertFalse(QueryTree(#"[upos="ADJ"] [upos="NOUN"]"#).isDependencyQuery)

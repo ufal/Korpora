@@ -50,9 +50,10 @@ import KorporaEngine
                 with: .leftMouseDown, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
                 context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
         }
+        // o is tied to x, so pando leaves out v (o without v as its head): v can't be picked, o can.
         try click(0)
-        try click(1)   // left out of the hit (!>): not pickable
-        #expect(picked == [0])
+        try click(1)
+        #expect(picked == [1])
     }
 
     @Test func notesMakeANodeTaller() throws {
@@ -60,6 +61,13 @@ import KorporaEngine
         let noted = view(query)
         noted.notes = [2: "lemma, upos"]
         #expect(try #require(noted.rect(ofNode: 2)).height > (try #require(plain.rect(ofNode: 2))).height)
+    }
+
+    @Test func theNegatedEdgeSaysWhichEndIsLeftOut() {
+        let dependent = TreeDrawingExport.svg(view(#"[upos="VERB"] !> [deprel="obj"]"#), title: "q")
+        #expect(dependent.contains(">without</tspan>"))
+        let head = TreeDrawingExport.svg(view(#"[upos="VERB"] !> [deprel="obj"] > [deprel="advmod"]"#), title: "q")
+        #expect(head.contains(">not its head</tspan>") && !head.contains(">without</tspan>"))
     }
 
     @Test func itExportsAsSVG() throws {

@@ -8,9 +8,13 @@ import Foundation
 /// - `A >> B`: B is a descendant of A; `A << B`: A is a descendant of B.
 /// - `A ~ B`: B has the same head as A. When the query says what that head is (`V > A ~ B`), B hangs under it; when it
 ///   doesn't (`A ~ B`), both hang under an unnamed head (a `head` vertex), which the query asks for without a condition.
-/// - `A !> B`: A without such a child B; `A !< B`: B without such a child A. The node left out is not part of the hit:
-///   it hangs under the other one, marked `isNegated` (checked on pando: `[upos="VERB"] !> [deprel="obj"]` gives one
-///   token per hit, the verb).
+/// - `A !> B`, `A !< B` (the head on the arrow's open side, as above): one of the two is left out of the hit, marked
+///   `isNegated`; the edge stays head to dependent, negated. Which one, as pando reads it (checked on UD, pando 0.4.11):
+///   the dependent ("the head without such a dependent": `[upos="VERB"] !> [deprel="obj"]` gives the verb alone), unless the
+///   dependent is tied to another token of the chain by a dependency operator; then the head ("the dependent without such a
+///   head": `[upos="VERB"] !> [deprel="obj"] > [deprel="advmod"]` is `[deprel="obj" & not parent [upos="VERB"]] >
+///   [deprel="advmod"]`, 3,110 hits with the obj and the advmod; `[upos="VERB"] > [deprel="nsubj"] !< [upos="NOUN"]` is
+///   `[upos="VERB"] > [deprel="nsubj" & not parent [upos="NOUN"]]`).
 /// - Two tokens with no operator between them (`[...] [...]`, or a gap) are a sequence: no edge.
 ///
 /// A node with two heads in the query (`A > B < C`) keeps both edges; the first is its place in the tree.
@@ -45,15 +49,24 @@ public struct QueryTree: Equatable, Sendable {
     /// Whether the query has a dependency operator between its tokens: a tree worth drawing.
     public var isDependencyQuery: Bool { !edges.isEmpty }
 
-    /// Each vertex's head in the tree (the first edge into it), or nil for a root.
+    /// Each vertex's head in the tree (the first edge into it that isn't negated, else the first), or nil for a root.
     public var heads: [Int?] {
         var heads = [Int?](repeating: nil, count: vertices.count)
+        for edge in edges where !edge.isNegated && heads[edge.dependent] == nil { heads[edge.dependent] = edge.head }
         for edge in edges where heads[edge.dependent] == nil { heads[edge.dependent] = edge.head }
         return heads
     }
 
-    /// The edge that puts `vertex` in its place (the first into it).
-    public func edge(into vertex: Int) -> Edge? { edges.first { $0.dependent == vertex } }
+    /// For a negated edge: whether its head is the node left out (the dependent is asked for without such a head),
+    /// rather than its dependent.
+    public func leavesOutHead(_ edge: Edge) -> Bool {
+        edge.isNegated && vertices[edge.head].isNegated && !vertices[edge.dependent].isNegated
+    }
+
+    /// The edge that puts `vertex` in its place (the first into it that isn't negated, else the first).
+    public func edge(into vertex: Int) -> Edge? {
+        edges.first { $0.dependent == vertex && !$0.isNegated } ?? edges.first { $0.dependent == vertex }
+    }
 
     public init(_ text: String) {
         self.init(QueryNodes(text))
@@ -65,6 +78,7 @@ public struct QueryTree: Equatable, Sendable {
         guard nodes.unsupportedReason == nil, nodes.nodes.count >= 2 else { return }
         let ns = nodes.text as NSString
         let tokens = CQLLexer.tokens(in: nodes.text)
+        var operators: [(left: Int, symbol: String, right: Int, layer: String?)] = []
         for (left, right) in zip(nodes.nodes, nodes.nodes.dropFirst()) {
             // The operator: the first arrow or `~` at the top level between the two tokens (after a repeat mark).
             let from = left.bracketRange.location + left.bracketRange.length
@@ -80,21 +94,28 @@ public struct QueryTree: Equatable, Sendable {
                between[index + 1].range.location == between[index].end, between[index + 2].kind == .identifier {
                 layer = ns.substring(with: between[index + 2].range)
             }
-            relate(left.index, symbol, right.index, layer: layer)
+            operators.append((left.index, symbol, right.index, layer))
         }
+        // The tokens a dependency operator other than a negated one ties to another token.
+        var tied = Set<Int>()
+        for item in operators where !item.symbol.hasPrefix("!") {
+            tied.insert(item.left)
+            tied.insert(item.right)
+        }
+        for item in operators { relate(item.left, item.symbol, item.right, layer: item.layer, tied: tied) }
     }
 
-    private mutating func relate(_ a: Int, _ symbol: String, _ b: Int, layer: String?) {
+    private mutating func relate(_ a: Int, _ symbol: String, _ b: Int, layer: String?, tied: Set<Int>) {
         switch symbol {
         case ">": add(head: a, dependent: b, .child, layer: layer)
         case "<": add(head: b, dependent: a, .child, layer: layer)
         case ">>": add(head: a, dependent: b, .descendant, layer: layer)
         case "<<": add(head: b, dependent: a, .descendant, layer: layer)
         case "!>":
-            vertices[b].isNegated = true
+            vertices[tied.contains(b) ? a : b].isNegated = true
             add(head: a, dependent: b, .child, layer: layer, negated: true)
         case "!<":
-            vertices[a].isNegated = true
+            vertices[tied.contains(a) ? b : a].isNegated = true
             add(head: b, dependent: a, .child, layer: layer, negated: true)
         case "~":
             // Under A's head, or under a head of their own.

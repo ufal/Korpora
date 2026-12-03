@@ -359,8 +359,14 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 **Step 6 (2026-12-03): a dependency query drawn as a tree.**
 - Engine: `QueryTree` (`QueryTree.swift`) reads the operators between neighbouring tokens (`QueryNodes` and `CQLLexer`), as
   pando reads a chain: `>`/`<` a child, `>>`/`<<` a descendant, `~` the same head (under the head the query names, or an unnamed
-  head of their own), `!>`/`!<` a child left out of the hit (checked on pando: `[upos="VERB"] !> [deprel="obj"]` gives the
-  verb alone, so the node the arrow points away from is the hit), a layer (`>:deps`) kept; no operator is a sequence, no
+  head of their own), `!>`/`!<` a child relation with one end left out of the hit. Which end, as pando reads it (checked on
+  UD, pando 0.4.11; the user found the first drawing wrong, 2026-12-03): the dependent ("the head without such a dependent":
+  `[upos="VERB"] !> [deprel="obj"]` gives the verb alone, 2,706,100 hits), unless another dependency operator ties the
+  dependent to the chain; then the head ("the dependent without such a head"): `[upos="VERB"] !> [deprel="obj"] >
+  [deprel="advmod"]` is `[deprel="obj" & not parent [upos="VERB"]] > [deprel="advmod"]` (3,110 hits, the obj and the advmod),
+  not "a verb without an object, with an advmod", which is `[deprel="obj"] !< [upos="VERB"] > [deprel="advmod"]` (768,152);
+  `[upos="VERB"] > [deprel="nsubj"] !< [upos="NOUN"]` leaves out the noun. Operators always relate the two tokens next to
+  them, so the advmod there is the obj's. The edge is labelled `without` or `not its head`; a sequence doesn't tie, a layer (`>:deps`) kept; no operator is a sequence, no
   edge. A node with two heads keeps both edges (the first places it); an edge that would close a circle is left out.
   `conditions(of:)` shortens a token's conditions for a label: its top-level `&` parts, no spaces around comparisons, a plain
   value without quotes (`upos=VERB`), `[]` as "any word", at most three lines.

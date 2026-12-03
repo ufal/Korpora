@@ -4,7 +4,8 @@ import KorporaEngine
 /// A dependency query drawn as a tree (docs/trees.md, step 6; `QueryTree`): each token of the query a node with its badge
 /// (its name, in its colour, as in the query and hit strips and the frequency columns) and its conditions under it,
 /// shortened (`upos=VERB`); edges from head to dependent, labelled with the relation: `child`, `descendant` (dashed),
-/// `without` for a node left out of the hit (`!>`, `!<`: dashed, the node struck through). A head the query asks for
+/// and for `!>`, `!<` (dashed red, the node left out of the hit struck through) `without` when the dependent is left out
+/// or `not its head` when the head is (`QueryTree` says which, as pando reads it). A head the query asks for
 /// with no condition of its own (`A ~ B`) is a hollow grey node. Laid out as the sentence trees are
 /// (`DependencyTreeLayout`), in query order.
 ///
@@ -128,7 +129,9 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
     }
 
     private func relationName(_ edge: QueryTree.Edge) -> String {
-        let base = edge.isNegated ? "without" : edge.relation.rawValue
+        // Which end is left out: the dependent ("without" it) or the head ("not its head").
+        let negated = (tree?.leavesOutHead(edge) ?? false) ? "not its head" : "without"
+        let base = edge.isNegated ? negated : edge.relation.rawValue
         return base + (edge.layer.map { ":\($0)" } ?? "")
     }
 
@@ -264,7 +267,12 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
             if let node = tree.vertices[vertex].node {
                 let token = tree.nodes.nodes[node]
                 tip = "Node \(token.name): \(text.substring(with: token.bracketRange))"
-                if tree.vertices[vertex].isNegated { tip += "\nLeft out of the hit: the query asks for its head without it." }
+                if tree.vertices[vertex].isNegated {
+                    let outHead = tree.edges.contains { $0.head == vertex && tree.leavesOutHead($0) }
+                    tip += outHead
+                        ? "\nLeft out of the hit: the query asks for its dependent with a head other than this."
+                        : "\nLeft out of the hit: the query asks for its head without such a dependent."
+                }
                 if !token.isPickable { tip += "\nIt can match several words or none, so it can\u{2019}t be chosen." }
                 else if onPick != nil, !tree.vertices[vertex].isNegated { tip += "\nClick to choose it." }
             } else {
