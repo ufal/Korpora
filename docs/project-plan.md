@@ -330,7 +330,7 @@ All Swift/C++ code builds cleanly and all tests pass (`swift test` in
   (arcs and a PDT-style tree, drawn natively, node inspector on click). **Not blocked any more**: pando's `fragment` option, in the
   pinned a7dbe56, gives the hit's whole sentence with every token's `head` (checked 2026-12-03 on full UD); no pando request needed.
   **Built through step 4 (2026-12-03)**: arcs under a line, the extended context window's Text | Arcs | Tree (which it opens on
-  is a setting; it fits what it shows), node inspector, View > Show Tree, export as PDF / PNG / SVG / CoNLL-U, the tree's
+  is a setting; it fits what it shows), node inspector, View > Show Tree, export as PDF / PNG / SVG, the tree's
   sentence strip linked by hover and click. Left: a query as a tree (step 6).
 - **Frequency and collocation by node: built 2026-11-08, to try by hand** (design: `docs/frequency-composer.md`):
   pick a node as a span in the query text; multi-level `count by a.x, b.y` (pando has it); `coll on <node>`

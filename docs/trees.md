@@ -196,7 +196,8 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 3. (Done, see "Step 3") The tree window's rest: View > Show Tree, a hit across a boundary one sentence at a time, the inspector
    (2f). Not done, by decision (2026-12-03): a click on a word in the concordance's arcs strip opening the window (a click there
    stays the table's).
-4. (Done, see "Step 4") Export (image, PDF, SVG, CoNLL-U); the Tree style's hover and click linking.
+4. (Done, see "Step 4") Export (image, PDF, SVG; CoNLL-U dropped, the user, 2026-12-03); the Tree style's hover and click
+   linking.
 5. Docs: this page's "Built" section; project plan.
 6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
 
@@ -331,24 +332,21 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 - Tests: `ExtendedContextWindowTests` (a passage seen whole with little room left, a long one at the reading width, the
   arcs and the tree seen whole with the padding, the setting), `SettingsWindowTests` (the pane's new height).
 
-**Step 4 (2026-12-03): export; the tree's sentence, linked to it.**
+**Step 4 (2026-12-03): export as pictures; the tree's sentence, linked to it.**
 - The drawings draw on a `TreeCanvas` (`Views/TreeCanvas.swift`): `AppKitTreeCanvas` (the screen, PDF, PNG, printing) or
   `SVGTreeCanvas`, which writes paths (the arcs' label gaps as even-odd clip paths) and text as text, each piece centred where
   AppKit centres it, so another renderer's font metrics keep the words under their arcs and nodes; the system font is named
   with fallbacks (`-apple-system, 'SF Pro Text', 'Helvetica Neue', …`).
-- File > Export… in the extended context window: the text as before (plain, RTF, Word), plus CoNLL-U in a corpus with
-  dependencies; the Arcs or the Tree as PDF (vector, text as text), PNG (2x, on white) or SVG, the sentence showing, as printing
-  does, or CoNLL-U. Pictures are always in the light appearance; nothing picked or hovered and no sentence strip in them
-  (`drawingCopy()`, shared with Print, which now prints in the light appearance too). The source lines: the SVG's `<desc>`,
-  CoNLL-U comments before the first sentence (`# corpus = …`), and the file's Finder metadata, as other exports do.
-- CoNLL-U (engine, `SentenceTree.conllu`): every sentence of the hit, `# sent_id` (when the corpus has it) and `# text` (the
-  forms, joined as `SpaceAfter=No` says), the ten columns from the corpus's attributes, `_` for a missing value; HEAD is 0 for
-  the root; an invalid tree has lost its heads, so its HEADs are `_`, with an `# invalid tree:` comment saying why.
+- File > Export… in the extended context window: the text as before (plain, RTF, Word); the Arcs or the Tree as PDF (vector,
+  text as text), PNG (2x, on white) or SVG, the sentence showing, as printing does. CoNLL-U export was built and then dropped
+  (the user, 2026-12-03). Pictures are always in the light appearance; nothing picked or hovered and no sentence strip in them
+  (`drawingCopy()`, shared with Print, which now prints in the light appearance too). The source lines: the SVG's `<desc>`
+  and the file's Finder metadata, as other exports do.
 - The Tree view's sentence strip (js-treex-view's): the sentence in a line above the tree (over its middle; the tree under the
   sentence's middle when the sentence is wider), the matched words in their colours, spaces as the corpus has them. Hovering a
   word there or a node marks both. Clicking a word there picks its node (the inspector shows it) and a ring grows from the node
   and fades in a second (with Reduce Motion: it only fades); the node is scrolled into view. Only in the window
   (`showsSentence`), not in a file or on paper.
-- Tests: `SentenceTreeCoNLLUTests` (engine), `TreeExportTests` (SVG for every style parses and has every word and the label
+- Tests: `TreeExportTests` (SVG for every style parses and has every word and the label
   gaps, escaping, numbers and colours; PDF; PNG at 2x on white; the window's formats and its copy; the strip above the tree in
   order, `SpaceAfter=No`; hovering either side; a click in the strip picks, rings, the ring ends).

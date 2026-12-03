@@ -74,7 +74,7 @@ import Testing
         }
     }
 
-    @Test func theWindowExportsTheDrawingShowingOrCoNLLU() async throws {
+    @Test func theWindowExportsTheDrawingShowing() async throws {
         let controller = ExtendedContextWindowController(info: info, before: "the", match: "cat", after: "sleeps",
                                                          trees: { [tree] })
         let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
@@ -86,8 +86,7 @@ import Testing
         #expect(content.treeView.showsSentence)
         await content.show(.arcs)
         #expect(content.drawingCopy() is SentenceArcsView)
-        #expect(ExportFormatOption.drawing == [.pdf, .png, .svg, .conllu])
-        #expect(ExportFormatOption.conllu.contentType.preferredFilenameExtension == "conllu")
+        #expect(ExportFormatOption.drawing == [.pdf, .png, .svg])
     }
 
     // MARK: The sentence above the tree

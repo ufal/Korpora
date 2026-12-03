@@ -450,36 +450,18 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     /// File > Export… (`ResultsExporting`). The text: the passage as plain text, RTF or Word, the match and its nodes
     /// in their colours (not in plain text), after where it comes from; RTF and Word also carry that in their own
     /// properties. The arcs or the tree: the sentence showing as PDF, PNG or SVG (docs/trees.md, step 4), in the light
-    /// appearance. In a corpus with dependencies, CoNLL-U from either: the hit's sentences, where they come from as
-    /// comments.
+    /// appearance.
     @objc func exportResults(_ sender: Any?) {
         let window = view.window
         let lines = sourceLines
         let text = attributedText
         let title = origin?.title("Extended Context") ?? "Extended Context"
         let drawing = drawingCopy()
-        let formats = drawing != nil ? ExportFormatOption.drawing
-            : ExportFormatOption.text + (loadTrees != nil ? [.conllu] : [])
-        let trees = self.trees
-        let loadTrees = self.loadTrees
+        let formats = drawing != nil ? ExportFormatOption.drawing : ExportFormatOption.text
         ExportPanel.run(in: window, suggestedName: "Extended Context", formats: formats,
                         formatDefaultsKey: drawing != nil ? "ExportDrawingFormat" : "ExportTextFormat") { choice in
             let source = choice.includeSource ? lines : []
             do {
-                if choice.format == .conllu {
-                    Task { @MainActor in
-                        do {
-                            var read = trees ?? []
-                            if trees == nil, let loadTrees { read = try await loadTrees() }
-                            let comments = source.map { "\($0.label.lowercased()) = \($0.value)" }
-                            try Data(SentenceTree.conllu(read, comments: comments).utf8).write(to: choice.url, options: .atomic)
-                            ExportMetadata.write(lines, to: choice.url)
-                        } catch {
-                            ExportPanel.showError(error, in: window)
-                        }
-                    }
-                    return
-                }
                 if let drawing {
                     let data: Data?
                     switch choice.format {
