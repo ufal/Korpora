@@ -157,11 +157,16 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
 
     func render(on canvas: TreeCanvas) {
         guard let tree, !boxes.isEmpty else { return }
-        // The edges first, under the badges: from below the head's lines to the dependent's badge, each with its
-        // relation in a gap past halfway (edges from one head part there, so their labels don't meet).
+        // The edges first, under the badges and the lines' boxes: from the head's badge centre to the dependent's (as in
+        // the sentence trees: an edge leaves the head's text box pointing at the head), each with its relation in a gap
+        // past halfway along the part that shows (edges from one head part there, so their labels don't meet). The labels
+        // are drawn last, over the boxes.
+        var labels: [(NSAttributedString, NSPoint)] = []
         for edge in tree.edges {
-            let to = badgeRect(edge.dependent)
-            let start = NSPoint(x: boxes[edge.head].midX, y: boxes[edge.head].maxY + 3), end = NSPoint(x: to.midX, y: to.minY)
+            let from = badgeRect(edge.head), to = badgeRect(edge.dependent)
+            let (start, end) = Self.visibleSegment(from: NSPoint(x: from.midX, y: from.midY),
+                                                   to: NSPoint(x: to.midX, y: to.midY),
+                                                   below: -.greatestFiniteMagnitude, radius: to.height / 2)
             let path = NSBezierPath()
             path.move(to: start)
             path.line(to: end)
@@ -171,13 +176,16 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
                 .font: Self.edgeFont, .foregroundColor: edge.isNegated ? NSColor.systemRed : NSColor.secondaryLabelColor,
             ])
             let size = label.size()
-            let along: CGFloat = 0.6
-            let middle = NSPoint(x: start.x + (end.x - start.x) * along, y: start.y + (end.y - start.y) * along)
+            // Where the edge leaves the head's lines (their box), on to its end.
+            let shown = Self.exit(from: start, towards: end, box: textBox(edge.head))
+            let along: CGFloat = 0.55
+            let middle = NSPoint(x: shown.x + (end.x - shown.x) * along, y: shown.y + (end.y - shown.y) * along)
             let labelRect = NSRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width,
                                    height: size.height)
             canvas.stroke(path, colour: colour, width: 1.2, outside: labelRect.insetBy(dx: -2, dy: 0))
-            canvas.draw(label, at: labelRect.origin)
+            labels.append((label, labelRect.origin))
         }
+        defer { for (label, origin) in labels { canvas.draw(label, at: origin) } }
         for vertex in tree.vertices.indices {
             let badge = badgeRect(vertex)
             let pill = NSBezierPath(roundedRect: badge, xRadius: badge.height / 2, yRadius: badge.height / 2)
@@ -212,12 +220,48 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
                 canvas.stroke(pill, colour: .tertiaryLabelColor, width: 1.2)
             }
             var y = badge.maxY + 3
+            // The lines on a box, as the sentence tree's labels: an edge passing under them stops at its edge.
+            if let text = textBox(vertex) {
+                canvas.fill(NSBezierPath(rect: text), colour: NSColor.textBackgroundColor.withAlphaComponent(0.9))
+            }
             for line in lines[vertex] {
                 let size = line.size()
                 canvas.draw(line, at: NSPoint(x: boxes[vertex].midX - size.width / 2, y: y))
                 y += ceil(size.height)
             }
         }
+    }
+
+    /// The box under a vertex's lines (its conditions and note), nil without lines.
+    private func textBox(_ vertex: Int) -> NSRect? {
+        guard !lines[vertex].isEmpty else { return nil }
+        let top = badgeRect(vertex).maxY + 2
+        return NSRect(x: boxes[vertex].minX - 1, y: top, width: boxes[vertex].width + 2, height: boxes[vertex].maxY - top + 1)
+    }
+
+    /// Where the line from `start` towards `end` leaves `box` (`start` when it is not in it).
+    static func exit(from start: NSPoint, towards end: NSPoint, box: NSRect?) -> NSPoint {
+        guard let box else { return start }
+        let dx = end.x - start.x, dy = end.y - start.y
+        var t: CGFloat = 0
+        // The last point along the line that is still in the box.
+        for step in stride(from: CGFloat(0), through: 1, by: 0.01) {
+            let point = NSPoint(x: start.x + dx * step, y: start.y + dy * step)
+            if box.contains(point) { t = step }
+        }
+        return NSPoint(x: start.x + dx * t, y: start.y + dy * t)
+    }
+
+    /// The part of the line from `head` to `dependent` (badge centres) that is shown: from where it passes `below` (under
+    /// the head's lines; the head's centre when the dependent is no lower) to `radius` short of the dependent's centre.
+    static func visibleSegment(from head: NSPoint, to dependent: NSPoint, below: CGFloat,
+                               radius: CGFloat) -> (NSPoint, NSPoint) {
+        let dx = dependent.x - head.x, dy = dependent.y - head.y
+        let length = max((dx * dx + dy * dy).squareRoot(), 0.001)
+        let end = NSPoint(x: dependent.x - dx / length * radius, y: dependent.y - dy / length * radius)
+        guard dy > 0, below > head.y, below < end.y else { return (head, end) }
+        let t = (below - head.y) / dy
+        return (NSPoint(x: head.x + dx * t, y: below), end)
     }
 
     override func viewDidChangeEffectiveAppearance() {

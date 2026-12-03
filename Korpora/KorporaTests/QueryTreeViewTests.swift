@@ -56,6 +56,16 @@ import KorporaEngine
         #expect(picked == [1])
     }
 
+    /// An edge lies on the line between the two badge centres, starting under the head's text.
+    @Test func anEdgePointsAtBothCentres() {
+        let head = NSPoint(x: 100, y: 10), dependent = NSPoint(x: 300, y: 110)
+        let (start, end) = QueryTreeView.visibleSegment(from: head, to: dependent, below: 50, radius: 8)
+        #expect(start.y == 50)
+        #expect(abs((start.x - head.x) / (start.y - head.y) - 2) < 0.0001, "on the line: slope 200/100")
+        #expect(abs((end.x - head.x) / (end.y - head.y) - 2) < 0.0001)
+        #expect(abs(((dependent.x - end.x) * (dependent.x - end.x) + (dependent.y - end.y) * (dependent.y - end.y)).squareRoot() - 8) < 0.0001)
+    }
+
     @Test func notesMakeANodeTaller() throws {
         let plain = view(query)
         let noted = view(query)

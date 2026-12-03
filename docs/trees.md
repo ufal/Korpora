@@ -371,8 +371,9 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   `conditions(of:)` shortens a token's conditions for a label: its top-level `&` parts, no spaces around comparisons, a plain
   value without quotes (`upos=VERB`), `[]` as "any word", at most three lines.
 - `QueryTreeView` (drawn on a `TreeCanvas`, so it exports as the other drawings do): each node its badge in its colour (the
-  colours and names of the strips and the frequency columns) and its conditions under it; edges from below the head's lines
-  to the dependent's badge, labelled `child`, `descendant` (dashed), `without` (dashed red, the node an outline struck
+  colours and names of the strips and the frequency columns) and its conditions under it; edges on the line between the two
+  badges' centres (as in the sentence trees; the user, 2026-12-03: an edge started under the head's text pointed past the
+  head), the head's lines on a box the edge passes under, each edge's label on the part of it that shows, labelled `child`, `descendant` (dashed), `without` (dashed red, the node an outline struck
   through); an unnamed head a hollow grey pill, "any head". Laid out by `DependencyTreeLayout` in query order, an unnamed
   head just before its first dependent. `selectedNodes` drawn ringed; `notes` a line in the node's colour under its
   conditions; a click on a pickable node (one word, always there, not left out) calls `onPick`.
