@@ -227,4 +227,28 @@ import Testing
         settings.extendedContextOpensOn = .arcs
         #expect(settings.extendedContextOpensOn == .arcs)
     }
+
+    @Test func aWindowResizedByHandKeepsItsSize() async throws {
+        let tree = SentenceTree(tokens: [
+            .init(form: "the", attributes: ["deprel": "det"], head: 1),
+            .init(form: "cat", attributes: ["deprel": "nsubj"], head: 2, isMatch: true),
+            .init(form: "sleeps", attributes: ["deprel": "root"]),
+        ])
+        let controller = ExtendedContextWindowController(
+            info: info, before: "the", match: "cat", after: "sleeps", trees: { [tree] })
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
+        await content.show(.tree)
+        #expect(!content.sizedByUser)
+        var frame = window.frame
+        frame.size = NSSize(width: 900, height: 700)
+        window.setFrame(frame, display: true)
+        NotificationCenter.default.post(name: NSWindow.didEndLiveResizeNotification, object: window)
+        #expect(content.sizedByUser)
+        await content.show(.arcs)
+        await content.show(.text)
+        #expect(window.frame.size == NSSize(width: 900, height: 700), "the user's size stays")
+    }
 }

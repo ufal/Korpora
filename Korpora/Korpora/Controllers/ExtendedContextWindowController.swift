@@ -316,10 +316,24 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         return NSSize(width: width, height: ceil(layout.usedRect(for: container).height) + 2 * inset + 1)
     }
 
+    /// Set once the user has resized the window by hand: from then on it keeps their size.
+    private(set) var sizedByUser = false
+    private var liveResizeObserver: NSObjectProtocol?
+    /// While `fitWindow` resizes it: its animation is a live resize too, but not the user's.
+    private var fitting = false
+
     /// Sizes the window to `fittingContentSize`, its top left corner where it is (kept on the screen): when it opens,
-    /// and when what it shows changes (the text, the arcs, the tree, another sentence, the inspector).
+    /// and when what it shows changes (the text, the arcs, the tree, another sentence, the inspector). Not once the
+    /// user has resized it (a live resize not of its own making): their size stays.
     func fitWindow() {
         guard let window = view.window else { return }
+        if liveResizeObserver == nil {
+            liveResizeObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didEndLiveResizeNotification, object: window, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { if self?.fitting == false { self?.sizedByUser = true } }
+            }
+        }
+        guard !sizedByUser else { return }
         let screen = window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame
         let room = screen.map { window.contentRect(forFrameRect: $0).size }
         let size = fittingContentSize(screen: room.map { NSRect(origin: .zero, size: $0) })
@@ -330,7 +344,9 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
             frame.origin.y = max(screen.minY, min(frame.minY, screen.maxY - frame.height))
         }
         guard frame != window.frame else { return }
+        fitting = true
         window.setFrame(frame, display: true, animate: window.isVisible)
+        fitting = false
     }
 
     /// A drawing in a scroll view both ways, centred while it is narrower than the window.

@@ -326,6 +326,7 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   (about 80 characters, for reading) and as tall as it runs; wide enough for the header's line, with the inspector beside the
   drawing when a word is picked; at least 360 x 150, and no bigger than the screen (it then scrolls). It fits when it opens,
   on the header's switch, on a sentence step and when the inspector comes or goes, keeping its top left corner (on screen),
-  animated once it is visible. It still resizes freely; the next change fits it again.
+  animated once it is visible. Once the user resizes it by hand it keeps their size: nothing fits it again
+  (`sizedByUser`, set by a live resize that is not the fit's own animation).
 - Tests: `ExtendedContextWindowTests` (a passage seen whole with little room left, a long one at the reading width, the
   arcs and the tree seen whole with the padding, the setting), `SettingsWindowTests` (the pane's new height).
