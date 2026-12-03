@@ -89,6 +89,25 @@ import Testing
         #expect(ExportFormatOption.drawing == [.pdf, .png, .svg])
     }
 
+    @Test func theSourceStandsAboveTheDrawingInThePicture() throws {
+        let source = [AnalysisSource.Line(label: "Corpus", value: "UD Czech"), .init(label: "Query", value: "[lemma=\"kocour\"]")]
+        for drawing in drawings() {
+            let sourced = SourcedTreeDrawing(drawing, source: source)
+            #expect(sourced.bounds.height > drawing.bounds.height + 2 * 12, "two lines and an empty one above it")
+            #expect(sourced.bounds.width >= drawing.bounds.width)
+            let svg = TreeDrawingExport.svg(sourced, title: "t")
+            #expect(svg.contains(">Corpus: UD Czech</tspan>") && svg.contains(">Query: [lemma=&quot;kocour&quot;]</tspan>"))
+            #expect(svg.contains("text-anchor=\"start\"") && svg.contains("<g transform=\"translate(0 "))
+            _ = try XMLDocument(xmlString: svg)
+            let png = try #require(TreeDrawingExport.png(sourced))
+            #expect(NSBitmapImageRep(data: png)?.pixelsHigh == Int(ceil(sourced.bounds.height * 2)))
+            #expect(TreeDrawingExport.pdf(sourced).starts(with: Data("%PDF".utf8)))
+        }
+        // A long line widens the picture.
+        let long = SourcedTreeDrawing(drawings()[1], source: [.init(label: "Query", value: String(repeating: "x", count: 300))])
+        #expect(long.bounds.width > drawings()[1].bounds.width)
+    }
+
     // MARK: The sentence above the tree
 
     private func treeInWindow() async throws -> (ExtendedContextWindowController, ExtendedContextDetailViewController) {
@@ -168,3 +187,4 @@ import Testing
         #expect(view.pulse == nil, "the ring is gone")
     }
 }
+

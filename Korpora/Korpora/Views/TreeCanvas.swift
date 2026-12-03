@@ -9,8 +9,12 @@ protocol TreeCanvas: AnyObject {
     /// Strokes `path` except inside `gap` (an arc's label sits in a gap of its line).
     func stroke(_ path: NSBezierPath, colour: NSColor, width: CGFloat, outside gap: NSRect)
     func fill(_ path: NSBezierPath, colour: NSColor)
-    /// `text` on one line, its top left at `point`.
+    /// `text` on one line, its top left at `point` (in SVG centred on where AppKit centres it).
     func draw(_ text: NSAttributedString, at point: NSPoint)
+    /// `text` on one line from `point` (its top left) on, left-aligned in SVG too: a line that is not under anything.
+    func drawLeft(_ text: NSAttributedString, at point: NSPoint)
+    /// Draws what `body` draws moved by `offset`.
+    func translated(by offset: NSPoint, _ body: () -> Void)
 }
 
 /// A drawing that can draw itself on any canvas: exported as PDF, PNG or SVG (`TreeDrawingExport`).
@@ -46,6 +50,19 @@ final class AppKitTreeCanvas: TreeCanvas {
     func draw(_ text: NSAttributedString, at point: NSPoint) {
         text.draw(at: point)
     }
+
+    func drawLeft(_ text: NSAttributedString, at point: NSPoint) {
+        text.draw(at: point)
+    }
+
+    func translated(by offset: NSPoint, _ body: () -> Void) {
+        NSGraphicsContext.saveGraphicsState()
+        let move = NSAffineTransform()
+        move.translateX(by: offset.x, yBy: offset.y)
+        move.concat()
+        body()
+        NSGraphicsContext.restoreGraphicsState()
+    }
 }
 
 /// Records the drawing as SVG elements. Colours are resolved as they are drawn (the caller picks the appearance);
@@ -75,6 +92,20 @@ final class SVGTreeCanvas: TreeCanvas {
     }
 
     func draw(_ text: NSAttributedString, at point: NSPoint) {
+        write(text, at: point, centred: true)
+    }
+
+    func drawLeft(_ text: NSAttributedString, at point: NSPoint) {
+        write(text, at: point, centred: false)
+    }
+
+    func translated(by offset: NSPoint, _ body: () -> Void) {
+        elements.append("<g transform=\"translate(\(Self.number(offset.x)) \(Self.number(offset.y)))\">")
+        body()
+        elements.append("</g>")
+    }
+
+    private func write(_ text: NSAttributedString, at point: NSPoint, centred: Bool) {
         guard text.length > 0 else { return }
         let size = text.size()
         let first = text.attribute(.font, at: 0, effectiveRange: nil) as? NSFont ?? .systemFont(ofSize: NSFont.systemFontSize)
@@ -90,8 +121,9 @@ final class SVGTreeCanvas: TreeCanvas {
             let string = (text.string as NSString).substring(with: range)
             spans += "<tspan \(style) \(Self.paint("fill", colour))>\(Self.escaped(string))</tspan>"
         }
-        elements.append("<text x=\"\(Self.number(point.x + size.width / 2))\" y=\"\(Self.number(baseline))\" "
-                        + "text-anchor=\"middle\" xml:space=\"preserve\">\(spans)</text>")
+        let x = centred ? point.x + size.width / 2 : point.x
+        elements.append("<text x=\"\(Self.number(x))\" y=\"\(Self.number(baseline))\" "
+                        + "text-anchor=\"\(centred ? "middle" : "start")\" xml:space=\"preserve\">\(spans)</text>")
     }
 
     /// The whole document, `size` points, with a title and a description (where it comes from).
@@ -164,6 +196,55 @@ final class SVGTreeCanvas: TreeCanvas {
 
 private extension CGFloat {
     func clamped(_ low: CGFloat, _ high: CGFloat) -> CGFloat { Swift.min(Swift.max(self, low), high) }
+}
+
+/// A drawing with where it comes from above it (Export's "Include source information"), laid out as the extended
+/// context window's header shows it (`AnalysisSourceHeaderView`): each line 11 pt in the header's grey, 2 pt apart,
+/// left-aligned with the drawing, 10 pt above the drawing's own frame.
+final class SourcedTreeDrawing: NSView, TreeDrawing {
+    let drawing: any TreeDrawing
+    private let lines: [NSAttributedString]
+    /// The drawing's own margin (`SentenceArcsView.margin`, `SentenceTreeView.margin`), which the lines line up with.
+    private static let margin: CGFloat = 10
+    /// As the window's header: the font, the lines' spacing, the gap under them.
+    static let font = NSFont.systemFont(ofSize: 11)
+    /// The header's grey as it looks: a label in the secondary label colour (black at 50%) draws as dark as an opaque
+    /// grey of 0.32 on white (measured, 2026-12-03), darker than the same colour in drawn text (0.5), so a picture
+    /// would look paler than the window. Fixed: the picture is always light.
+    static let colour = NSColor(srgbRed: 0.32, green: 0.32, blue: 0.32, alpha: 1)
+    private static let lineSpacing: CGFloat = 2
+    private static let gap: CGFloat = 10
+    /// A line's height (a label's, as in the header), and where the drawing starts.
+    private let lineHeight: CGFloat
+    private let drawingTop: CGFloat
+
+    override var isFlipped: Bool { true }
+
+    init(_ drawing: any TreeDrawing, source: [AnalysisSource.Line]) {
+        self.drawing = drawing
+        let attributes: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: Self.colour]
+        lines = source.map { NSAttributedString(string: $0.text, attributes: attributes) }
+        let label = NSTextField(labelWithString: "Corpus")
+        label.font = Self.font
+        lineHeight = ceil(label.fittingSize.height)
+        let block = CGFloat(lines.count) * lineHeight + CGFloat(max(lines.count - 1, 0)) * Self.lineSpacing
+        drawingTop = lines.isEmpty ? 0 : Self.margin + block + Self.gap
+        let width = max(drawing.bounds.width, (lines.map { ceil($0.size().width) }.max() ?? 0) + 2 * Self.margin)
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: drawingTop + drawing.bounds.height))
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func draw(_ dirtyRect: NSRect) {
+        render(on: AppKitTreeCanvas())
+    }
+
+    func render(on canvas: TreeCanvas) {
+        for (index, line) in lines.enumerated() {
+            canvas.drawLeft(line, at: NSPoint(x: Self.margin, y: Self.margin + CGFloat(index) * (lineHeight + Self.lineSpacing)))
+        }
+        canvas.translated(by: NSPoint(x: 0, y: drawingTop)) { drawing.render(on: canvas) }
+    }
 }
 
 /// A drawing as a file: PDF (vector, the text as text), PNG (twice the points, on white) or SVG. Always in the light

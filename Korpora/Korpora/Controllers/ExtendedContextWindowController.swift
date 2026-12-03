@@ -450,7 +450,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     /// File > Export… (`ResultsExporting`). The text: the passage as plain text, RTF or Word, the match and its nodes
     /// in their colours (not in plain text), after where it comes from; RTF and Word also carry that in their own
     /// properties. The arcs or the tree: the sentence showing as PDF, PNG or SVG (docs/trees.md, step 4), in the light
-    /// appearance.
+    /// appearance, the source lines above it when chosen (`SourcedTreeDrawing`; in SVG also its `<desc>`).
     @objc func exportResults(_ sender: Any?) {
         let window = view.window
         let lines = sourceLines
@@ -462,7 +462,9 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
                         formatDefaultsKey: drawing != nil ? "ExportDrawingFormat" : "ExportTextFormat") { choice in
             let source = choice.includeSource ? lines : []
             do {
-                if let drawing {
+                if var drawing {
+                    // Where it comes from, in the picture (as in the passage's Word file).
+                    if !source.isEmpty { drawing = SourcedTreeDrawing(drawing, source: source) }
                     let data: Data?
                     switch choice.format {
                     case .pdf: data = TreeDrawingExport.pdf(drawing)

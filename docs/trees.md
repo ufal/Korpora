@@ -340,8 +340,11 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 - File > Export… in the extended context window: the text as before (plain, RTF, Word); the Arcs or the Tree as PDF (vector,
   text as text), PNG (2x, on white) or SVG, the sentence showing, as printing does. CoNLL-U export was built and then dropped
   (the user, 2026-12-03). Pictures are always in the light appearance; nothing picked or hovered and no sentence strip in them
-  (`drawingCopy()`, shared with Print, which now prints in the light appearance too). The source lines: the SVG's `<desc>`
-  and the file's Finder metadata, as other exports do.
+  (`drawingCopy()`, shared with Print, which now prints in the light appearance too). With "Include source information" the source
+  lines stand in the picture above the drawing, laid out as the window's header shows them (11 pt, the header's grey
+  as a label draws it, an opaque 0.32, not the 50% black that drawn text in the same colour would give, 2 pt apart, left-aligned with the drawing, 10 pt above it; `SourcedTreeDrawing`; the user, 2026-12-03; the first
+  build had them only in the SVG's hidden `<desc>` and the Finder metadata, so a PDF or PNG looked the same either way); in SVG they are also its `<desc>`. The file's Finder metadata has them either
+  way, as other exports do.
 - The Tree view's sentence strip (js-treex-view's): the sentence in a line above the tree (over its middle; the tree under the
   sentence's middle when the sentence is wider), the matched words in their colours, spaces as the corpus has them. Hovering a
   word there or a node marks both. Clicking a word there picks its node (the inspector shows it) and a ring grows from the node
