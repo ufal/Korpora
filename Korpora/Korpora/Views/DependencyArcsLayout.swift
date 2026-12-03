@@ -40,16 +40,17 @@ struct DependencyArcsLayout: Equatable {
     }
 
     /// `widths`: each word's width; `heads`: each word's head (an index into the same list), nil for a root; `gap`: the
-    /// space between words; `anchorSpacing`: the most room between two arc ends on one word.
-    init(widths: [Double], heads: [Int?], gap: Double = 12, anchorSpacing: Double = 6) {
+    /// space between words, or `gaps[i]` after word `i` where given (wider where a label needs the room);
+    /// `anchorSpacing`: the most room between two arc ends on one word.
+    init(widths: [Double], heads: [Int?], gap: Double = 12, gaps: [Double] = [], anchorSpacing: Double = 6) {
         precondition(widths.count == heads.count, "a head for every word")
         self.widths = widths
         var x = 0.0
-        wordX = widths.map { width in
-            defer { x += width + gap }
+        wordX = widths.enumerated().map { index, width in
+            defer { x += width + (gaps.indices.contains(index) ? gaps[index] : gap) }
             return x
         }
-        width = max(x - gap, 0)
+        width = widths.isEmpty ? 0 : wordX[widths.count - 1] + widths[widths.count - 1]
 
         // Levels, shortest spans first.
         var arcs: [Arc] = heads.enumerated().compactMap { dependent, head in

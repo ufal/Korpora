@@ -29,6 +29,14 @@ struct ConcordanceRow {
 /// How "Extended Context…" (Phase 6.6) presents a hit's wider context - a
 /// global preference (`AppSettings.extendedContextDisplayMode`), not a
 /// per-document one, since it's purely about presentation, not data.
+/// What an expanded concordance line shows under it (Settings > Concordance; docs/trees.md, "Arcs as the line's
+/// expansion"): its extended context, or its sentence's dependency arcs (a corpus with dependencies only; double-click
+/// then opens the extended context in its window).
+enum LineExpansion: String, Codable {
+    case extendedContext
+    case dependencyArcs
+}
+
 enum ExtendedContextDisplayMode: String, Codable {
     /// An independent, non-modal window
     /// (`ExtendedContextWindowController`) - the original 6.6 behavior
@@ -87,6 +95,8 @@ final class ConcordanceDocument: NSDocument {
     private(set) var textAttribute = "form"
     /// The corpus's token attributes, for menus (sorting, display). Read when a search runs.
     private(set) var attributeNames: [String] = []
+    /// Whether the corpus has dependency trees (docs/trees.md).
+    private(set) var hasDependencies = false
     /// The region attribute that holds the language of the text around a hit (`text.langcode`, `doc.langcode`, ...),
     /// when the corpus has one: UD's comes from the file names. Read when a search runs.
     private(set) var languageAttribute: String?
@@ -817,6 +827,7 @@ final class ConcordanceDocument: NSDocument {
                 languageAttribute = LineLanguage.languageAttribute(in: info.structures)
                 treebankAttribute = LineLanguage.treebankAttribute(in: info.structures)
                 attributeNames = info.attributes
+                hasDependencies = info.hasDependencies
                 if !info.attributes.contains(kwicAttr) { kwicAttr = info.defaultAttribute }
                 attributeDisplay = attributeDisplay.keeping(info.attributes.contains)
                 let kwicAttr = kwicAttr
@@ -942,6 +953,14 @@ final class ConcordanceDocument: NSDocument {
         guard let liveConcordance else { throw AnalysisError.noResultsYet }
         guard rowID >= 0, rowID < rowCount else { return [] }
         return try await liveConcordance.structureInfo(forViewRow: viewIndex(forRow: rowID))
+    }
+
+    /// The dependency trees of one hit's sentence (more than one when the hit crosses a sentence boundary), every word
+    /// with all the corpus's attributes (docs/trees.md).
+    func sentenceTrees(at rowID: Int) async throws -> [SentenceTree] {
+        guard let liveConcordance else { throw AnalysisError.noResultsYet }
+        guard rowID >= 0, rowID < rowCount else { throw AnalysisError.noResultsYet }
+        return try await liveConcordance.sentenceTrees(forViewRow: viewIndex(forRow: rowID), attributes: attributeNames)
     }
 
     /// One hit's match plus much wider surrounding context than its table row shows

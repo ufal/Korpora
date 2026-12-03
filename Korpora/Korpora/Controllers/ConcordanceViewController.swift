@@ -53,6 +53,11 @@ final class ConcordanceViewController: NSViewController {
     // so the one-at-a-time default is preserved exactly.
     private var expandedRowIDs: Set<Int> = []
     private var expandedContexts: [Int: ConcordanceDocument.ExtendedContextText] = [:]
+    /// Rows expanded to show their sentence's dependency arcs instead (`AppSettings.lineExpansion`, docs/trees.md):
+    /// an expanded row is in exactly one of `expandedContexts` and this. Its line stays as it is, the arcs go below.
+    private var expandedTrees: [Int: [SentenceTree]] = [:]
+    /// The setting the open expansions were made under: when it changes they are closed.
+    private var expansionMode = AppSettings.shared.lineExpansion
 
     /// Governs both presentations - see `AppSettings
     /// .allowMultipleExtendedContexts`. Read fresh rather than cached, so
@@ -60,6 +65,11 @@ final class ConcordanceViewController: NSViewController {
     /// without needing a `settingsDidChange` hook.
     private var allowsMultipleExtendedContexts: Bool {
         AppSettings.shared.allowMultipleExtendedContexts
+    }
+
+    /// Whether expanding a line shows its dependency arcs: the setting asks for them and the corpus has trees.
+    private var expansionShowsArcs: Bool {
+        AppSettings.shared.lineExpansion == .dependencyArcs && document.hasDependencies
     }
 
     weak var windowController: ConcordanceWindowController?
@@ -212,6 +222,10 @@ final class ConcordanceViewController: NSViewController {
         // permits (and which nothing would then bring back into line).
         updateDisclosureColumn()
         if !allowsMultipleExtendedContexts, expandedRowIDs.count > 1 {
+            collapseAllExpansions()
+        }
+        if AppSettings.shared.lineExpansion != expansionMode {
+            expansionMode = AppSettings.shared.lineExpansion
             collapseAllExpansions()
         }
         tableView.reloadData()
@@ -740,7 +754,7 @@ final class ConcordanceViewController: NSViewController {
         disclosure.minWidth = 18
         disclosure.maxWidth = 18
         disclosure.resizingMask = []
-        disclosure.isHidden = !allowsMultipleExtendedContexts
+        disclosure.isHidden = !allowsMultipleExtendedContexts && !expansionShowsArcs
 
         let group = NSTableColumn(identifier: .init(Column.group.rawValue))
         group.title = ""
@@ -844,7 +858,8 @@ final class ConcordanceViewController: NSViewController {
     private func updateDisclosureColumn() {
         guard let column = tableView.tableColumns.first(
             where: { $0.identifier.rawValue == Column.disclosure.rawValue }) else { return }
-        column.isHidden = !allowsMultipleExtendedContexts
+        // With arcs, the triangle is the way to open them (double-click is the extended context's).
+        column.isHidden = !allowsMultipleExtendedContexts && !expansionShowsArcs
     }
 
     /// The line-group column is an empty strip until a line is put in a group, so it is shown only while the
@@ -927,12 +942,31 @@ final class ConcordanceViewController: NSViewController {
         // right rather than covering them, so they keep their content -
         // that's the whole point, since a covered disclosure triangle
         // couldn't be clicked to collapse the row again.
-        if expandedRowIDs.contains(rowID), let kind, !Self.leadingMetadataColumns.contains(kind) {
+        if expandedContexts[rowID] != nil, let kind, !Self.leadingMetadataColumns.contains(kind) {
             return NSView()
         }
         if kind == .disclosure {
             return makeDisclosureCell(rowID: rowID)
         }
+        // A row with its arcs open keeps its line at the top, one row high; the arcs are below (`applyOverlay`).
+        if expandedTrees[rowID] != nil {
+            let cell = makeLineCell(for: column, rowID: rowID, kind: kind)
+            let container = NSView()
+            cell.translatesAutoresizingMaskIntoConstraints = false
+            container.addSubview(cell)
+            NSLayoutConstraint.activate([
+                cell.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                cell.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+                cell.topAnchor.constraint(equalTo: container.topAnchor),
+                cell.heightAnchor.constraint(equalToConstant: tableView.rowHeight),
+            ])
+            return container
+        }
+        return makeLineCell(for: column, rowID: rowID, kind: kind)
+    }
+
+    /// The cell of a line's column as the table shows it.
+    private func makeLineCell(for column: NSTableColumn?, rowID: Int, kind: Column?) -> NSView {
         // Not read from the engine yet (it is being fetched: `rowsArrived` redraws it).
         guard let row = document.row(at: rowID) else { return NSView() }
         let cell = KWICCellView()
@@ -999,7 +1033,7 @@ final class ConcordanceViewController: NSViewController {
         button.state = expandedRowIDs.contains(rowID) ? .on : .off
         button.target = self
         button.action = #selector(disclosureToggled(_:))
-        button.setAccessibilityLabel("Extended context")
+        button.setAccessibilityLabel(expansionShowsArcs ? "Dependency arcs" : "Extended context")
         let container = NSView()
         button.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(button)
@@ -1007,7 +1041,9 @@ final class ConcordanceViewController: NSViewController {
         // whole wrapped paragraph - centering there would strand the
         // triangle halfway down a tall row, far from the line it belongs
         // to. A collapsed row is one line tall, so centering is right.
-        let vertical = expandedRowIDs.contains(rowID)
+        let vertical = expandedTrees[rowID] != nil
+            ? button.centerYAnchor.constraint(equalTo: container.topAnchor, constant: tableView.rowHeight / 2)
+            : expandedRowIDs.contains(rowID)
             ? button.topAnchor.constraint(equalTo: container.topAnchor, constant: 2)
             : button.centerYAnchor.constraint(equalTo: container.centerYAnchor)
         NSLayoutConstraint.activate([
@@ -1018,7 +1054,46 @@ final class ConcordanceViewController: NSViewController {
     }
 
     @objc private func disclosureToggled(_ sender: NSButton) {
-        toggleInlineExtendedContext(for: sender.tag)
+        if expansionShowsArcs {
+            toggleArcs(for: sender.tag)
+        } else {
+            toggleInlineExtendedContext(for: sender.tag)
+        }
+    }
+
+    /// Opens or closes the dependency arcs under `row` (docs/trees.md, "Arcs as the line's expansion"); several at
+    /// once by the same rule as the inline extended context.
+    private func toggleArcs(for row: Int) {
+        guard row >= 0, row < document.rowCount else { return }
+        if expandedRowIDs.contains(row) {
+            expandedRowIDs.remove(row)
+            expandedTrees[row] = nil
+            expandedContexts[row] = nil
+            applyExpansionChange(affected: [row])
+            return
+        }
+        Task { @MainActor in
+            do {
+                let trees = try await document.sentenceTrees(at: row)
+                guard row >= 0, row < document.rowCount, !trees.isEmpty else { return }
+                var changed = [row]
+                if !allowsMultipleExtendedContexts {
+                    changed.append(contentsOf: expandedRowIDs.filter { $0 != row })
+                    expandedRowIDs.removeAll()
+                    expandedContexts.removeAll()
+                    expandedTrees.removeAll()
+                }
+                expandedRowIDs.insert(row)
+                expandedTrees[row] = trees
+                applyExpansionChange(affected: changed)
+            } catch {
+                self.showErrorAlert(error)
+            }
+        }
+    }
+
+    @objc private func toggleArcsOfClickedRow(_ sender: Any?) {
+        toggleArcs(for: tableView.clickedRow)
     }
 
     /// Toggles the inline "Extended Context" expansion for `row` - see
@@ -1035,6 +1110,7 @@ final class ConcordanceViewController: NSViewController {
         if expandedRowIDs.contains(row) {
             expandedRowIDs.remove(row)
             expandedContexts[row] = nil
+            expandedTrees[row] = nil
             applyExpansionChange(affected: [row])
             return
         }
@@ -1050,6 +1126,7 @@ final class ConcordanceViewController: NSViewController {
                     changed.append(contentsOf: expandedRowIDs.filter { $0 != row })
                     expandedRowIDs.removeAll()
                     expandedContexts.removeAll()
+                    expandedTrees.removeAll()
                 }
                 expandedRowIDs.insert(row)
                 expandedContexts[row] = context
@@ -1070,6 +1147,7 @@ final class ConcordanceViewController: NSViewController {
         let previously = Array(expandedRowIDs)
         expandedRowIDs.removeAll()
         expandedContexts.removeAll()
+        expandedTrees.removeAll()
         for row in previously {
             guard let rowView = tableView.rowView(atRow: row, makeIfNecessary: false) else { continue }
             applyOverlay(to: rowView, row: row)
@@ -1109,6 +1187,7 @@ final class ConcordanceViewController: NSViewController {
     /// to resolve correctly. Keying every branch off `expandedContexts[row]`
     /// (never off remembered per-view state) is what makes that safe.
     private func applyOverlay(to rowView: NSTableRowView, row: Int) {
+        applyArcsOverlay(to: rowView, row: row)
         let existing = rowView.subviews.compactMap { $0 as? ExtendedContextOverlayField }.first
         guard expandedRowIDs.contains(row), let context = expandedContexts[row] else {
             existing?.removeFromSuperview()
@@ -1122,6 +1201,40 @@ final class ConcordanceViewController: NSViewController {
         // attribute column can be shown/hidden or dragged wider at any
         // time, and a recycled overlay carries the previous row's inset.
         overlay.leadingInset?.constant = overlayLeadingInset()
+    }
+
+    /// The dependency arcs under a row whose arcs are open (`expandedTrees`), in a scroll view as wide as the line
+    /// right of the metadata columns, scrolling sideways for a long sentence; removed from any other row view (a
+    /// recycled one may carry another row's).
+    private func applyArcsOverlay(to rowView: NSTableRowView, row: Int) {
+        let existing = rowView.subviews.compactMap { $0 as? DependencyArcsOverlay }.first
+        guard expandedRowIDs.contains(row), let trees = expandedTrees[row] else {
+            existing?.removeFromSuperview()
+            return
+        }
+        let overlay = existing ?? makeArcsOverlay(in: rowView)
+        overlay.arcs.language = document.row(at: row)?.language ?? document.typography.language
+        overlay.arcs.colourNodes = !nodeNamesForColouring().isEmpty
+        overlay.arcs.trees = trees
+        overlay.arcs.frame.size = overlay.arcs.intrinsicContentSize
+        overlay.leadingInset?.constant = overlayLeadingInset()
+        overlay.topInset?.constant = tableView.rowHeight
+    }
+
+    private func makeArcsOverlay(in rowView: NSTableRowView) -> DependencyArcsOverlay {
+        let overlay = DependencyArcsOverlay()
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        rowView.addSubview(overlay)
+        let leading = overlay.leadingAnchor.constraint(equalTo: rowView.leadingAnchor, constant: overlayLeadingInset())
+        let top = overlay.topAnchor.constraint(equalTo: rowView.topAnchor, constant: tableView.rowHeight)
+        overlay.leadingInset = leading
+        overlay.topInset = top
+        NSLayoutConstraint.activate([
+            leading, top,
+            overlay.trailingAnchor.constraint(equalTo: rowView.trailingAnchor, constant: -8),
+            overlay.bottomAnchor.constraint(equalTo: rowView.bottomAnchor, constant: -2),
+        ])
+        return overlay
     }
 
     /// Where the inline paragraph starts, measured from the row view's
@@ -1207,6 +1320,8 @@ final class ConcordanceViewController: NSViewController {
         if animated {
             collapseAllExpansions()
         }
+        // Whether the corpus has trees is known once the search has run.
+        updateDisclosureColumn()
         statusLabel.stringValue = document.status
         cancelHintLabel.isHidden = !document.isSearching
         // Rows are read from the engine a window at a time (`ConcordanceDocument.row(at:)`), so the table
@@ -1284,7 +1399,8 @@ final class ConcordanceViewController: NSViewController {
     @objc private func showExtendedContext(_ sender: Any) {
         let row = tableView.clickedRow
         guard row >= 0, row < document.rowCount else { return }
-        guard AppSettings.shared.extendedContextDisplayMode == .inline else {
+        // With the arcs as the line's expansion, the extended context is always the window's.
+        guard AppSettings.shared.extendedContextDisplayMode == .inline, !expansionShowsArcs else {
             Task { @MainActor in
                 do {
                     let text = try await document.extendedContext(at: row)
@@ -1355,6 +1471,12 @@ extension ConcordanceViewController: NSTableViewDelegate {
     /// structural attribute column showing would be measured wider than
     /// the paragraph actually gets to be, and come out too short.
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+        if expandedRowIDs.contains(row), let trees = expandedTrees[row] {
+            let language = document.row(at: row)?.language ?? document.typography.language
+            // The arcs, and room for a horizontal scroller should the sentence be wider than the line.
+            return tableView.rowHeight + SentenceArcsView.height(for: trees, language: language) + 2 + NSScroller.scrollerWidth(
+                for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle) * (NSScroller.preferredScrollerStyle == .legacy ? 1 : 0)
+        }
         guard expandedRowIDs.contains(row), let context = expandedContexts[row] else {
             return tableView.rowHeight
         }
@@ -1386,6 +1508,25 @@ extension ConcordanceViewController: NSTableViewDelegate {
 /// attribute column appears, disappears, or is resized.
 private final class ExtendedContextOverlayField: NSTextField {
     var leadingInset: NSLayoutConstraint?
+}
+
+/// The dependency arcs under a row (`applyArcsOverlay`): a scroll view that scrolls a long sentence sideways, found
+/// among a recycled row view's subviews by its class, as the extended-context overlay is.
+private final class DependencyArcsOverlay: NSScrollView {
+    let arcs = SentenceArcsView()
+    var leadingInset: NSLayoutConstraint?
+    var topInset: NSLayoutConstraint?
+
+    init() {
+        super.init(frame: .zero)
+        drawsBackground = false
+        hasHorizontalScroller = true
+        hasVerticalScroller = false
+        autohidesScrollers = true
+        documentView = arcs
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
 extension ConcordanceViewController: NSMenuDelegate {
@@ -1423,6 +1564,13 @@ extension ConcordanceViewController: NSMenuDelegate {
             title: "Extended Context…", action: #selector(showExtendedContext(_:)), keyEquivalent: "")
         extendedContextItem.target = self
         menu.addItem(extendedContextItem)
+        if expansionShowsArcs {
+            let arcsItem = NSMenuItem(
+                title: expandedTrees[tableView.clickedRow] != nil ? "Hide Dependency Arcs" : "Show Dependency Arcs",
+                action: #selector(toggleArcsOfClickedRow(_:)), keyEquivalent: "")
+            arcsItem.target = self
+            menu.addItem(arcsItem)
+        }
     }
 }
 

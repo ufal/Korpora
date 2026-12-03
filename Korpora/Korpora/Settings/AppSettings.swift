@@ -53,6 +53,7 @@ final class AppSettings {
         static let usesAlternatingRowBackground = "usesAlternatingRowBackground"
         static let extendedContextDisplayMode = "extendedContextDisplayMode"
         static let allowMultipleExtendedContexts = "allowMultipleExtendedContexts"
+        static let lineExpansion = "lineExpansion"
         static let coloursQueryNodes = "coloursQueryNodes"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
@@ -263,6 +264,15 @@ final class AppSettings {
     /// How "Extended Context…" presents itself - see
     /// `ExtendedContextDisplayMode`. Defaults to `.sheet`, the original
     /// 6.6 behavior.
+    /// What an expanded line shows: its extended context (the default, as before) or its dependency arcs.
+    var lineExpansion: LineExpansion {
+        get { defaults.string(forKey: Key.lineExpansion).flatMap(LineExpansion.init(rawValue:)) ?? .extendedContext }
+        set {
+            defaults.set(newValue.rawValue, forKey: Key.lineExpansion)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
     var extendedContextDisplayMode: ExtendedContextDisplayMode {
         get {
             defaults.string(forKey: Key.extendedContextDisplayMode)

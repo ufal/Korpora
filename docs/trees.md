@@ -210,3 +210,23 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   shortest span up (1 + the highest overlapping arc already placed, a shared end is not an overlap), so nested arcs nest, crossing
   ones differ; arc ends spread on a word (leftward ones on its left half, rightward on its right, the longer outside, clear of a
   root's arrow); the roots with their arrow's x. Tests: `DependencyArcsLayoutTests` (7).
+
+**Step 2 (2026-12-03): the arcs under an expanded concordance line.**
+- Settings > Concordance, "Expanding a line shows: Extended context | Dependency arcs" (`AppSettings.lineExpansion`,
+  `LineExpansion`; the extended context by default, as before). Arcs apply only to a corpus with dependencies
+  (`ConcordanceDocument.hasDependencies`); otherwise an expansion is the extended context as it was.
+- With arcs: the disclosure column is shown (also without "Allow several at once"; that setting still decides whether opening one
+  closes the others); the triangle, or "Show Dependency Arcs" in the row's menu, opens the arcs below the line, whose cells stay at the
+  top, one row high; double-click (and "Extended Context...") opens the extended context in its window. Changing the setting closes
+  the open expansions. `ConcordanceViewController`: `expandedTrees`, `toggleArcs`, `applyArcsOverlay` (`DependencyArcsOverlay`, a
+  scroll view that scrolls a long sentence sideways, found in a recycled row view by its class like the extended-context overlay).
+- `SentenceArcsView`: the words in the script fonts (`KWICCellView.styledText`), matched ones bold in the match colour or their
+  node's colour, `upos` small under each word, arcs with rounded corners and the relation in a gap of the line, an arrowhead at the
+  dependent, an arc between two matched words in the match colour, the root's arrow with its label from one level above. A label
+  wider than its arc widens the gap after the arc's left word (a few rounds of layout). Several sentences side by side. An invalid
+  tree: its words and "This sentence's parse tree is invalid." with the reason, no arcs. Tooltips on the words: form; lemma, upos,
+  relation and the head; feats.
+- Tests: `DependencyArcsExpansionTests` (the view's size, a broken tree, and in a real window: the triangle shown, the row growing
+  with the arcs of the right sentence below its line, closing again; with the extended context chosen nothing changes).
+- Seen as rendered images (a non-projective sentence, a broken one), light and dark: not yet in the running app. Known: a label
+  can sit on a vertical line that passes through it (no background behind labels, since a selected row's colour would show it).
