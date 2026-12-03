@@ -7,6 +7,8 @@ import Cocoa
 final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
     let arcStyleControl = NSSegmentedControl(labels: ArcStyle.allCases.map(\.title), trackingMode: .selectOne,
                                              target: nil, action: nil)
+    let opensOnControl = NSSegmentedControl(labels: ["Text", "Arcs", "Tree"], trackingMode: .selectOne,
+                                            target: nil, action: nil)
     let cornerSlider = NSSlider(value: 0, minValue: 0, maxValue: AppSettings.maximumArcCornerRadius, target: nil, action: nil)
     private let cornerValueLabel = NSTextField(labelWithString: "")
     let arcLabelsField = NSTextField(string: "")
@@ -16,7 +18,14 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
     private static let colorTitles = ["Words", "Labels", "Relations", "Edges", "Nodes"]
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 336))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 368))
+
+        let opensOnLabel = NSTextField(labelWithString: "Extended context opens on:")
+        opensOnControl.segmentStyle = .texturedRounded
+        opensOnControl.target = self
+        opensOnControl.action = #selector(opensOnChanged)
+        opensOnControl.toolTip = "What the extended context window shows when you double-click a line in a corpus with "
+            + "dependencies: the passage, the arcs or the tree. Its header switches between them."
 
         let styleLabel = NSTextField(labelWithString: "Arc style:")
         arcStyleControl.segmentStyle = .texturedRounded
@@ -81,7 +90,7 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         colorHint.font = .systemFont(ofSize: 11)
         colorHint.textColor = .secondaryLabelColor
 
-        let views: [NSView] = [styleLabel, arcStyleControl, cornerLabel, cornerSlider, cornerValueLabel, underTitle, arcLabel, arcLabelsField, treeLabel, treeLabelsField,
+        let views: [NSView] = [opensOnLabel, opensOnControl, styleLabel, arcStyleControl, cornerLabel, cornerSlider, cornerValueLabel, underTitle, arcLabel, arcLabelsField, treeLabel, treeLabelsField,
                                hint, colorsTitle, colorStack, defaultsButton, colorHint]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -89,7 +98,12 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         }
 
         NSLayoutConstraint.activate([
-            styleLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 24),
+            opensOnLabel.topAnchor.constraint(equalTo: root.topAnchor, constant: 24),
+            opensOnLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
+            opensOnControl.centerYAnchor.constraint(equalTo: opensOnLabel.centerYAnchor),
+            opensOnControl.leadingAnchor.constraint(equalTo: opensOnLabel.trailingAnchor, constant: 8),
+
+            styleLabel.topAnchor.constraint(equalTo: opensOnLabel.bottomAnchor, constant: 18),
             styleLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
             arcStyleControl.centerYAnchor.constraint(equalTo: styleLabel.centerYAnchor),
             arcStyleControl.leadingAnchor.constraint(equalTo: styleLabel.trailingAnchor, constant: 8),
@@ -132,12 +146,13 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         update()
         // A form: nothing here can use extra room, so it stays centered.
         view = SettingsLayout.centeredRoot(around: root, width: 460)
-        preferredContentSize = NSSize(width: 460, height: 376)
+        preferredContentSize = NSSize(width: 460, height: 408)
     }
 
     /// The controls from the settings.
     private func update() {
         let settings = AppSettings.shared
+        opensOnControl.selectedSegment = settings.extendedContextOpensOn.rawValue
         arcStyleControl.selectedSegment = ArcStyle.allCases.firstIndex(of: settings.arcStyle) ?? 0
         cornerSlider.doubleValue = settings.arcCornerRadius
         updateCorner()
@@ -146,6 +161,10 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         let colours = [settings.treeWordColor, settings.treeLabelColor, settings.treeRelationColor, settings.treeEdgeColor,
                        settings.treeNodeColor]
         for (well, colour) in zip(colorWells, colours) { well.color = colour }
+    }
+
+    @objc private func opensOnChanged() {
+        AppSettings.shared.extendedContextOpensOn = ExtendedContextDisplay(rawValue: opensOnControl.selectedSegment) ?? .text
     }
 
     @objc private func arcStyleChanged() {

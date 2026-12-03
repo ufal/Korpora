@@ -63,6 +63,7 @@ final class AppSettings {
         static let lineExpansion = "lineExpansion"
         static let arcStyle = "arcStyle"
         static let arcCornerRadius = "arcCornerRadius"
+        static let extendedContextOpensOn = "extendedContextOpensOn"
         static let coloursQueryNodes = "coloursQueryNodes"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
@@ -287,6 +288,16 @@ final class AppSettings {
         get { defaults.string(forKey: Key.arcStyle).flatMap(ArcStyle.init(rawValue:)) ?? .round }
         set {
             defaults.set(newValue.rawValue, forKey: Key.arcStyle)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
+    /// What the extended context window shows when it opens on a line (docs/trees.md): the passage, the arcs or the tree.
+    /// Only in a corpus with dependencies; elsewhere it is the passage. View > Show Tree opens on the tree whatever this is.
+    var extendedContextOpensOn: ExtendedContextDisplay {
+        get { ExtendedContextDisplay(rawValue: defaults.integer(forKey: Key.extendedContextOpensOn)) ?? .text }
+        set {
+            defaults.set(newValue.rawValue, forKey: Key.extendedContextOpensOn)
             NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         }
     }

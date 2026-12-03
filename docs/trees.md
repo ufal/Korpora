@@ -316,3 +316,16 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   `ExtendedContextWindowTests` (the sentence of the first match, stepping, the steps hidden for one sentence and for the text).
 - A test fix on the way: `LineGroupColumnTests` waited a fixed 200 ms for the in-place line-group update, which lost the race
   under the load of the whole run (2 failures in 3 runs); it now awaits the update (`ConcordanceDocument.replayFinished`).
+
+**Step 3b (2026-12-03): what the window opens on; the window fits what it shows.**
+- Settings > Trees, "Extended context opens on: Text | Arcs | Tree" (`AppSettings.extendedContextOpensOn`, Text by default):
+  what a double-click (or the row menu) opens the window on, in a corpus with dependencies; elsewhere it is the text. View >
+  Show Tree opens on the tree whatever it says. The window is switched before it is shown, so it doesn't flash the text first.
+- The window is sized to what it shows (`ExtendedContextDetailViewController.fittingContentSize`/`fitWindow`): 20 pt from the
+  window's edges (the HIG's margin), a drawing with 12 pt of room around it in its frame, a passage set at most 640 pt wide
+  (about 80 characters, for reading) and as tall as it runs; wide enough for the header's line, with the inspector beside the
+  drawing when a word is picked; at least 360 x 150, and no bigger than the screen (it then scrolls). It fits when it opens,
+  on the header's switch, on a sentence step and when the inspector comes or goes, keeping its top left corner (on screen),
+  animated once it is visible. It still resizes freely; the next change fits it again.
+- Tests: `ExtendedContextWindowTests` (a passage seen whole with little room left, a long one at the reading width, the
+  arcs and the tree seen whole with the padding, the setting), `SettingsWindowTests` (the pane's new height).

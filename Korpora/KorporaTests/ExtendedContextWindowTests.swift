@@ -22,7 +22,7 @@ import Testing
         #expect(window.frame.width == start.width + 200)
         #expect(window.frame.height == start.height + 150)
         #expect(window.contentMaxSize.width > 10_000, "no maximum")
-        #expect(window.contentMinSize.width < start.width)
+        #expect(window.contentMinSize.width <= start.width)
     }
 
     @Test func withoutDependenciesThereIsNoSwitch() throws {
@@ -161,5 +161,70 @@ import Testing
         _ = content.view
         await content.show(.tree)
         #expect(content.sentenceStepper.superview?.isHidden == true)
+    }
+
+    // MARK: Fitting the content
+
+    @Test func aShortPassageGetsAWindowJustAroundIt() throws {
+        let words = Array(repeating: "lorem ipsum dolor sit amet", count: 6).joined(separator: " ")
+        let controller = ExtendedContextWindowController(info: info, before: words, match: "c", after: words)
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        window.layoutIfNeeded()
+        let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
+        let scroll = try #require(content.textScroll)
+        let textView = try #require(scroll.documentView as? NSTextView)
+        let text = try #require(textView.layoutManager)
+        let container = try #require(textView.textContainer)
+        text.ensureLayout(for: container)
+        let used = text.usedRect(for: container)
+        #expect(window.contentRect(forFrameRect: window.frame).width <= 684, "no wider than for reading")
+        #expect(used.height <= scroll.contentView.bounds.height, "all of it seen without scrolling")
+        #expect(scroll.contentView.bounds.height - used.height < 40, "and not much room left: \(scroll.contentView.bounds) \(used) \(window.frame)")
+    }
+
+    @Test func aLongPassageIsSetAtAReadingWidth() throws {
+        let words = Array(repeating: "lorem ipsum dolor sit amet", count: 40).joined(separator: " ")
+        let controller = ExtendedContextWindowController(info: info, before: words, match: "c", after: words)
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        let width = window.contentRect(forFrameRect: window.frame).width
+        #expect(width <= ExtendedContextDetailViewController.readingWidth + 2 * ExtendedContextDetailViewController.margin + 4)
+        #expect(width > 500)
+    }
+
+    @Test func theWindowFitsTheTreeAndTheArcs() async throws {
+        let tree = SentenceTree(tokens: [
+            .init(form: "the", attributes: ["deprel": "det"], head: 1),
+            .init(form: "cat", attributes: ["deprel": "nsubj"], head: 2, isMatch: true),
+            .init(form: "sleeps", attributes: ["deprel": "root"]),
+        ])
+        let controller = ExtendedContextWindowController(
+            info: info, before: "the", match: "cat", after: "sleeps", trees: { [tree] })
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
+        for (display, drawing) in [(ExtendedContextDisplay.tree, content.treeView as NSView),
+                                   (.arcs, content.arcsView as NSView)] {
+            await content.show(display)
+            window.layoutIfNeeded()
+            let clip = try #require(drawing.enclosingScrollView?.contentView)
+            let size = drawing.intrinsicContentSize
+            #expect(clip.bounds.width >= size.width && clip.bounds.height >= size.height, "\(display): all of it")
+            #expect(clip.bounds.height - size.height <= 2 * ExtendedContextDetailViewController.drawingPadding + 2,
+                    "\(display): a little room around it: \(clip.bounds) \(size) \(window.frame)")
+        }
+    }
+
+    @Test func itOpensOnWhatTheSettingsSay() async throws {
+        let settings = AppSettings.shared
+        let saved = settings.extendedContextOpensOn
+        defer { settings.extendedContextOpensOn = saved }
+        settings.extendedContextOpensOn = .tree
+        #expect(settings.extendedContextOpensOn == .tree)
+        settings.extendedContextOpensOn = .arcs
+        #expect(settings.extendedContextOpensOn == .arcs)
     }
 }

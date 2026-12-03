@@ -1425,7 +1425,8 @@ final class ConcordanceViewController: NSViewController {
     }
 
     /// The extended context window for a line, showing the passage or (a corpus with dependencies) a drawing.
-    private func openExtendedContextWindow(for row: Int, showing display: ExtendedContextDisplay = .text) {
+    /// `display` nil: as set in Settings > Trees (in a corpus with dependencies; else the text).
+    private func openExtendedContextWindow(for row: Int, showing display: ExtendedContextDisplay? = nil) {
         Task { @MainActor in
             do {
                 let text = try await document.extendedContext(at: row)
@@ -1446,10 +1447,12 @@ final class ConcordanceViewController: NSViewController {
                     source: document.analysisSource(), language: self.contextLanguage(text.all),
                     trees: document.hasDependencies ? { try await document.sentenceTrees(at: row) } : nil,
                     colourNodes: !self.nodeNamesForColouring().isEmpty)
-                show(controller)
-                if display != .text, let content = controller.contentViewController as? ExtendedContextDetailViewController {
-                    await content.show(display)
+                // What it shows, and its size for that, before it is seen.
+                let shown = document.hasDependencies ? display ?? AppSettings.shared.extendedContextOpensOn : .text
+                if let content = controller.contentViewController as? ExtendedContextDetailViewController {
+                    await content.show(shown)
                 }
+                show(controller)
             } catch {
                 self.showErrorAlert(error)
             }

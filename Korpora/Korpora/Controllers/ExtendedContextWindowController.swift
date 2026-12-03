@@ -25,9 +25,10 @@ final class ExtendedContextWindowController: NSWindowController {
         let window = NSWindow(contentViewController: viewController)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: trees == nil ? 520 : 640, height: 360))
-        window.contentMinSize = NSSize(width: 360, height: 200)
+        window.contentMinSize = NSSize(width: 360, height: 150)
         window.title = source?.title("Extended Context") ?? "Extended Context"
         self.init(window: window)
+        viewController.fitWindow()
         source?.onNameChange { [weak window] in window?.title = source?.title("Extended Context") ?? "Extended Context" }
     }
 }
@@ -62,17 +63,25 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     let displayControl = NSSegmentedControl(labels: ["Text", "Arcs", "Tree"], trackingMode: .selectOne,
                                             target: nil, action: nil)
     private(set) var display = ExtendedContextDisplay.text
-    private var textScroll: NSScrollView!
+    private(set) var textScroll: NSScrollView!
     let arcsView = SentenceArcsView()
     let treeView = SentenceTreeView()
     private var arcsScroll: NSScrollView!
     private var treeScroll: NSScrollView!
     private let messageLabel = NSTextField(wrappingLabelWithString: "")
     private var sentenceStack: NSStackView?
+    /// The source's lines at the top.
+    private var header: NSView?
     /// The picked word's attributes, beside the arcs or the tree while a word is picked in them.
     let inspector = TokenInspectorView()
     private var drawingTrailing: [NSLayoutConstraint] = []
     private static let inspectorWidth: CGFloat = 250
+    /// Between the window's edges and what is in it (the Human Interface Guidelines' 20 points).
+    static let margin: CGFloat = 20
+    /// Room around a drawing inside its frame, when the window fits it.
+    static let drawingPadding: CGFloat = 12
+    /// The widest a passage of text is set when the window fits it: about 80 characters, for reading.
+    static let readingWidth: CGFloat = 640
 
     init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String,
          matchNodes: [Int?], source: AnalysisSource?, language: String? = nil,
@@ -161,6 +170,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         self.sentenceStack = sentenceStack
         sentenceStack.isHidden = true
 
+        header = headerStack
         let views: [NSView] = [headerStack, displayControl, sentenceStack, scrollView, arcsScroll, treeScroll, messageLabel, inspector]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -168,27 +178,29 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         }
         headerStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
+        // The header's top line sets the height when the switch is the taller (no wrapping header).
+        let underHeader = scrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: 10)
+        underHeader.priority = .defaultHigh
+        let margin = Self.margin
         var constraints = [
-            headerStack.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
-            headerStack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
+            headerStack.topAnchor.constraint(equalTo: root.topAnchor, constant: margin),
+            headerStack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: margin),
             headerStack.trailingAnchor.constraint(lessThanOrEqualTo: sentenceStack.leadingAnchor, constant: -12),
             sentenceStack.centerYAnchor.constraint(equalTo: displayControl.centerYAnchor),
             sentenceStack.trailingAnchor.constraint(equalTo: displayControl.leadingAnchor, constant: -12),
-            displayControl.topAnchor.constraint(equalTo: root.topAnchor, constant: 14),
-            displayControl.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
+            displayControl.topAnchor.constraint(equalTo: root.topAnchor, constant: margin - 2),
+            displayControl.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -margin),
 
-            scrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: 10),
+            underHeader,
             scrollView.topAnchor.constraint(greaterThanOrEqualTo: displayControl.bottomAnchor, constant: 10),
-            scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
-            scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
-            scrollView.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -16),
+            scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: margin),
+            scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -margin),
+            scrollView.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -margin),
 
             messageLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
             messageLabel.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor, constant: 16),
             messageLabel.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: -16),
         ]
-        // The header's top line sets the height when the switch is the taller (no wrapping header).
-        constraints[5].priority = .defaultHigh
         for drawing in [arcsScroll!, treeScroll!] {
             let trailing = drawing.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor)
             drawingTrailing.append(trailing)
@@ -227,6 +239,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
 
     @objc private func stepSentence(_ sender: NSSegmentedControl) {
         showSentence(sentenceIndex + (sender.selectedSegment == 0 ? -1 : 1))
+        fitWindow()
     }
 
     /// A word picked in the arcs or the tree: picked in both, its attributes beside the drawing; nil lets it go.
@@ -242,8 +255,82 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     /// The inspector shows beside a drawing while a word is picked; the drawing gives it room.
     private func updateInspector() {
         let shown = display != .text && arcsView.selection != nil
+        let changed = inspector.isHidden == shown
+        defer { if changed { fitWindow() } }
         inspector.isHidden = !shown
         for constraint in drawingTrailing { constraint.constant = shown ? -(Self.inspectorWidth + 10) : 0 }
+    }
+
+    // MARK: Fitting the window
+
+    /// The size of the window's content that shows what it shows whole, with room around it (`margin` to the window's
+    /// edges, `drawingPadding` around a drawing; a passage set at most `readingWidth` wide), and no bigger than the
+    /// screen: the passage, the drawing and the inspector beside it, the header's line.
+    func fittingContentSize(screen: NSRect? = nil) -> NSSize {
+        view.layoutSubtreeIfNeeded()
+        // What is not the frame of the content: the header, the gaps, the margins.
+        let chromeHeight = view.bounds.height - textScroll.frame.height
+        var body: NSSize
+        switch display {
+        case .text:
+            body = Self.textSize(attributedText, maximumWidth: Self.readingWidth)
+        case .arcs, .tree:
+            let drawing = display == .arcs ? arcsView.intrinsicContentSize : treeView.intrinsicContentSize
+            body = messageLabel.isHidden
+                ? NSSize(width: drawing.width + 2 * Self.drawingPadding, height: drawing.height + 2 * Self.drawingPadding)
+                : NSSize(width: 360, height: 120)
+        }
+        let frame = NSScrollView.frameSize(forContentSize: body, horizontalScrollerClass: nil, verticalScrollerClass: nil,
+                                           borderType: .bezelBorder, controlSize: .regular, scrollerStyle: .overlay)
+        var width = frame.width + 2 * Self.margin
+        var height = chromeHeight + frame.height
+        if !inspector.isHidden {
+            width += Self.inspectorWidth + 10
+            height = max(height, chromeHeight + 260)
+        }
+        // The header's line: the source on the left, the sentence steps and the switch on the right.
+        var header = Self.margin + (self.header?.fittingSize.width ?? 0) + Self.margin
+        if let sentenceStack, !sentenceStack.isHidden { header += sentenceStack.fittingSize.width + 12 }
+        if !displayControl.isHidden { header += displayControl.fittingSize.width + 12 }
+        width = max(width, header, 360)
+        height = max(height, 150)
+        if let screen {
+            width = min(width, screen.width)
+            height = min(height, screen.height)
+        }
+        return NSSize(width: ceil(width), height: ceil(height))
+    }
+
+    /// The text view's size for `text` set at most `maximumWidth` wide (with the text view's insets and padding).
+    static func textSize(_ text: NSAttributedString, maximumWidth: CGFloat) -> NSSize {
+        let inset: CGFloat = 8, padding: CGFloat = 5
+        let natural = ceil(text.size().width) + 2 * (inset + padding) + 2
+        let width = min(natural, maximumWidth)
+        let storage = NSTextStorage(attributedString: text)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: NSSize(width: width - 2 * inset, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = padding
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        return NSSize(width: width, height: ceil(layout.usedRect(for: container).height) + 2 * inset + 1)
+    }
+
+    /// Sizes the window to `fittingContentSize`, its top left corner where it is (kept on the screen): when it opens,
+    /// and when what it shows changes (the text, the arcs, the tree, another sentence, the inspector).
+    func fitWindow() {
+        guard let window = view.window else { return }
+        let screen = window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame
+        let room = screen.map { window.contentRect(forFrameRect: $0).size }
+        let size = fittingContentSize(screen: room.map { NSRect(origin: .zero, size: $0) })
+        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)
+        if let screen {
+            frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - frame.width))
+            frame.origin.y = max(screen.minY, min(frame.minY, screen.maxY - frame.height))
+        }
+        guard frame != window.frame else { return }
+        window.setFrame(frame, display: true, animate: window.isVisible)
     }
 
     /// A drawing in a scroll view both ways, centred while it is narrower than the window.
@@ -294,6 +381,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         messageLabel.isHidden = chosen == .text || messageLabel.stringValue.isEmpty
         sentenceStack?.isHidden = chosen == .text || (trees?.count ?? 0) < 2
         updateInspector()
+        fitWindow()
         for scroll in [arcsScroll, treeScroll] where scroll?.isHidden == false {
             (scroll?.contentView as? AnchoredClipView)?.scrollToAnchor()
         }
