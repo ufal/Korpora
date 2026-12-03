@@ -25,6 +25,21 @@ import KorporaEngine
         #expect(tree.intrinsicContentSize.width > o.maxX && tree.intrinsicContentSize.height > o.maxY)
     }
 
+    @Test func itSpreadsOutToTheWidthThereIsWithinLimits() throws {
+        let tree = view(query)
+        let natural = tree.intrinsicContentSize
+        let s = try #require(tree.rect(ofNode: 1)), o = try #require(tree.rect(ofNode: 2))
+        tree.fittingWidth = natural.width * 1.5
+        #expect(abs(tree.intrinsicContentSize.width - (natural.width * 1.5 - 2)) < 2, "as wide as there is")
+        #expect(tree.intrinsicContentSize.height == natural.height, "no taller")
+        let wide = try #require(tree.rect(ofNode: 2)).minX - (try #require(tree.rect(ofNode: 1))).maxX
+        #expect(wide > o.minX - s.maxX)
+        tree.fittingWidth = 5000
+        #expect(tree.intrinsicContentSize.width < natural.width * QueryTreeView.maximumStretch + 20, "no extremes")
+        tree.fittingWidth = 10
+        #expect(tree.intrinsicContentSize == natural, "never narrower than it is")
+    }
+
     @Test func notADependencyQueryDrawsNothing() {
         #expect(view(#"[upos="ADJ"] [upos="NOUN"]"#).intrinsicContentSize.height < 20)
         #expect(view(#"[upos="ADJ"] [upos="NOUN"]"#).rect(ofNode: 0) == nil)

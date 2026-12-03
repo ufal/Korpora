@@ -375,7 +375,9 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   badges' centres (as in the sentence trees; the user, 2026-12-03: an edge started under the head's text pointed past the
   head), the head's lines on a box the edge passes under, each edge's label on the part of it that shows, labelled `child`, `descendant` (dashed), `without` (dashed red, the node an outline struck
   through); an unnamed head a hollow grey pill, "any head". Laid out by `DependencyTreeLayout` in query order, an unnamed
-  head just before its first dependent. `selectedNodes` drawn ringed; `notes` a line in the node's colour under its
+  head just before its first dependent, rows 18 pt apart. Wide and flat (the user, 2026-12-03: use the width, leave the
+  height to the results): `fittingWidth` (the width of the clip view it is in) spreads the node centres out to fill it, by at
+  most 2× (`maximumStretch`), so a small query doesn't fly apart. `selectedNodes` drawn ringed; `notes` a line in the node's colour under its
   conditions; a click on a pickable node (one word, always there, not left out) calls `onPick`.
 - Where: (1) the Frequency and Collocation sheets, under the query strip (`QueryHitBrowser.queryTreeBox`, hidden for a query
   without a dependency operator; its frame follows the tree, up to 220 pt, and scrolls beyond); a click on a node does what a

@@ -21,6 +21,17 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
     var onPick: ((Int, NSRect) -> Void)? { didSet { window?.invalidateCursorRects(for: self) } }
     /// Told when the tree's size changes (another query, a note added), so a frame around it can follow.
     var onResize: (() -> Void)?
+    /// The width there is for the tree (its scroll view's, followed by itself): a narrower tree is spread out to it, its
+    /// nodes' distances stretched up to `maximumStretch` times, so the query takes the room across rather than down.
+    var fittingWidth: CGFloat = 0 {
+        didSet {
+            guard abs(fittingWidth - oldValue) >= 1 else { return }
+            rebuild()
+            setFrameSize(intrinsicContentSize)
+        }
+    }
+    static let maximumStretch: CGFloat = 2
+    private var clipObserver: NSObjectProtocol?
 
     override var isFlipped: Bool { true }
 
@@ -112,13 +123,34 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
             return depth
         }
         let layout = DependencyTreeLayout(widths: order.map { widths[$0] }, heights: order.map { heights[$0] },
-                                          depths: order.map(depth), xSkip: 22, ySkip: 34)
+                                          depths: order.map(depth), xSkip: 22, ySkip: 18)
+        // Wide and flat: the nodes' centres moved apart to fill the width there is (no more than `maximumStretch`).
+        let centres = order.indices.map { CGFloat(layout.x[$0]) + CGFloat(layout.widths[$0]) / 2 }
+        let halves = order.indices.map { CGFloat(layout.widths[$0]) / 2 }
+        func extent(_ k: CGFloat) -> (left: CGFloat, width: CGFloat) {
+            let left = zip(centres, halves).map { $0 * k - $1 }.min() ?? 0
+            let right = zip(centres, halves).map { $0 * k + $1 }.max() ?? 0
+            return (left, right - left)
+        }
+        let target = fittingWidth - 2 * Self.margin - 2
+        var stretch: CGFloat = 1
+        if target > CGFloat(layout.width) {
+            var low: CGFloat = 1, high = Self.maximumStretch
+            if extent(high).width <= target { low = high }
+            for _ in 0..<30 where high - low > 0.001 {
+                let middle = (low + high) / 2
+                if extent(middle).width <= target { low = middle } else { high = middle }
+            }
+            stretch = low
+        }
+        let (left, width) = extent(stretch)
         boxes = [NSRect](repeating: .zero, count: tree.vertices.count)
         for (position, vertex) in order.enumerated() {
-            boxes[vertex] = NSRect(x: Self.margin + CGFloat(layout.x[position]), y: Self.margin + CGFloat(layout.y[position]),
+            boxes[vertex] = NSRect(x: Self.margin + centres[position] * stretch - halves[position] - left,
+                                   y: Self.margin + CGFloat(layout.y[position]),
                                    width: CGFloat(widths[vertex]), height: CGFloat(heights[vertex]))
         }
-        contentSize = NSSize(width: layout.width, height: layout.height)
+        contentSize = NSSize(width: ceil(width), height: layout.height)
         setAccessibilityLabel("Query tree: " + tree.edges.map { edge in
             "\(describe(edge.head)) \(relationName(edge)) \(describe(edge.dependent))"
         }.joined(separator: "; "))
@@ -262,6 +294,20 @@ final class QueryTreeView: NSView, NSViewToolTipOwner, TreeDrawing {
         guard dy > 0, below > head.y, below < end.y else { return (head, end) }
         let t = (below - head.y) / dy
         return (NSPoint(x: head.x + dx * t, y: below), end)
+    }
+
+    /// In a scroll view: the tree follows its width (`fittingWidth`).
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        if let clipObserver { NotificationCenter.default.removeObserver(clipObserver) }
+        clipObserver = nil
+        guard let clip = superview as? NSClipView else { return }
+        clip.postsFrameChangedNotifications = true
+        clipObserver = NotificationCenter.default.addObserver(
+            forName: NSView.frameDidChangeNotification, object: clip, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fittingWidth = clip.bounds.width }
+        }
+        fittingWidth = clip.bounds.width
     }
 
     override func viewDidChangeEffectiveAppearance() {
