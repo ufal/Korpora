@@ -303,6 +303,32 @@ Confirmed product decisions (from earlier in this project):
 
 ## Status summary
 
+On pando since 0.4 (2026-11-03). The engine layer is `KorporaEngine`: the `CorpusEngine` protocols and their pando
+implementation, which loads pando's C API at run time; a release bundles its own pando (a7dbe56 with RE2 since 0.5.3). Where
+a feature was there in the Manatee era, it was carried over in 0.4 on the new engine.
+
+| Area | Engine (`KorporaEngine`, pando) | AppKit UI | Released | Checked by hand |
+|---|---|---|---|---|
+| Concordance: every hit read as the table scrolls (no 10,000 cap; replaces 6.11's pagination), KWIC \| Sentence, cancel (⌘.) | done | done | 0.4 | a query in each VM smoke test (0.4.1, 0.5.1, 0.5.2, 0.6) |
+| Operations: sort, shuffle, sample on all hits; several sort keys, retrograde, unique and line groups on the first 100,000 | done | done | 0.4 | not recorded since the move to pando |
+| Corpora: CoNLL-U import (UD metadata and language attributes, 0.5.1), the corpora folder, linked corpora, order, rename | done | done | 0.4, 0.5.1 | import of `smoke.conllu` in each VM smoke test |
+| Subcorpora (text types picker and CQL) | done | done | 0.4 | not recorded since the move to pando |
+| Typography: a font and size per script, row height and language per corpus, CJK glyph forms (`docs/typography.md`) | n/a | done | 0.4.1 | not yet on a big corpus |
+| Query field: shared CQL lexer, colouring, completion (attributes, `::` node attributes, values), pairing (`docs/cql-lexer.md`) | done | done | 0.4, 0.5, 0.6 | 0.6 smoke test: value completion, its exceptions, splitting a value |
+| Frequency and collocations by node, relative frequencies (`docs/frequency-composer.md`) | done | done | 0.5 | not yet on a big corpus |
+| Charts and the dispersion plot (6.10) | n/a | done | 0.3, on pando from 0.4 | not recorded |
+| Nodes in colour, attributes per node and for context words, Metadata column and its sort | done | done | 0.6 | 0.6 smoke test: the Metadata pop-up |
+| Export of every results window (xlsx, CSV, TSV, RTF, Word) | n/a | done | 0.6 | 0.6 smoke test: xlsx |
+| Windows and concordances restored after a quit; the document File menu | n/a | done | 0.5.2, 0.6 | 0.6 smoke test (with "Close windows when quitting" off) |
+| Updates (Sparkle 2, `docs/sparkle.md`) | n/a | done | 0.5 | updates 0.5 → 0.5.1, 0.5.1 → 0.5.2, 0.5.3 → 0.6 |
+| Sentence trees: arcs under a line, the Arcs \| Tree window, export, the query as a tree (`docs/trees.md`) | done | done | not yet (on main) | used by the user while it was built (2026-12-03); no smoke test yet |
+| Signed, notarized releases | n/a | 0.4-0.6 published | 0.6 is the latest (2026-12-03) | VM smoke tests on macOS 15.7.7 as above |
+
+Tests today (2026-12-03, `scripts/pando-spike.sh test`): `KorporaEngine` 227 (XCTest), app 504 (Swift Testing), all passing.
+Open ideas for later are GitHub issues in the milestone "Future Ideas" (#17, #18).
+
+### Manatee era (0.1-0.3), kept as history
+
 | Phase | Engine (ManateeKit/CManatee) | AppKit UI | Visually verified |
 |---|---|---|---|
 | 0 — AppKit shell, NSDocument, query parity | done | done | yes (screenshots, earlier session) |
@@ -316,8 +342,8 @@ Confirmed product decisions (from earlier in this project):
 | Settings: one corpus list (0.2) | `CorpusLibrary`, 18 tests | done (#10), General tab removed | yes — clicked through by the user on macOS 15 and 27 in the 0.2 smoke test; one bug found and fixed |
 | Goal — signed release | n/a | v0.1 (2026-09-26) and v0.2 (2026-09-29) published | yes — macOS 15.7.7 VM smoke tests, incl. an upgrade 0.1 → 0.2 |
 
-Test counts in the rows above are as of each phase's completion. Today:
-ManateeKit 108 (XCTest; one opt-in slow test skipped), app 125 (Swift Testing).
+Test counts in the rows above are as of each phase's completion. At the end of
+the Manatee era (2026-09-30): ManateeKit 108 (XCTest; one opt-in slow test skipped), app 125 (Swift Testing).
 
 All Swift/C++ code builds cleanly and all tests pass (`swift test` in
 `ManateeKit` → 108 run, 1 opt-in skipped; app suite 125/125, 2026-09-30).
