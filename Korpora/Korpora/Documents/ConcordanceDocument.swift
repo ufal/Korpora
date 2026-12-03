@@ -42,12 +42,12 @@ enum LineExpansion: String, Codable {
 enum ArcStyle: String, Codable, CaseIterable {
     /// Up, across a flat top and down, the corners rounded by `AppSettings.arcCornerRadius`; the label in a gap of the top.
     case square
-    /// Half ellipses, as in the Quinductor paper's figures: a short arc nearly a half circle, a long one flatter; each as
-    /// high as it must be to clear the arcs (and labels) nested in it (`RoundArcs`).
-    case round
     /// Straight sides leaning in a little, so the arcs on a word come together in it without merging into one line; the
     /// corners rounded as the square style's.
     case slanted
+    /// Half ellipses, as in the Quinductor paper's figures: a short arc nearly a half circle, a long one flatter; each as
+    /// high as it must be to clear the arcs (and labels) nested in it (`RoundArcs`).
+    case round
 
     var title: String {
         switch self {

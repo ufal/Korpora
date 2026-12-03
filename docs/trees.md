@@ -193,8 +193,8 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 2b. (Done, the user's requests after trying step 2) Square | Round | Curved arcs to compare; the arcs under a line centred on the
    Match column; the extended context window resizable, with Text | Arcs | Tree in its header (so the Tree layout of step 4 is
    built, and the window is the tree window for now).
-3. The tree window's rest: View > Show Tree (from the selected line, without double-click), the inspector, a word in the arcs strip
-   opening it, "next sentence" for a hit across a boundary.
+3. The tree window's rest: View > Show Tree (from the selected line, without double-click), a word in the arcs strip opening it,
+   "next sentence" for a hit across a boundary. (The inspector: done, step 2f.)
 4. Export (image, PDF, SVG, CoNLL-U); the Tree style's hover and click linking.
 5. Docs: this page's "Built" section; project plan.
 6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
@@ -295,3 +295,11 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   end nearer a word's middle (step 2d), a nested arc lies strictly inside the arc around it, so the ellipse can always be made to
   pass over it. Non-projective arcs still cross, as they must. `RoundArcsTests` samples 200 random projective trees on real
   layouts: no arc comes within 2 points of an arc nested in it.
+
+**Step 2f (2026-12-03): the node inspector; the styles in the order Square, Slanted, Round.**
+- In the extended context window a click on a word in the Arcs or a node in the Tree picks it (`TokenSelection`; highlighted in
+  both drawings, so it stays picked across the switch); its attributes show in `TokenInspectorView` beside the drawing: id
+  (its place), sentence, form, lemma, upos, xpos, deprel, head (form and place), `feats` as a group of features, then any other
+  attribute by name; "Hide empty" (on) leaves out empty and `_` values. A click on it again or beside the words, or Escape, lets
+  it go; the text view has no inspector. Under a concordance line the arcs don't pick (`allowsSelection` off): a click there is
+  the table's. Tests: `ExtendedContextWindowTests` (a click picks, both drawings agree, the rows, letting go, empty values).

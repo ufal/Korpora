@@ -232,12 +232,14 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
 
     /// The words' tooltips: the view is their owner (a tooltip's owner is not retained, so a string as the owner is
     /// freed before the tooltip shows, and AppKit crashes on it).
-    private(set) var toolTips: [(rect: NSRect, text: String)] = []
+    private(set) var toolTips: [(rect: NSRect, text: String, selection: TokenSelection)] = []
 
     private func rebuildToolTips() {
         removeAllToolTips()
-        toolTips = placed.flatMap { item in
-            item.tree.tokens.indices.map { (wordRect(item, $0), Self.toolTip(for: $0, in: item.tree)) }
+        toolTips = placed.enumerated().flatMap { sentence, item in
+            item.tree.tokens.indices.map {
+                (wordRect(item, $0), Self.toolTip(for: $0, in: item.tree), TokenSelection(sentence: sentence, token: $0))
+            }
         }
         for tip in toolTips { addToolTip(tip.rect, owner: self, userData: nil) }
     }
@@ -254,6 +256,47 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         if let head = token.head { first += " \u{2192} " + tree.tokens[head].form }
         return [token.form, first, token.attributes["feats"] ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    // MARK: Picking a word
+
+    /// Whether a click picks a word (the extended context window's inspector); otherwise clicks go on, as to the
+    /// concordance's row under the arcs strip.
+    var allowsSelection = false
+    /// The word picked, drawn highlighted.
+    var selection: TokenSelection? { didSet { if selection != oldValue { needsDisplay = true } } }
+    /// Told when a click or Escape changes `selection`.
+    var onSelectionChange: ((TokenSelection?) -> Void)?
+
+    override var acceptsFirstResponder: Bool { allowsSelection }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { allowsSelection }
+
+    /// A word under the click picks it, or (picked already) lets it go; a click beside the words lets it go.
+    override func mouseDown(with event: NSEvent) {
+        guard allowsSelection else { return super.mouseDown(with: event) }
+        window?.makeFirstResponder(self)
+        let point = convert(event.locationInWindow, from: nil)
+        let hit = toolTips.first { $0.rect.contains(point) }?.selection
+        pick(hit == selection ? nil : hit)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if allowsSelection, event.keyCode == 53, selection != nil { pick(nil) } else { super.keyDown(with: event) }
+    }
+
+    func pick(_ new: TokenSelection?) {
+        selection = new
+        onSelectionChange?(new)
+    }
+
+    /// The highlight of a picked word's box.
+    static func drawSelection(around rect: NSRect) {
+        let path = NSBezierPath(roundedRect: rect.insetBy(dx: -3, dy: -2), xRadius: 4, yRadius: 4)
+        NSColor.selectedContentBackgroundColor.withAlphaComponent(0.15).setFill()
+        path.fill()
+        NSColor.selectedContentBackgroundColor.setStroke()
+        path.lineWidth = 1.5
+        path.stroke()
     }
 
     // MARK: Colours
@@ -290,11 +333,12 @@ final class SentenceArcsView: NSView, NSViewToolTipOwner {
         let font = labelFont
         let base = Self.margin + arcsHeight - 2
         let colours = TreeColors.current(avoiding: Self.hitColours(of: trees, colourNodes: colourNodes))
-        for item in placed {
+        for (sentence, item) in placed.enumerated() {
             let left = Self.margin + item.offset
             let tokens = item.tree.tokens
             for index in item.words.indices {
                 let rect = wordRect(item, index)
+                if selection == TokenSelection(sentence: sentence, token: index) { Self.drawSelection(around: rect) }
                 let word = Self.recoloured(item.words[index], isMatch: tokens[index].isMatch, colours: colours)
                 word.draw(at: NSPoint(x: rect.midX - word.size().width / 2, y: rect.minY))
                 for (line, label) in item.labels[index].enumerated() {

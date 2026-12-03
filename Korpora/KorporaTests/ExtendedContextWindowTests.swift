@@ -81,4 +81,49 @@ import Testing
         #expect(AnchoredClipView.scrollOrigin(documentWidth: 1000, clipWidth: 300, documentX: 50, targetX: 150) == 0)
         #expect(AnchoredClipView.scrollOrigin(documentWidth: 1000, clipWidth: 300, documentX: 990, targetX: 150) == 700)
     }
+
+    @Test func clickingAWordShowsItsAttributesBesideTheDrawing() async throws {
+        let tree = SentenceTree(sentenceID: "s1", tokens: [
+            .init(form: "the", attributes: ["deprel": "det", "lemma": "the", "upos": "DET", "feats": "Definite=Def|PronType=Art"],
+                  head: 1),
+            .init(form: "cat", attributes: ["deprel": "root", "lemma": "cat", "upos": "NOUN", "feats": "_", "misc": "_"],
+                  isMatch: true),
+        ])
+        let controller = ExtendedContextWindowController(info: info, before: "the", match: "cat", after: "", trees: { [tree] })
+        let window = try #require(controller.window)
+        defer { window.orderOut(nil) }
+        window.orderFront(nil)
+        let content = try #require(controller.contentViewController as? ExtendedContextDetailViewController)
+        await content.show(.tree)
+        #expect(content.inspector.isHidden)
+
+        // A click on the first word's node.
+        let node = try #require(content.treeView.toolTips.first { $0.selection == TokenSelection(sentence: 0, token: 0) })
+        let point = content.treeView.convert(NSPoint(x: node.rect.midX, y: node.rect.midY), to: nil)
+        let click = try #require(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [], timestamp: 0,
+                                                    windowNumber: window.windowNumber, context: nil, eventNumber: 0,
+                                                    clickCount: 1, pressure: 1))
+        content.treeView.mouseDown(with: click)
+        #expect(content.treeView.selection == TokenSelection(sentence: 0, token: 0))
+        #expect(content.arcsView.selection == content.treeView.selection, "picked in both drawings")
+        #expect(!content.inspector.isHidden)
+        let rows = content.inspector.items
+        #expect(rows.map(\.name) == ["id", "sentence", "form", "lemma", "upos", "deprel", "head", "feats"])
+        #expect(rows.first { $0.name == "head" }?.value == "cat (2)")
+        #expect(rows.first { $0.name == "feats" }?.children.map(\.name) == ["Definite", "PronType"])
+        // The text has no inspector; back to the arcs, it is there again.
+        await content.show(.text)
+        #expect(content.inspector.isHidden)
+        await content.show(.arcs)
+        #expect(!content.inspector.isHidden)
+        // Clicking it again lets it go.
+        content.treeView.mouseDown(with: click)
+        #expect(content.arcsView.selection == nil)
+        #expect(content.inspector.isHidden)
+
+        // Empty values: shown when asked for.
+        let all = TokenInspectorView.items(for: 1, in: tree, hidingEmpty: false)
+        #expect(all.contains { $0.name == "misc" } && all.contains { $0.name == "xpos" })
+        #expect(!TokenInspectorView.items(for: 1, in: tree, hidingEmpty: true).contains { $0.name == "misc" })
+    }
 }

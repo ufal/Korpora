@@ -58,6 +58,10 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     private var arcsScroll: NSScrollView!
     private var treeScroll: NSScrollView!
     private let messageLabel = NSTextField(wrappingLabelWithString: "")
+    /// The picked word's attributes, beside the arcs or the tree while a word is picked in them.
+    let inspector = TokenInspectorView()
+    private var drawingTrailing: [NSLayoutConstraint] = []
+    private static let inspectorWidth: CGFloat = 250
 
     init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String,
          matchNodes: [Int?], source: AnalysisSource?, language: String? = nil,
@@ -127,7 +131,13 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         displayControl.setToolTip("The dependency tree of the hit\u{2019}s sentence", forSegment: 2)
         displayControl.isHidden = loadTrees == nil
 
-        let views: [NSView] = [headerStack, displayControl, scrollView, arcsScroll, treeScroll, messageLabel]
+        inspector.isHidden = true
+        arcsView.allowsSelection = true
+        treeView.allowsSelection = true
+        arcsView.onSelectionChange = { [weak self] in self?.select($0) }
+        treeView.onSelectionChange = { [weak self] in self?.select($0) }
+
+        let views: [NSView] = [headerStack, displayControl, scrollView, arcsScroll, treeScroll, messageLabel, inspector]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(v)
@@ -154,16 +164,41 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         // The header's top line sets the height when the switch is the taller (no wrapping header).
         constraints[5].priority = .defaultHigh
         for drawing in [arcsScroll!, treeScroll!] {
+            let trailing = drawing.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor)
+            drawingTrailing.append(trailing)
             constraints += [
                 drawing.topAnchor.constraint(equalTo: scrollView.topAnchor),
                 drawing.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-                drawing.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+                trailing,
                 drawing.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
             ]
         }
+        constraints += [
+            inspector.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            inspector.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            inspector.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            inspector.widthAnchor.constraint(equalToConstant: Self.inspectorWidth),
+        ]
         NSLayoutConstraint.activate(constraints)
 
         view = root
+    }
+
+    /// A word picked in the arcs or the tree: picked in both, its attributes beside the drawing; nil lets it go.
+    func select(_ selection: TokenSelection?) {
+        arcsView.selection = selection
+        treeView.selection = selection
+        if let selection, let trees, trees.indices.contains(selection.sentence) {
+            inspector.show(trees[selection.sentence], token: selection.token)
+        }
+        updateInspector()
+    }
+
+    /// The inspector shows beside a drawing while a word is picked; the drawing gives it room.
+    private func updateInspector() {
+        let shown = display != .text && arcsView.selection != nil
+        inspector.isHidden = !shown
+        for constraint in drawingTrailing { constraint.constant = shown ? -(Self.inspectorWidth + 10) : 0 }
     }
 
     /// A drawing in a scroll view both ways, centred while it is narrower than the window.
@@ -215,6 +250,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         arcsScroll.isHidden = chosen != .arcs
         treeScroll.isHidden = chosen != .tree
         messageLabel.isHidden = chosen == .text || messageLabel.stringValue.isEmpty
+        updateInspector()
         for scroll in [arcsScroll, treeScroll] where scroll?.isHidden == false {
             (scroll?.contentView as? AnchoredClipView)?.scrollToAnchor()
         }

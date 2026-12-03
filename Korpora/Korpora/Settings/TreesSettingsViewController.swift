@@ -23,9 +23,9 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
         arcStyleControl.target = self
         arcStyleControl.action = #selector(arcStyleChanged)
         arcStyleControl.setToolTip("Straight up, across and down, the corners rounded as set below.", forSegment: 0)
-        arcStyleControl.setToolTip("Half ellipses: a short arc about half a circle, a long one flatter.", forSegment: 1)
+        arcStyleControl.setToolTip("Half ellipses: a short arc about half a circle, a long one flatter.", forSegment: 2)
         arcStyleControl.setToolTip("Straight sides leaning in a little, so the arcs on a word meet in it without merging; "
-            + "the corners rounded as set below.", forSegment: 2)
+            + "the corners rounded as set below.", forSegment: 1)
         let cornerLabel = NSTextField(labelWithString: "Corner radius:")
         cornerSlider.target = self
         cornerSlider.action = #selector(cornerRadiusChanged)
@@ -138,7 +138,7 @@ final class TreesSettingsViewController: NSViewController, NSTextFieldDelegate {
     /// The controls from the settings.
     private func update() {
         let settings = AppSettings.shared
-        arcStyleControl.selectedSegment = ArcStyle.allCases.firstIndex(of: settings.arcStyle) ?? 1
+        arcStyleControl.selectedSegment = ArcStyle.allCases.firstIndex(of: settings.arcStyle) ?? 0
         cornerSlider.doubleValue = settings.arcCornerRadius
         updateCorner()
         arcLabelsField.stringValue = settings.arcWordLabels.joined(separator: ", ")

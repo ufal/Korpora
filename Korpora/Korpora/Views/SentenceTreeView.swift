@@ -41,7 +41,7 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
     private var contentSize = NSSize.zero
 
     /// The words' tooltips, the view their owner (see `SentenceArcsView`: a string as the owner crashes).
-    private(set) var toolTips: [(rect: NSRect, text: String)] = []
+    private(set) var toolTips: [(rect: NSRect, text: String, selection: TokenSelection)] = []
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -108,8 +108,10 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
         contentSize = NSSize(width: max(x - Self.sentenceGap, 0), height: height + messageHeight)
         invalidateIntrinsicContentSize()
         removeAllToolTips()
-        toolTips = placed.flatMap { item in
-            item.tree.tokens.indices.map { (nodeRect(item, $0), SentenceArcsView.toolTip(for: $0, in: item.tree)) }
+        toolTips = placed.enumerated().flatMap { sentence, item in
+            item.tree.tokens.indices.map {
+                (nodeRect(item, $0), SentenceArcsView.toolTip(for: $0, in: item.tree), TokenSelection(sentence: sentence, token: $0))
+            }
         }
         for tip in toolTips { addToolTip(tip.rect, owner: self, userData: nil) }
         setAccessibilityElement(true)
@@ -143,10 +145,41 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
         return NSPoint(x: rect.midX, y: rect.minY + Self.dotRadius)
     }
 
+    // MARK: Picking a word
+
+    /// Whether a click picks a word (the extended context window's inspector); otherwise clicks go on, as to the
+    /// concordance's row under the arcs strip.
+    var allowsSelection = false
+    /// The word picked, drawn highlighted.
+    var selection: TokenSelection? { didSet { if selection != oldValue { needsDisplay = true } } }
+    /// Told when a click or Escape changes `selection`.
+    var onSelectionChange: ((TokenSelection?) -> Void)?
+
+    override var acceptsFirstResponder: Bool { allowsSelection }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { allowsSelection }
+
+    /// A word under the click picks it, or (picked already) lets it go; a click beside the words lets it go.
+    override func mouseDown(with event: NSEvent) {
+        guard allowsSelection else { return super.mouseDown(with: event) }
+        window?.makeFirstResponder(self)
+        let point = convert(event.locationInWindow, from: nil)
+        let hit = toolTips.first { $0.rect.contains(point) }?.selection
+        pick(hit == selection ? nil : hit)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if allowsSelection, event.keyCode == 53, selection != nil { pick(nil) } else { super.keyDown(with: event) }
+    }
+
+    func pick(_ new: TokenSelection?) {
+        selection = new
+        onSelectionChange?(new)
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         let font = labelFont
         let colours = TreeColors.current(avoiding: SentenceArcsView.hitColours(of: trees, colourNodes: colourNodes))
-        for item in placed {
+        for (sentence, item) in placed.enumerated() {
             let tokens = item.tree.tokens
             if !item.tree.isValid {
                 invalidMessage(for: item.tree, font: font).draw(at: NSPoint(x: Self.margin + item.offset, y: Self.margin))
@@ -181,6 +214,9 @@ final class SentenceTreeView: NSView, NSViewToolTipOwner {
                     let text = SentenceArcsView.coloured(label, attribute: labelAttributes[line], colours: colours)
                     text.draw(at: NSPoint(x: rect.midX - text.size().width / 2,
                                           y: wordY + ceil(word.size().height) + CGFloat(line) * labelHeight))
+                }
+                if selection == TokenSelection(sentence: sentence, token: index) {
+                    SentenceArcsView.drawSelection(around: rect)
                 }
             }
         }
