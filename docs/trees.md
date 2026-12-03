@@ -258,3 +258,13 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 - Tests: `DependencyTreeLayoutTests` (4), `ExtendedContextWindowTests` (4: resizing, no switch without dependencies, the switch
   reading the trees once and showing each drawing, another window keeping its own; the anchoring arithmetic).
 - Seen as rendered images (arcs both corners, the tree, the window in each mode, two expanded concordance lines).
+
+**Step 2c (2026-12-03): colours, and a crash.**
+- Crash: hovering a word in the arcs or the tree crashed in `-[NSToolTipManager displayToolTip:]`. The tooltips were added with an
+  `NSString` as their owner, and a tooltip's owner is not retained, so it was freed before the tooltip showed. Both views are now
+  their tooltips' owner (`NSViewToolTipOwner`, the text looked up by the point). `TreeColorsTests` asks each view for a tooltip.
+- Colours (`TreeColors`): words, relations (edge labels), edges and nodes, each a setting (Settings > Appearance, "Dependency trees",
+  with Defaults). The defaults follow light and dark and keep clear of the query nodes' palette and the match red (tested): the
+  words in the text colour, the relations dark gold (they were blue, the first node's colour), the edges slate grey, the nodes
+  grey. Where one comes too close to a colour the hit's words are drawn in (also a colour the user picked), it gives way to the
+  first of a few alternatives clear of them all. An edge between two matched words stays in the match colour.

@@ -48,6 +48,10 @@ final class AppSettings {
         static let positionalAttributeColor = "positionalAttributeColor"
         static let structuralAttributeColor = "structuralAttributeColor"
         static let matchColor = "matchColor"
+        static let treeWordColor = "treeWordColor"
+        static let treeRelationColor = "treeRelationColor"
+        static let treeEdgeColor = "treeEdgeColor"
+        static let treeNodeColor = "treeNodeColor"
         static let corpusOrder = "corpusOrder"
         static let appearanceChoice = "appearanceChoice"
         static let usesAlternatingRowBackground = "usesAlternatingRowBackground"
@@ -335,6 +339,32 @@ final class AppSettings {
     var matchColor: NSColor {
         get { color(forKey: Key.matchColor) ?? .systemRed }
         set { setColor(newValue, forKey: Key.matchColor) }
+    }
+
+    /// The colours of the dependency arcs and trees (`TreeColors`); unset, the defaults there, which follow light and dark.
+    var treeWordColor: NSColor {
+        get { color(forKey: Key.treeWordColor) ?? TreeColors.defaultWords }
+        set { setColor(newValue, forKey: Key.treeWordColor) }
+    }
+    var treeRelationColor: NSColor {
+        get { color(forKey: Key.treeRelationColor) ?? TreeColors.defaultRelations }
+        set { setColor(newValue, forKey: Key.treeRelationColor) }
+    }
+    var treeEdgeColor: NSColor {
+        get { color(forKey: Key.treeEdgeColor) ?? TreeColors.defaultEdges }
+        set { setColor(newValue, forKey: Key.treeEdgeColor) }
+    }
+    var treeNodeColor: NSColor {
+        get { color(forKey: Key.treeNodeColor) ?? TreeColors.defaultNodes }
+        set { setColor(newValue, forKey: Key.treeNodeColor) }
+    }
+
+    /// Back to the default tree colours (which follow light and dark, unlike a colour picked in a well).
+    func resetTreeColors() {
+        for key in [Key.treeWordColor, Key.treeRelationColor, Key.treeEdgeColor, Key.treeNodeColor] {
+            defaults.removeObject(forKey: key)
+        }
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
     }
 
     /// Whether the concordance table stripes alternating rows - see

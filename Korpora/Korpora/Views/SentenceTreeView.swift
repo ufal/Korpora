@@ -8,7 +8,7 @@ import KorporaEngine
 /// boundary) stand side by side. A tree that is not valid is not drawn: its words stand in a line, with a line saying why.
 ///
 /// The extended context window's Tree view. Its size is `intrinsicContentSize`; a scroll view around it scrolls.
-final class SentenceTreeView: NSView {
+final class SentenceTreeView: NSView, NSViewToolTipOwner {
     var trees: [SentenceTree] = [] { didSet { rebuild() } }
     var language: String? { didSet { rebuild() } }
     var colourNodes = false { didSet { rebuild() } }
@@ -36,6 +36,27 @@ final class SentenceTreeView: NSView {
     private var messageHeight: CGFloat = 0
     private var contentSize = NSSize.zero
 
+    /// The words' tooltips, the view their owner (see `SentenceArcsView`: a string as the owner crashes).
+    private(set) var toolTips: [(rect: NSRect, text: String)] = []
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        NotificationCenter.default.addObserver(self, selector: #selector(settingsDidChange),
+                                               name: AppSettings.didChangeNotification, object: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
+
+    /// The colours may have changed.
+    @objc private func settingsDidChange() { needsDisplay = true }
+
+    func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint,
+              userData data: UnsafeMutableRawPointer?) -> String {
+        toolTips.first { $0.rect.contains(point) }?.text ?? ""
+    }
+
     override var intrinsicContentSize: NSSize {
         NSSize(width: contentSize.width + 2 * Self.margin, height: contentSize.height + 2 * Self.margin)
     }
@@ -49,9 +70,8 @@ final class SentenceTreeView: NSView {
             let words = tree.tokens.map { token -> NSAttributedString in
                 KWICCellView.styledText(token.form, bold: token.isMatch, color: colour(of: token), language: language)
             }
-            let relations = tree.tokens.map { token in
-                NSAttributedString(string: token.relation, attributes: [.font: font, .foregroundColor: NSColor.systemBlue])
-            }
+            // Coloured when drawn (`TreeColors`).
+            let relations = tree.tokens.map { token in NSAttributedString(string: token.relation, attributes: [.font: font]) }
             let widths = zip(words, relations).map { Double(ceil(max($0.size().width, $1.size().width))) }
             let heights = zip(words, relations).map { word, relation in
                 Double(2 * Self.dotRadius + Self.dotGap + ceil(word.size().height)
@@ -72,12 +92,10 @@ final class SentenceTreeView: NSView {
         contentSize = NSSize(width: max(x - Self.sentenceGap, 0), height: height + messageHeight)
         invalidateIntrinsicContentSize()
         removeAllToolTips()
-        for item in placed {
-            for index in item.tree.tokens.indices {
-                addToolTip(nodeRect(item, index), owner: SentenceArcsView.toolTip(for: index, in: item.tree) as NSString,
-                           userData: nil)
-            }
+        toolTips = placed.flatMap { item in
+            item.tree.tokens.indices.map { (nodeRect(item, $0), SentenceArcsView.toolTip(for: $0, in: item.tree)) }
         }
+        for tip in toolTips { addToolTip(tip.rect, owner: self, userData: nil) }
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
         setAccessibilityLabel("Dependency tree: " + trees.map { $0.tokens.map(\.form).joined(separator: " ") }.joined(separator: " "))
@@ -110,6 +128,7 @@ final class SentenceTreeView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let font = labelFont
+        let colours = TreeColors.current(avoiding: SentenceArcsView.hitColours(of: trees, colourNodes: colourNodes))
         for item in placed {
             let tokens = item.tree.tokens
             if !item.tree.isValid {
@@ -122,7 +141,7 @@ final class SentenceTreeView: NSView {
                 path.move(to: dotCentre(item, head))
                 path.line(to: dotCentre(item, index))
                 path.lineWidth = 1.5
-                (token.isMatch && tokens[head].isMatch ? AppSettings.shared.matchColor : NSColor.tertiaryLabelColor).setStroke()
+                (token.isMatch && tokens[head].isMatch ? AppSettings.shared.matchColor : colours.edges).setStroke()
                 path.stroke()
             }
             for index in tokens.indices {
@@ -130,18 +149,20 @@ final class SentenceTreeView: NSView {
                 let centre = dotCentre(item, index)
                 let dot = NSBezierPath(ovalIn: NSRect(x: centre.x - Self.dotRadius, y: centre.y - Self.dotRadius,
                                                       width: 2 * Self.dotRadius, height: 2 * Self.dotRadius))
-                (tokens[index].isMatch ? colour(of: tokens[index]) : NSColor.systemGray).setFill()
+                (tokens[index].isMatch ? colour(of: tokens[index]) : colours.nodes).setFill()
                 dot.fill()
                 NSColor.secondaryLabelColor.setStroke()
                 dot.lineWidth = 1
                 dot.stroke()
-                let word = item.words[index]
+                let word = SentenceArcsView.recoloured(item.words[index], isMatch: tokens[index].isMatch, colours: colours)
                 let wordY = rect.minY + 2 * Self.dotRadius + Self.dotGap
                 // An edge leaving a dot runs down past the word under it: the label sits on a box, as in js-treex-view.
                 NSColor.textBackgroundColor.withAlphaComponent(0.9).setFill()
                 NSRect(x: rect.minX - 1, y: wordY, width: rect.width + 2, height: rect.maxY - wordY).fill()
                 word.draw(at: NSPoint(x: rect.midX - word.size().width / 2, y: wordY))
-                let relation = item.relations[index]
+                let relation = NSMutableAttributedString(attributedString: item.relations[index])
+                relation.addAttribute(.foregroundColor, value: colours.relations,
+                                      range: NSRange(location: 0, length: relation.length))
                 relation.draw(at: NSPoint(x: rect.midX - relation.size().width / 2, y: wordY + ceil(word.size().height)))
             }
         }
