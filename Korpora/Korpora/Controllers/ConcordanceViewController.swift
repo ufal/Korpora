@@ -1215,10 +1215,18 @@ final class ConcordanceViewController: NSViewController {
         let overlay = existing ?? makeArcsOverlay(in: rowView)
         overlay.arcs.language = document.row(at: row)?.language ?? document.typography.language
         overlay.arcs.colourNodes = !nodeNamesForColouring().isEmpty
+        let isNew = overlay.arcs.trees != trees
         overlay.arcs.trees = trees
         overlay.arcs.frame.size = overlay.arcs.intrinsicContentSize
-        overlay.leadingInset?.constant = overlayLeadingInset()
+        let leading = overlayLeadingInset()
+        overlay.leadingInset?.constant = leading
         overlay.topInset?.constant = tableView.rowHeight
+        // The hit's words under the line's match, which stands in the middle of the match column.
+        overlay.clip.documentX = overlay.arcs.matchCentreX
+        let kwic = tableView.column(withIdentifier: .init(Column.kwic.rawValue))
+        overlay.clip.targetX = kwic >= 0 ? tableView.rect(ofColumn: kwic).midX - leading : nil
+        if isNew { overlay.needsAnchor = true }
+        overlay.needsLayout = true
     }
 
     private func makeArcsOverlay(in rowView: NSTableRowView) -> DependencyArcsOverlay {
@@ -1415,9 +1423,12 @@ final class ConcordanceViewController: NSViewController {
                     if !allowsMultipleExtendedContexts {
                         closeExtendedContextWindows()
                     }
+                    let document = self.document
                     show(ExtendedContextWindowController(
                         info: info, before: text.before, match: text.match, after: text.after, matchNodes: text.matchNodes,
-                        source: self.document.analysisSource(), language: self.contextLanguage(text.all)))
+                        source: document.analysisSource(), language: self.contextLanguage(text.all),
+                        trees: document.hasDependencies ? { try await document.sentenceTrees(at: row) } : nil,
+                        colourNodes: !self.nodeNamesForColouring().isEmpty))
                 } catch {
                     self.showErrorAlert(error)
                 }
@@ -1514,8 +1525,11 @@ private final class ExtendedContextOverlayField: NSTextField {
 /// among a recycled row view's subviews by its class, as the extended-context overlay is.
 private final class DependencyArcsOverlay: NSScrollView {
     let arcs = SentenceArcsView()
+    let clip = AnchoredClipView()
     var leadingInset: NSLayoutConstraint?
     var topInset: NSLayoutConstraint?
+    /// New trees: scroll a long sentence so its hit is under the line's match, once the overlay has its width.
+    var needsAnchor = false
 
     init() {
         super.init(frame: .zero)
@@ -1523,7 +1537,16 @@ private final class DependencyArcsOverlay: NSScrollView {
         hasHorizontalScroller = true
         hasVerticalScroller = false
         autohidesScrollers = true
+        clip.drawsBackground = false
+        contentView = clip
         documentView = arcs
+    }
+
+    override func tile() {
+        super.tile()
+        guard needsAnchor, clip.bounds.width > 0 else { return }
+        needsAnchor = false
+        clip.scrollToAnchor()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

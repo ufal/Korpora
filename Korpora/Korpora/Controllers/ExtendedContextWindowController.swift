@@ -15,18 +15,26 @@ import KorporaEngine
 /// these can be open side by side, nothing else on screen says which
 /// window belongs to which line.
 final class ExtendedContextWindowController: NSWindowController {
+    /// `trees`: the hit's sentence trees, for a corpus with dependencies (nil: the window has only the passage).
     convenience init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String,
-                     matchNodes: [Int?] = [], source: AnalysisSource? = nil, language: String? = nil) {
+                     matchNodes: [Int?] = [], source: AnalysisSource? = nil, language: String? = nil,
+                     trees: (() async throws -> [SentenceTree])? = nil, colourNodes: Bool = false) {
         let viewController = ExtendedContextDetailViewController(
             info: info, before: before, match: match, after: after, matchNodes: matchNodes, source: source,
-            language: language)
+            language: language, trees: trees, colourNodes: colourNodes)
         let window = NSWindow(contentViewController: viewController)
-        window.setContentSize(NSSize(width: 520, height: 340))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.setContentSize(NSSize(width: trees == nil ? 520 : 640, height: 360))
+        window.contentMinSize = NSSize(width: 360, height: 200)
         window.title = source?.title("Extended Context") ?? "Extended Context"
         self.init(window: window)
         source?.onNameChange { [weak window] in window?.title = source?.title("Extended Context") ?? "Extended Context" }
     }
+}
+
+/// What the extended context window shows (its header's switch, for that window alone).
+enum ExtendedContextDisplay: Int {
+    case text, arcs, tree
 }
 
 final class ExtendedContextDetailViewController: NSViewController, ResultsExporting {
@@ -34,11 +42,31 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     let attributedText: NSAttributedString
     /// Where the hit comes from (nil: from no concordance, as in tests).
     private let origin: AnalysisSource?
+    private let language: String?
+    private let loadTrees: (() async throws -> [SentenceTree])?
+    private let colourNodes: Bool
+    /// The hit's trees once read (the first switch to Arcs or Tree reads them).
+    private(set) var trees: [SentenceTree]?
+
+    /// Text | Arcs | Tree, in a corpus with dependencies.
+    let displayControl = NSSegmentedControl(labels: ["Text", "Arcs", "Tree"], trackingMode: .selectOne,
+                                            target: nil, action: nil)
+    private(set) var display = ExtendedContextDisplay.text
+    private var textScroll: NSScrollView!
+    let arcsView = SentenceArcsView()
+    let treeView = SentenceTreeView()
+    private var arcsScroll: NSScrollView!
+    private var treeScroll: NSScrollView!
+    private let messageLabel = NSTextField(wrappingLabelWithString: "")
 
     init(info: ConcordanceDocument.ExtendedContextInfo, before: String, match: String, after: String,
-         matchNodes: [Int?], source: AnalysisSource?, language: String? = nil) {
+         matchNodes: [Int?], source: AnalysisSource?, language: String? = nil,
+         trees: (() async throws -> [SentenceTree])? = nil, colourNodes: Bool = false) {
         origin = source
         self.info = info
+        self.language = language
+        loadTrees = trees
+        self.colourNodes = colourNodes
         attributedText = Self.makeAttributedString(
             before: before, match: match, after: after, matchNodes: matchNodes, language: language)
         super.init(nibName: nil, bundle: nil)
@@ -49,6 +77,7 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
     }
 
     override func loadView() {
+        // No `preferredContentSize`: on a window's content view controller it fixes the window's size.
         let root = NSView(frame: NSRect(x: 0, y: 0, width: 520, height: 340))
 
         let headerStack: NSView
@@ -79,30 +108,140 @@ final class ExtendedContextDetailViewController: NSViewController, ResultsExport
         textView.textContainerInset = NSSize(width: 8, height: 8)
         textView.textStorage?.setAttributedString(attributedText)
         scrollView.borderType = .bezelBorder
+        textScroll = scrollView
+        arcsScroll = Self.drawingScrollView(arcsView)
+        treeScroll = Self.drawingScrollView(treeView)
+        arcsScroll.isHidden = true
+        treeScroll.isHidden = true
+        messageLabel.textColor = .secondaryLabelColor
+        messageLabel.alignment = .center
+        messageLabel.isHidden = true
 
-        let views: [NSView] = [headerStack, scrollView]
+        displayControl.segmentStyle = .rounded
+        displayControl.controlSize = .small
+        displayControl.selectedSegment = 0
+        displayControl.target = self
+        displayControl.action = #selector(displayChanged(_:))
+        displayControl.setToolTip("The passage around the hit", forSegment: 0)
+        displayControl.setToolTip("The dependency arcs of the hit\u{2019}s sentence", forSegment: 1)
+        displayControl.setToolTip("The dependency tree of the hit\u{2019}s sentence", forSegment: 2)
+        displayControl.isHidden = loadTrees == nil
+
+        let views: [NSView] = [headerStack, displayControl, scrollView, arcsScroll, treeScroll, messageLabel]
         for v in views {
             v.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(v)
         }
+        headerStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        NSLayoutConstraint.activate([
+        var constraints = [
             headerStack.topAnchor.constraint(equalTo: root.topAnchor, constant: 16),
             headerStack.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
-            headerStack.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -16),
+            headerStack.trailingAnchor.constraint(lessThanOrEqualTo: displayControl.leadingAnchor, constant: -12),
+            displayControl.topAnchor.constraint(equalTo: root.topAnchor, constant: 14),
+            displayControl.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
 
             scrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: 10),
+            scrollView.topAnchor.constraint(greaterThanOrEqualTo: displayControl.bottomAnchor, constant: 10),
             scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
             scrollView.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -16),
-        ])
+
+            messageLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
+            messageLabel.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor, constant: 16),
+            messageLabel.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: -16),
+        ]
+        // The header's top line sets the height when the switch is the taller (no wrapping header).
+        constraints[5].priority = .defaultHigh
+        for drawing in [arcsScroll!, treeScroll!] {
+            constraints += [
+                drawing.topAnchor.constraint(equalTo: scrollView.topAnchor),
+                drawing.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+                drawing.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+                drawing.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            ]
+        }
+        NSLayoutConstraint.activate(constraints)
 
         view = root
-        preferredContentSize = NSSize(width: 520, height: 340)
     }
 
-    /// File > Print… (see `WindowPrinting`): the passage.
+    /// A drawing in a scroll view both ways, centred while it is narrower than the window.
+    private static func drawingScrollView(_ drawing: NSView) -> NSScrollView {
+        let scroll = NSScrollView()
+        let clip = AnchoredClipView()
+        scroll.contentView = clip
+        scroll.documentView = drawing
+        scroll.hasHorizontalScroller = true
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.borderType = .bezelBorder
+        // As the passage's text view.
+        scroll.drawsBackground = true
+        scroll.backgroundColor = .textBackgroundColor
+        clip.drawsBackground = true
+        clip.backgroundColor = .textBackgroundColor
+        return scroll
+    }
+
+    @objc private func displayChanged(_ sender: NSSegmentedControl) {
+        let chosen = ExtendedContextDisplay(rawValue: sender.selectedSegment) ?? .text
+        Task { await show(chosen) }
+    }
+
+    /// Shows the passage, the arcs or the tree; the first of the two drawings reads the hit's trees.
+    func show(_ chosen: ExtendedContextDisplay) async {
+        display = chosen
+        displayControl.selectedSegment = chosen.rawValue
+        if chosen != .text, trees == nil, let loadTrees {
+            do {
+                let read = try await loadTrees()
+                trees = read
+                arcsView.language = language
+                arcsView.colourNodes = colourNodes
+                arcsView.trees = read
+                arcsView.setFrameSize(arcsView.intrinsicContentSize)
+                treeView.language = language
+                treeView.colourNodes = colourNodes
+                treeView.trees = read
+                treeView.setFrameSize(treeView.intrinsicContentSize)
+                messageLabel.stringValue = read.isEmpty ? "This hit has no dependency tree." : ""
+            } catch {
+                messageLabel.stringValue = "The sentence\u{2019}s tree could not be read: \(error.localizedDescription)"
+            }
+        }
+        guard display == chosen else { return }
+        textScroll.isHidden = chosen != .text
+        arcsScroll.isHidden = chosen != .arcs
+        treeScroll.isHidden = chosen != .tree
+        messageLabel.isHidden = chosen == .text || messageLabel.stringValue.isEmpty
+        for scroll in [arcsScroll, treeScroll] where scroll?.isHidden == false {
+            (scroll?.contentView as? AnchoredClipView)?.scrollToAnchor()
+        }
+    }
+
+    /// File > Print… (see `WindowPrinting`): the passage, or the arcs or the tree when they are showing.
     @objc func printWindowContents(_ sender: Any?) {
+        // The arcs or the tree: a copy of the drawing, the whole of it.
+        if display != .text, let trees {
+            let drawing: NSView
+            if display == .arcs {
+                let arcs = SentenceArcsView()
+                arcs.language = language
+                arcs.colourNodes = colourNodes
+                arcs.trees = trees
+                drawing = arcs
+            } else {
+                let tree = SentenceTreeView()
+                tree.language = language
+                tree.colourNodes = colourNodes
+                tree.trees = trees
+                drawing = tree
+            }
+            drawing.setFrameSize(drawing.intrinsicContentSize)
+            WindowPrinting.run(drawing, jobTitle: view.window?.title ?? "Extended Context", in: view.window)
+            return
+        }
         // A copy laid out for the page: the window's own text view is as wide
         // as the window, and can't carry a page header.
         let page = PrintableTextView.laidOut(attributedText, width: 468)

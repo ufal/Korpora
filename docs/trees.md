@@ -190,8 +190,12 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 1. Engine: `SentenceTree`, `sentenceTrees(at:)` from the fragment (heads by id, several sentences, the root), tests against pando
    (UD sentences, a non-projective one, a hit across a boundary, a two-node query's nodes). Arcs layout as pure functions, tested.
 2. `SentenceArcsView`; **the arcs strip as a line's expansion** with its setting, double-click to the extended context window.
-3. The tree window: the button and View > Show Tree, arcs there too, the inspector.
-4. Tree layout, the Arcs | Tree toggle, export (image, PDF, SVG, CoNLL-U).
+2b. (Done, the user's requests after trying step 2) Square | Round arc corners to compare; the arcs under a line put the hit under
+   the line's match; the extended context window resizable, with Text | Arcs | Tree in its header (so the Tree layout of step 4 is
+   built, and the window is the tree window for now).
+3. The tree window's rest: View > Show Tree (from the selected line, without double-click), the inspector, a word in the arcs strip
+   opening it, "next sentence" for a hit across a boundary.
+4. Export (image, PDF, SVG, CoNLL-U); the Tree style's hover and click linking.
 5. Docs: this page's "Built" section; project plan.
 6. Later: a query as a tree (nodes picked as in the frequency design), frequency results beside it.
 
@@ -230,3 +234,23 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   with the arcs of the right sentence below its line, closing again; with the extended context chosen nothing changes).
 - Seen as rendered images (a non-projective sentence, a broken one), light and dark: not yet in the running app. Known: a label
   can sit on a vertical line that passes through it (no background behind labels, since a selected row's colour would show it).
+
+**Step 2b (2026-12-03): corners, centring, and the extended context window with the trees.**
+- Settings > Concordance, "Arc corners: Square | Round" (`AppSettings.arcCorners`, `ArcCorners`; round by default), for comparing;
+  it may go. Round corners are quarter circles a level high (`appendArc`), smaller where an arc is low or short, giving way to the
+  label first; the layout still makes room for half a level's radius. The arcs redraw when the setting changes.
+- The arcs under a line are anchored on the concordance: `AnchoredClipView` holds the middle of the hit's matched words
+  (`SentenceArcsView.matchCentreX`) under the middle of the Match column, as near as fits; a sentence wider than the line scrolls so
+  its hit starts there. Re-anchored when the columns resize (`columnDidResize` re-applies the overlays).
+- The extended context window: it can be resized (it couldn't because its content view controller set `preferredContentSize`, which
+  pins a window's size; now `contentMinSize` 360x200). In a corpus with dependencies its header has **Text | Arcs | Tree**, for that
+  window alone (`ExtendedContextDisplay`); the first switch to a drawing reads the hit's trees (`ConcordanceDocument.sentenceTrees`).
+  The drawings scroll both ways and stand centred while narrower than the window. File > Print prints the drawing showing; Export
+  still exports the passage (drawings' export is step 4).
+- The Tree style (`DependencyTreeLayout`, `SentenceTreeView`): js-treex-view's order-preserving layout (rows by depth, x never going
+  back, nodes in a row never overlapping); a dot per word, the word and the relation (blue) under it on a text-background box, straight
+  grey edges between dots, matched words and dots in the match or node colour, an edge between two matched words in the match colour.
+  An invalid tree: its words in a row and the message. Same tooltips as the arcs.
+- Tests: `DependencyTreeLayoutTests` (4), `ExtendedContextWindowTests` (4: resizing, no switch without dependencies, the switch
+  reading the trees once and showing each drawing, another window keeping its own; the anchoring arithmetic).
+- Seen as rendered images (arcs both corners, the tree, the window in each mode, two expanded concordance lines).

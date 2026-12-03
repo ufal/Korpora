@@ -25,12 +25,14 @@ final class ConcordanceSettingsViewController: NSViewController {
         target: nil, action: nil)
     let lineExpansionControl = NSSegmentedControl(
         labels: ["Extended context", "Dependency arcs"], trackingMode: .selectOne, target: nil, action: nil)
+    let arcCornersControl = NSSegmentedControl(
+        labels: ["Square", "Round"], trackingMode: .selectOne, target: nil, action: nil)
     let closesBracketsButton = NSButton(checkboxWithTitle: "Close brackets and quotes as you type", target: nil, action: nil)
     let suggestsValuesButton = NSButton(checkboxWithTitle: "Suggest the corpus\u{2019}s values inside quotes", target: nil, action: nil)
     let valueExceptionsField = NSTextField(string: "")
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 392))
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 420, height: 422))
 
         let contextLabel = NSTextField(labelWithString: "Default context width:")
         let leftLabel = NSTextField(labelWithString: "Left:")
@@ -65,6 +67,11 @@ final class ConcordanceSettingsViewController: NSViewController {
         lineExpansionControl.setToolTip("The wider context of the hit, below its line (or in a window).", forSegment: 0)
         lineExpansionControl.setToolTip("The dependency arcs of the hit\u{2019}s sentence, below its line, in a corpus with "
             + "dependencies. Double-click then opens the extended context in a window.", forSegment: 1)
+        let cornersLabel = NSTextField(labelWithString: "Arc corners:")
+        arcCornersControl.segmentStyle = .texturedRounded
+        arcCornersControl.target = self
+        arcCornersControl.action = #selector(arcCornersChanged)
+        arcCornersControl.toolTip = "How the dependency arcs turn their corners, below a line and in the extended context window."
         let queryLabel = NSTextField(labelWithString: "Query editor:")
         closesBracketsButton.target = self
         closesBracketsButton.action = #selector(closesBracketsChanged)
@@ -90,6 +97,7 @@ final class ConcordanceSettingsViewController: NSViewController {
         extendedContextDisplayControl.selectedSegment = settings.extendedContextDisplayMode == .inline ? 1 : 0
         allowMultipleExtendedContextsButton.state = settings.allowMultipleExtendedContexts ? .on : .off
         lineExpansionControl.selectedSegment = settings.lineExpansion == .dependencyArcs ? 1 : 0
+        arcCornersControl.selectedSegment = settings.arcCorners == .square ? 0 : 1
         closesBracketsButton.state = settings.closesQueryBrackets ? .on : .off
         suggestsValuesButton.state = settings.suggestsQueryValues ? .on : .off
         valueExceptionsField.stringValue = settings.queryValueExceptions.joined(separator: ", ")
@@ -99,7 +107,7 @@ final class ConcordanceSettingsViewController: NSViewController {
             contextLabel, leftLabel, leftContextField, rightLabel, rightContextField,
             viewModeLabel, viewModeControl, maxLinesLabel, maxLinesField, extendedLabel, extendedContextField,
             extendedDisplayLabel, extendedContextDisplayControl,
-            allowMultipleExtendedContextsButton, expansionLabel, lineExpansionControl,
+            allowMultipleExtendedContextsButton, expansionLabel, lineExpansionControl, cornersLabel, arcCornersControl,
             queryLabel, closesBracketsButton, suggestsValuesButton, exceptionsLabel, valueExceptionsField,
         ]
         for v in views {
@@ -159,7 +167,12 @@ final class ConcordanceSettingsViewController: NSViewController {
             lineExpansionControl.centerYAnchor.constraint(equalTo: expansionLabel.centerYAnchor),
             lineExpansionControl.leadingAnchor.constraint(equalTo: expansionLabel.trailingAnchor, constant: 8),
 
-            queryLabel.topAnchor.constraint(equalTo: expansionLabel.bottomAnchor, constant: 20),
+            cornersLabel.topAnchor.constraint(equalTo: expansionLabel.bottomAnchor, constant: 14),
+            cornersLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
+            arcCornersControl.centerYAnchor.constraint(equalTo: cornersLabel.centerYAnchor),
+            arcCornersControl.leadingAnchor.constraint(equalTo: lineExpansionControl.leadingAnchor),
+
+            queryLabel.topAnchor.constraint(equalTo: cornersLabel.bottomAnchor, constant: 20),
             queryLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
             closesBracketsButton.topAnchor.constraint(equalTo: queryLabel.bottomAnchor, constant: 8),
             closesBracketsButton.leadingAnchor.constraint(equalTo: queryLabel.leadingAnchor, constant: 16),
@@ -177,7 +190,7 @@ final class ConcordanceSettingsViewController: NSViewController {
 
         // A form: nothing here can use extra room, so it stays centered.
         view = SettingsLayout.centeredRoot(around: root, width: 460)
-        preferredContentSize = NSSize(width: 460, height: 432)
+        preferredContentSize = NSSize(width: 460, height: 462)
     }
 
     @objc private func viewModeChanged() {
@@ -190,6 +203,10 @@ final class ConcordanceSettingsViewController: NSViewController {
 
     @objc private func lineExpansionChanged() {
         AppSettings.shared.lineExpansion = lineExpansionControl.selectedSegment == 1 ? .dependencyArcs : .extendedContext
+    }
+
+    @objc private func arcCornersChanged() {
+        AppSettings.shared.arcCorners = arcCornersControl.selectedSegment == 0 ? .square : .round
     }
 
     @objc private func closesBracketsChanged() {

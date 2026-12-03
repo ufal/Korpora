@@ -24,7 +24,9 @@ final class SentenceArcsView: NSView {
     }
     private static let margin: CGFloat = 6
     private static let sentenceGap: CGFloat = 36
-    private static let cornerRadius: CGFloat = 5
+    /// The corners of the arcs (`AppSettings.arcCorners`): none, or a level high (each arc's own height and half its
+    /// length limit it, so a low short arc is a half circle).
+    private var cornerRadius: CGFloat { AppSettings.shared.arcCorners == .square ? 0 : levelHeight }
 
     private struct Placed {
         var tree: SentenceTree
@@ -40,6 +42,34 @@ final class SentenceArcsView: NSView {
     private var wordHeight: CGFloat = 0
     private var tagHeight: CGFloat = 0
     private var contentWidth: CGFloat = 0
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        NotificationCenter.default.addObserver(self, selector: #selector(settingsDidChange),
+                                               name: AppSettings.didChangeNotification, object: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    deinit { NotificationCenter.default.removeObserver(self) }
+
+    /// The corners may have changed (the label gaps depend on them).
+    @objc private func settingsDidChange() {
+        let size = intrinsicContentSize
+        rebuild()
+        if intrinsicContentSize != size, frame.size == size { setFrameSize(intrinsicContentSize) }
+    }
+
+    /// Where the hit is along the view: the middle of its matched words (of the first sentence that has any), or the
+    /// middle of the view without one. The concordance puts this under the line's match.
+    var matchCentreX: CGFloat {
+        for item in placed {
+            let matched = item.tree.tokens.indices.filter { item.tree.tokens[$0].isMatch }
+            guard let first = matched.first, let last = matched.last else { continue }
+            return (wordRect(item, first).minX + wordRect(item, last).maxX) / 2
+        }
+        return intrinsicContentSize.width / 2
+    }
 
     override var intrinsicContentSize: NSSize {
         NSSize(width: contentWidth + 2 * Self.margin, height: Self.margin + arcsHeight + wordHeight + tagHeight + Self.margin)
@@ -77,7 +107,8 @@ final class SentenceArcsView: NSView {
             let widths = zip(words, tags).map { word, tag in Double(ceil(max(word.size().width, tag.size().width))) }
             let heads = tree.tokens.map(\.head)
             let layout = Self.layout(widths: widths, heads: tree.isValid ? heads : heads.map { _ in nil },
-                                     labels: tree.tokens.map(\.relation), font: font)
+                                     labels: tree.tokens.map(\.relation), font: font,
+                                     cornerRadius: min(cornerRadius, levelHeight / 2))
             var advance = CGFloat(layout.width)
             if tree.isValid {
                 maxLevel = max(maxLevel, layout.maxLevel)
@@ -104,7 +135,8 @@ final class SentenceArcsView: NSView {
 
     /// The layout with room for every arc's label on its arc: where a label is wider than the arc, the gap after the
     /// arc's left word grows by what is missing, and the words are placed again (a few rounds settle it).
-    private static func layout(widths: [Double], heads: [Int?], labels: [String], font: NSFont) -> DependencyArcsLayout {
+    private static func layout(widths: [Double], heads: [Int?], labels: [String], font: NSFont,
+                               cornerRadius: CGFloat) -> DependencyArcsLayout {
         let labelWidths = labels.map { Double(NSAttributedString(string: $0, attributes: [.font: font]).size().width) }
         var gaps = [Double](repeating: 12, count: max(widths.count - 1, 0))
         var layout = DependencyArcsLayout(widths: widths, heads: heads, gaps: gaps)
@@ -139,14 +171,19 @@ final class SentenceArcsView: NSView {
     private func rebuildToolTips() {
         removeAllToolTips()
         for item in placed {
-            for (index, token) in item.tree.tokens.enumerated() {
-                var first = [token.attributes["lemma"], token.attributes["upos"], token.relation]
-                    .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
-                if let head = token.head { first += " \u{2192} " + item.tree.tokens[head].form }
-                let lines = [token.form, first, token.attributes["feats"] ?? ""].filter { !$0.isEmpty }
-                addToolTip(wordRect(item, index), owner: lines.joined(separator: "\n") as NSString, userData: nil)
+            for index in item.tree.tokens.indices {
+                addToolTip(wordRect(item, index), owner: Self.toolTip(for: index, in: item.tree) as NSString, userData: nil)
             }
         }
+    }
+
+    /// A word's form; its lemma, tag, relation and head; its features (the arcs and the tree alike).
+    static func toolTip(for index: Int, in tree: SentenceTree) -> String {
+        let token = tree.tokens[index]
+        var first = [token.attributes["lemma"], token.attributes["upos"], token.relation]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        if let head = token.head { first += " \u{2192} " + tree.tokens[head].form }
+        return [token.form, first, token.attributes["feats"] ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -199,19 +236,22 @@ final class SentenceArcsView: NSView {
         let text = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: colour])
         let size = text.size()
         let direction: CGFloat = dependent >= head ? 1 : -1
-        let radius = min(Self.cornerRadius, abs(dependent - head) / 2)
+        // Round corners give way to the label first (the layout made room for it with half a level's radius).
+        let span = abs(dependent - head)
+        let radius = min(cornerRadius, max((span - size.width - 6) / 2, min(cornerRadius, levelHeight / 2)),
+                         span / 2, max(base - top, 0))
         let middle = (head + dependent) / 2
         let gapHalf = min(size.width / 2 + 3, max(abs(dependent - head) / 2 - radius, 0))
         let path = NSBezierPath()
+        // Each corner a quarter circle (`appendArc` runs a line to where the circle starts), or a plain corner.
+        func corner(at point: NSPoint, towards next: NSPoint) {
+            if radius > 0.5 { path.appendArc(from: point, to: next, radius: radius) } else { path.line(to: point) }
+        }
         path.move(to: NSPoint(x: head, y: base))
-        path.line(to: NSPoint(x: head, y: top + radius))
-        path.curve(to: NSPoint(x: head + direction * radius, y: top), controlPoint1: NSPoint(x: head, y: top),
-                   controlPoint2: NSPoint(x: head, y: top))
+        corner(at: NSPoint(x: head, y: top), towards: NSPoint(x: middle, y: top))
         path.line(to: NSPoint(x: middle - direction * gapHalf, y: top))
         path.move(to: NSPoint(x: middle + direction * gapHalf, y: top))
-        path.line(to: NSPoint(x: dependent - direction * radius, y: top))
-        path.curve(to: NSPoint(x: dependent, y: top + radius), controlPoint1: NSPoint(x: dependent, y: top),
-                   controlPoint2: NSPoint(x: dependent, y: top))
+        corner(at: NSPoint(x: dependent, y: top), towards: NSPoint(x: dependent, y: base))
         path.line(to: NSPoint(x: dependent, y: base))
         colour.setStroke()
         path.lineWidth = 1

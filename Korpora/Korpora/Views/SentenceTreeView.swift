@@ -1,0 +1,154 @@
+import AppKit
+import KorporaEngine
+
+/// A sentence's dependency tree in the Tree style (docs/trees.md, the PDT style of the UDPipe web service and Treex): the
+/// root at the top, every word one row below its head, left to right in sentence order (`DependencyTreeLayout`). A node
+/// is a dot with its word under it and the relation under the word; straight edges join each dot to its head's. The
+/// matched words are bold in the match colour (or their node's), their dots too. Several sentences (a hit across a
+/// boundary) stand side by side. A tree that is not valid is not drawn: its words stand in a line, with a line saying why.
+///
+/// The extended context window's Tree view. Its size is `intrinsicContentSize`; a scroll view around it scrolls.
+final class SentenceTreeView: NSView {
+    var trees: [SentenceTree] = [] { didSet { rebuild() } }
+    var language: String? { didSet { rebuild() } }
+    var colourNodes = false { didSet { rebuild() } }
+
+    override var isFlipped: Bool { true }
+
+    private var labelFont: NSFont {
+        NSFont.systemFont(ofSize: max(AppSettings.shared.resultsFont.pointSize - 2, 9))
+    }
+    private static let margin: CGFloat = 10
+    private static let sentenceGap: CGFloat = 40
+    private static let dotRadius: CGFloat = 3.5
+    /// Between the dot and the word under it.
+    private static let dotGap: CGFloat = 3
+
+    private struct Placed {
+        var tree: SentenceTree
+        var layout: DependencyTreeLayout
+        var words: [NSAttributedString]
+        var relations: [NSAttributedString]
+        var offset: CGFloat
+    }
+
+    private var placed: [Placed] = []
+    private var messageHeight: CGFloat = 0
+    private var contentSize = NSSize.zero
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: contentSize.width + 2 * Self.margin, height: contentSize.height + 2 * Self.margin)
+    }
+
+    private func rebuild() {
+        let font = labelFont
+        var x: CGFloat = 0
+        var height: CGFloat = 0
+        messageHeight = 0
+        placed = trees.map { tree in
+            let words = tree.tokens.map { token -> NSAttributedString in
+                KWICCellView.styledText(token.form, bold: token.isMatch, color: colour(of: token), language: language)
+            }
+            let relations = tree.tokens.map { token in
+                NSAttributedString(string: token.relation, attributes: [.font: font, .foregroundColor: NSColor.systemBlue])
+            }
+            let widths = zip(words, relations).map { Double(ceil(max($0.size().width, $1.size().width))) }
+            let heights = zip(words, relations).map { word, relation in
+                Double(2 * Self.dotRadius + Self.dotGap + ceil(word.size().height)
+                       + (relation.length > 0 ? ceil(relation.size().height) : 0))
+            }
+            let depths = tree.depths ?? tree.tokens.map { _ in 0 }
+            let layout = DependencyTreeLayout(widths: widths, heights: heights, depths: depths)
+            var advance = CGFloat(layout.width)
+            if !tree.isValid {
+                let message = invalidMessage(for: tree, font: font)
+                advance = max(advance, ceil(message.size().width))
+                messageHeight = max(messageHeight, ceil(message.size().height) + 8)
+            }
+            height = max(height, CGFloat(layout.height))
+            defer { x += advance + Self.sentenceGap }
+            return Placed(tree: tree, layout: layout, words: words, relations: relations, offset: x)
+        }
+        contentSize = NSSize(width: max(x - Self.sentenceGap, 0), height: height + messageHeight)
+        invalidateIntrinsicContentSize()
+        removeAllToolTips()
+        for item in placed {
+            for index in item.tree.tokens.indices {
+                addToolTip(nodeRect(item, index), owner: SentenceArcsView.toolTip(for: index, in: item.tree) as NSString,
+                           userData: nil)
+            }
+        }
+        setAccessibilityElement(true)
+        setAccessibilityRole(.image)
+        setAccessibilityLabel("Dependency tree: " + trees.map { $0.tokens.map(\.form).joined(separator: " ") }.joined(separator: " "))
+        needsDisplay = true
+    }
+
+    private func colour(of token: SentenceTree.Token) -> NSColor {
+        if token.isMatch, colourNodes, let node = token.node { return NodeColors.color(at: node) }
+        return token.isMatch ? AppSettings.shared.matchColor : .labelColor
+    }
+
+    private func invalidMessage(for tree: SentenceTree, font: NSFont) -> NSAttributedString {
+        NSAttributedString(
+            string: "This sentence\u{2019}s parse tree is invalid. " + (tree.problemDescription ?? ""),
+            attributes: [.font: NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask),
+                         .foregroundColor: NSColor.secondaryLabelColor])
+    }
+
+    private func nodeRect(_ item: Placed, _ index: Int) -> NSRect {
+        NSRect(x: Self.margin + item.offset + CGFloat(item.layout.x[index]),
+               y: Self.margin + messageHeight + CGFloat(item.layout.y[index]),
+               width: CGFloat(item.layout.widths[index]),
+               height: 2 * Self.dotRadius + Self.dotGap + item.words[index].size().height + item.relations[index].size().height)
+    }
+
+    private func dotCentre(_ item: Placed, _ index: Int) -> NSPoint {
+        let rect = nodeRect(item, index)
+        return NSPoint(x: rect.midX, y: rect.minY + Self.dotRadius)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let font = labelFont
+        for item in placed {
+            let tokens = item.tree.tokens
+            if !item.tree.isValid {
+                invalidMessage(for: item.tree, font: font).draw(at: NSPoint(x: Self.margin + item.offset, y: Self.margin))
+            }
+            // Edges first, under the dots.
+            for (index, token) in tokens.enumerated() {
+                guard let head = token.head else { continue }
+                let path = NSBezierPath()
+                path.move(to: dotCentre(item, head))
+                path.line(to: dotCentre(item, index))
+                path.lineWidth = 1.5
+                (token.isMatch && tokens[head].isMatch ? AppSettings.shared.matchColor : NSColor.tertiaryLabelColor).setStroke()
+                path.stroke()
+            }
+            for index in tokens.indices {
+                let rect = nodeRect(item, index)
+                let centre = dotCentre(item, index)
+                let dot = NSBezierPath(ovalIn: NSRect(x: centre.x - Self.dotRadius, y: centre.y - Self.dotRadius,
+                                                      width: 2 * Self.dotRadius, height: 2 * Self.dotRadius))
+                (tokens[index].isMatch ? colour(of: tokens[index]) : NSColor.systemGray).setFill()
+                dot.fill()
+                NSColor.secondaryLabelColor.setStroke()
+                dot.lineWidth = 1
+                dot.stroke()
+                let word = item.words[index]
+                let wordY = rect.minY + 2 * Self.dotRadius + Self.dotGap
+                // An edge leaving a dot runs down past the word under it: the label sits on a box, as in js-treex-view.
+                NSColor.textBackgroundColor.withAlphaComponent(0.9).setFill()
+                NSRect(x: rect.minX - 1, y: wordY, width: rect.width + 2, height: rect.maxY - wordY).fill()
+                word.draw(at: NSPoint(x: rect.midX - word.size().width / 2, y: wordY))
+                let relation = item.relations[index]
+                relation.draw(at: NSPoint(x: rect.midX - relation.size().width / 2, y: wordY + ceil(word.size().height)))
+            }
+        }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}

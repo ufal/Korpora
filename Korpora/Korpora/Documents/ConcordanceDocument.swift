@@ -37,6 +37,12 @@ enum LineExpansion: String, Codable {
     case dependencyArcs
 }
 
+/// How the dependency arcs turn their corners (`AppSettings.arcCorners`).
+enum ArcCorners: String, Codable {
+    case square
+    case round
+}
+
 enum ExtendedContextDisplayMode: String, Codable {
     /// An independent, non-modal window
     /// (`ExtendedContextWindowController`) - the original 6.6 behavior

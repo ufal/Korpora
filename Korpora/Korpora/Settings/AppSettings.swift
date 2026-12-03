@@ -54,6 +54,7 @@ final class AppSettings {
         static let extendedContextDisplayMode = "extendedContextDisplayMode"
         static let allowMultipleExtendedContexts = "allowMultipleExtendedContexts"
         static let lineExpansion = "lineExpansion"
+        static let arcCorners = "arcCorners"
         static let coloursQueryNodes = "coloursQueryNodes"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
@@ -269,6 +270,15 @@ final class AppSettings {
         get { defaults.string(forKey: Key.lineExpansion).flatMap(LineExpansion.init(rawValue:)) ?? .extendedContext }
         set {
             defaults.set(newValue.rawValue, forKey: Key.lineExpansion)
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
+        }
+    }
+
+    /// The corners of the dependency arcs (docs/trees.md): square, or round. A switch to compare the two; it may go.
+    var arcCorners: ArcCorners {
+        get { defaults.string(forKey: Key.arcCorners).flatMap(ArcCorners.init(rawValue:)) ?? .round }
+        set {
+            defaults.set(newValue.rawValue, forKey: Key.arcCorners)
             NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         }
     }
