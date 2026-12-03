@@ -127,6 +127,11 @@ import Testing
         let arcs = try #require(arcsViews(in: rowView).first)
         #expect(arcs.trees.first?.tokens.map(\.form) == ["the", "big", "cat", "sleeps"])
         #expect(arcs.trees.first?.tokens.map(\.head) == [2, 2, 3, nil])
+        // The tree's middle under the Match column's middle.
+        rowView.layoutSubtreeIfNeeded()
+        let match = table.rect(ofColumn: table.column(withIdentifier: .init("kwic")))
+        let arcsMiddle = arcs.convert(NSPoint(x: arcs.bounds.midX, y: 0), to: table).x
+        #expect(abs(arcsMiddle - match.midX) < 1, "centred: \(arcsMiddle) against \(match.midX)")
         // The line is still there, above the arcs.
         let kwic = table.column(withIdentifier: .init("kwic"))
         let line = try #require(table.view(atColumn: kwic, row: 0, makeIfNecessary: true))

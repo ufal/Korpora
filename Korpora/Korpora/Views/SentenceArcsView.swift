@@ -24,9 +24,18 @@ final class SentenceArcsView: NSView {
     }
     private static let margin: CGFloat = 6
     private static let sentenceGap: CGFloat = 36
-    /// The corners of the arcs (`AppSettings.arcCorners`): none, or a level high (each arc's own height and half its
-    /// length limit it, so a low short arc is a half circle).
-    private var cornerRadius: CGFloat { AppSettings.shared.arcCorners == .square ? 0 : levelHeight }
+    /// The square style's corners.
+    private static let cornerRadius: CGFloat = 5
+    private var style: ArcStyle { AppSettings.shared.arcStyle }
+    /// The room an arc needs along the line besides its label: the square style's corners, the round style's sides
+    /// (half a level each), a little for the curved style's label standing on top.
+    private var labelRoom: CGFloat {
+        switch style {
+        case .square: 2 * Self.cornerRadius + 8
+        case .round: levelHeight + 8
+        case .curved: 6
+        }
+    }
 
     private struct Placed {
         var tree: SentenceTree
@@ -107,8 +116,7 @@ final class SentenceArcsView: NSView {
             let widths = zip(words, tags).map { word, tag in Double(ceil(max(word.size().width, tag.size().width))) }
             let heads = tree.tokens.map(\.head)
             let layout = Self.layout(widths: widths, heads: tree.isValid ? heads : heads.map { _ in nil },
-                                     labels: tree.tokens.map(\.relation), font: font,
-                                     cornerRadius: min(cornerRadius, levelHeight / 2))
+                                     labels: tree.tokens.map(\.relation), font: font, room: labelRoom)
             var advance = CGFloat(layout.width)
             if tree.isValid {
                 maxLevel = max(maxLevel, layout.maxLevel)
@@ -122,6 +130,8 @@ final class SentenceArcsView: NSView {
         contentWidth = max(x - Self.sentenceGap, 0)
         // One level more for the root arrow and its label; a message line where a tree can't be drawn.
         arcsHeight = trees.isEmpty ? 0 : CGFloat(maxLevel + 1) * levelHeight + 4
+        // The curved style's labels stand on their arcs: the highest needs room above it.
+        if style == .curved, maxLevel > 0 { arcsHeight += levelHeight / 2 }
         if anyInvalid { arcsHeight = max(arcsHeight, labelHeight + 12) }
         wordHeight = placed.flatMap(\.words).map { ceil($0.size().height) }.max() ?? 0
         tagHeight = placed.contains { $0.tags.contains { $0.length > 0 } } ? labelHeight : 0
@@ -136,14 +146,14 @@ final class SentenceArcsView: NSView {
     /// The layout with room for every arc's label on its arc: where a label is wider than the arc, the gap after the
     /// arc's left word grows by what is missing, and the words are placed again (a few rounds settle it).
     private static func layout(widths: [Double], heads: [Int?], labels: [String], font: NSFont,
-                               cornerRadius: CGFloat) -> DependencyArcsLayout {
+                               room: CGFloat) -> DependencyArcsLayout {
         let labelWidths = labels.map { Double(NSAttributedString(string: $0, attributes: [.font: font]).size().width) }
         var gaps = [Double](repeating: 12, count: max(widths.count - 1, 0))
         var layout = DependencyArcsLayout(widths: widths, heads: heads, gaps: gaps)
         for _ in 0..<4 {
             var grew = false
             for arc in layout.arcs {
-                let missing = labelWidths[arc.dependent] + 2 * Double(cornerRadius) + 8 - abs(arc.headX - arc.dependentX)
+                let missing = labelWidths[arc.dependent] + Double(room) - abs(arc.headX - arc.dependentX)
                 if missing > 0.5, gaps.indices.contains(arc.left) {
                     gaps[arc.left] += ceil(missing)
                     grew = true
@@ -213,7 +223,9 @@ final class SentenceArcsView: NSView {
             }
             for root in item.layout.roots {
                 let x = left + CGFloat(root.x)
+                // Above the labels standing on the highest arcs, in the curved style.
                 let top = base - CGFloat(item.layout.maxLevel + 1) * levelHeight + levelHeight / 2
+                    - (style == .curved && item.layout.maxLevel > 0 ? levelHeight / 2 : 0)
                 let label = NSAttributedString(string: item.tree.tokens[root.index].relation.isEmpty
                                                    ? "root" : item.tree.tokens[root.index].relation,
                                                attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor])
@@ -230,33 +242,56 @@ final class SentenceArcsView: NSView {
         }
     }
 
-    /// Up from the head, across at `top` with the label in a gap of the line, down to the dependent with an arrowhead.
+    /// An arc from the head to the dependent, its highest point at `top`, with an arrowhead at the dependent; in the
+    /// style chosen (`ArcStyle`). The label is in a gap of the line at the top, or (curved) stands on the arc.
     private func drawArc(from head: CGFloat, to dependent: CGFloat, base: CGFloat, top: CGFloat, label: String,
                          font: NSFont, colour: NSColor) {
         let text = NSAttributedString(string: label, attributes: [.font: font, .foregroundColor: colour])
         let size = text.size()
-        let direction: CGFloat = dependent >= head ? 1 : -1
-        // Round corners give way to the label first (the layout made room for it with half a level's radius).
-        let span = abs(dependent - head)
-        let radius = min(cornerRadius, max((span - size.width - 6) / 2, min(cornerRadius, levelHeight / 2)),
-                         span / 2, max(base - top, 0))
         let middle = (head + dependent) / 2
-        let gapHalf = min(size.width / 2 + 3, max(abs(dependent - head) / 2 - radius, 0))
         let path = NSBezierPath()
-        // Each corner a quarter circle (`appendArc` runs a line to where the circle starts), or a plain corner.
-        func corner(at point: NSPoint, towards next: NSPoint) {
-            if radius > 0.5 { path.appendArc(from: point, to: next, radius: radius) } else { path.line(to: point) }
-        }
         path.move(to: NSPoint(x: head, y: base))
-        corner(at: NSPoint(x: head, y: top), towards: NSPoint(x: middle, y: top))
-        path.line(to: NSPoint(x: middle - direction * gapHalf, y: top))
-        path.move(to: NSPoint(x: middle + direction * gapHalf, y: top))
-        corner(at: NSPoint(x: dependent, y: top), towards: NSPoint(x: dependent, y: base))
-        path.line(to: NSPoint(x: dependent, y: base))
+        var labelOrigin = NSPoint(x: middle - size.width / 2, y: top - size.height / 2)
+        switch style {
+        case .square:
+            // Up, across, down; slightly rounded corners.
+            let direction: CGFloat = dependent >= head ? 1 : -1
+            let radius = min(Self.cornerRadius, abs(dependent - head) / 2, max(base - top, 0))
+            path.line(to: NSPoint(x: head, y: top + radius))
+            path.curve(to: NSPoint(x: head + direction * radius, y: top), controlPoint1: NSPoint(x: head, y: top),
+                       controlPoint2: NSPoint(x: head, y: top))
+            path.line(to: NSPoint(x: dependent - direction * radius, y: top))
+            path.curve(to: NSPoint(x: dependent, y: top + radius), controlPoint1: NSPoint(x: dependent, y: top),
+                       controlPoint2: NSPoint(x: dependent, y: top))
+            path.line(to: NSPoint(x: dependent, y: base))
+        case .round:
+            // Half an ellipse standing on the line: two quarters, each a cubic (the usual 0.5523 handles).
+            let k: CGFloat = 0.5523
+            let rx = (dependent - head) / 2, ry = base - top
+            path.curve(to: NSPoint(x: middle, y: top), controlPoint1: NSPoint(x: head, y: base - k * ry),
+                       controlPoint2: NSPoint(x: middle - k * rx, y: top))
+            path.curve(to: NSPoint(x: dependent, y: base), controlPoint1: NSPoint(x: middle + k * rx, y: top),
+                       controlPoint2: NSPoint(x: dependent, y: base - k * ry))
+        case .curved:
+            // displaCy's arc: one cubic, both handles straight above the ends; its top is 3/4 of the way to them.
+            let handle = base - (base - top) / 0.75
+            path.curve(to: NSPoint(x: dependent, y: base), controlPoint1: NSPoint(x: head, y: handle),
+                       controlPoint2: NSPoint(x: dependent, y: handle))
+            labelOrigin.y = top - size.height - 1
+        }
         colour.setStroke()
         path.lineWidth = 1
+        NSGraphicsContext.saveGraphicsState()
+        if style != .curved {
+            // The label's gap: everything but the label's box (even-odd).
+            let clip = NSBezierPath(rect: bounds)
+            clip.append(NSBezierPath(rect: NSRect(origin: labelOrigin, size: size).insetBy(dx: -3, dy: 0)))
+            clip.windingRule = .evenOdd
+            clip.addClip()
+        }
         path.stroke()
-        text.draw(at: NSPoint(x: middle - size.width / 2, y: top - size.height / 2))
+        NSGraphicsContext.restoreGraphicsState()
+        text.draw(at: labelOrigin)
         drawArrowhead(at: NSPoint(x: dependent, y: base), colour: colour)
     }
 

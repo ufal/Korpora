@@ -54,7 +54,7 @@ final class AppSettings {
         static let extendedContextDisplayMode = "extendedContextDisplayMode"
         static let allowMultipleExtendedContexts = "allowMultipleExtendedContexts"
         static let lineExpansion = "lineExpansion"
-        static let arcCorners = "arcCorners"
+        static let arcStyle = "arcStyle"
         static let coloursQueryNodes = "coloursQueryNodes"
         static let closesQueryBrackets = "closesQueryBrackets"
         static let suggestsQueryValues = "suggestsQueryValues"
@@ -274,11 +274,12 @@ final class AppSettings {
         }
     }
 
-    /// The corners of the dependency arcs (docs/trees.md): square, or round. A switch to compare the two; it may go.
-    var arcCorners: ArcCorners {
-        get { defaults.string(forKey: Key.arcCorners).flatMap(ArcCorners.init(rawValue:)) ?? .round }
+    /// How the dependency arcs are drawn (docs/trees.md): square corners, round (elliptical) or curved (Bézier, as
+    /// displaCy). A switch to compare them; it may go.
+    var arcStyle: ArcStyle {
+        get { defaults.string(forKey: Key.arcStyle).flatMap(ArcStyle.init(rawValue:)) ?? .round }
         set {
-            defaults.set(newValue.rawValue, forKey: Key.arcCorners)
+            defaults.set(newValue.rawValue, forKey: Key.arcStyle)
             NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         }
     }

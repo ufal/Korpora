@@ -190,8 +190,8 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 1. Engine: `SentenceTree`, `sentenceTrees(at:)` from the fragment (heads by id, several sentences, the root), tests against pando
    (UD sentences, a non-projective one, a hit across a boundary, a two-node query's nodes). Arcs layout as pure functions, tested.
 2. `SentenceArcsView`; **the arcs strip as a line's expansion** with its setting, double-click to the extended context window.
-2b. (Done, the user's requests after trying step 2) Square | Round arc corners to compare; the arcs under a line put the hit under
-   the line's match; the extended context window resizable, with Text | Arcs | Tree in its header (so the Tree layout of step 4 is
+2b. (Done, the user's requests after trying step 2) Square | Round | Curved arcs to compare; the arcs under a line centred on the
+   Match column; the extended context window resizable, with Text | Arcs | Tree in its header (so the Tree layout of step 4 is
    built, and the window is the tree window for now).
 3. The tree window's rest: View > Show Tree (from the selected line, without double-click), the inspector, a word in the arcs strip
    opening it, "next sentence" for a hit across a boundary.
@@ -236,12 +236,16 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
   can sit on a vertical line that passes through it (no background behind labels, since a selected row's colour would show it).
 
 **Step 2b (2026-12-03): corners, centring, and the extended context window with the trees.**
-- Settings > Concordance, "Arc corners: Square | Round" (`AppSettings.arcCorners`, `ArcCorners`; round by default), for comparing;
-  it may go. Round corners are quarter circles a level high (`appendArc`), smaller where an arc is low or short, giving way to the
-  label first; the layout still makes room for half a level's radius. The arcs redraw when the setting changes.
-- The arcs under a line are anchored on the concordance: `AnchoredClipView` holds the middle of the hit's matched words
-  (`SentenceArcsView.matchCentreX`) under the middle of the Match column, as near as fits; a sentence wider than the line scrolls so
-  its hit starts there. Re-anchored when the columns resize (`columnDidResize` re-applies the overlays).
+- Settings > Concordance, "Arc style: Square | Round | Curved" (`AppSettings.arcStyle`, `ArcStyle`; round by default), for comparing;
+  it may go. Square: up, across, down with slightly rounded corners (step 2's look). Round: half ellipses standing on the line (as in
+  the Quinductor paper's figures). Curved: displaCy's arc (Stanza draws with it), one cubic with both handles above the ends, the
+  label standing on the arc (an extra half level on top keeps the highest labels and the root's label apart). The label's gap in
+  the square and round styles is a clip around the label. The layout's room for a label depends on the style. The arcs redraw when
+  the setting changes.
+- The arcs under a line are centred on the concordance: `AnchoredClipView` holds the tree's middle under the middle of the Match
+  column, as near as fits; a sentence wider than the line starts scrolled so its hit (`SentenceArcsView.matchCentreX`) is there.
+  (First built holding the hit under the match, which pushed a tree whose hit is near its start to the right edge.) Re-anchored
+  when the columns resize (`columnDidResize` re-applies the overlays).
 - The extended context window: it can be resized (it couldn't because its content view controller set `preferredContentSize`, which
   pins a window's size; now `contentMinSize` 360x200). In a corpus with dependencies its header has **Text | Arcs | Tree**, for that
   window alone (`ExtendedContextDisplay`); the first switch to a drawing reads the hit's trees (`ConcordanceDocument.sentenceTrees`).

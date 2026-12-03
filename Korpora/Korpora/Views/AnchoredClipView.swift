@@ -4,11 +4,14 @@ import AppKit
 /// document's middle) at `targetX` (nil: the clip's middle). A document narrower than the clip stands there, as near
 /// as fits; a wider one scrolls as usual and starts there (`scrollToAnchor`). Vertically nothing changes.
 ///
-/// Under an expanded concordance line it puts the hit's words under the line's match; in the extended context window
-/// it centres a tree narrower than the window.
+/// Under an expanded concordance line it centres the tree under the Match column; in the extended context window it
+/// centres a tree narrower than the window.
 final class AnchoredClipView: NSClipView {
     var documentX: CGFloat? { didSet { needsLayout = true } }
     var targetX: CGFloat? { didSet { needsLayout = true } }
+    /// For a document wider than the clip, the point to start scrolled to under `targetX`, when not `documentX`
+    /// (the concordance centres a short tree, but starts a long one at its hit).
+    var wideDocumentX: CGFloat?
 
     /// Where the document's left edge stands in the clip, for a document narrower than the clip.
     static func offset(documentWidth: CGFloat, clipWidth: CGFloat, documentX: CGFloat?, targetX: CGFloat?) -> CGFloat {
@@ -40,7 +43,8 @@ final class AnchoredClipView: NSClipView {
         var origin = bounds.origin
         origin.x = width < bounds.width
             ? -Self.offset(documentWidth: width, clipWidth: bounds.width, documentX: documentX, targetX: targetX)
-            : Self.scrollOrigin(documentWidth: width, clipWidth: bounds.width, documentX: documentX, targetX: targetX)
+            : Self.scrollOrigin(documentWidth: width, clipWidth: bounds.width, documentX: wideDocumentX ?? documentX,
+                                targetX: targetX)
         scroll(to: origin)
         (superview as? NSScrollView)?.reflectScrolledClipView(self)
     }

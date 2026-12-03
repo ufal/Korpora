@@ -1221,8 +1221,10 @@ final class ConcordanceViewController: NSViewController {
         let leading = overlayLeadingInset()
         overlay.leadingInset?.constant = leading
         overlay.topInset?.constant = tableView.rowHeight
-        // The hit's words under the line's match, which stands in the middle of the match column.
-        overlay.clip.documentX = overlay.arcs.matchCentreX
+        // The tree's middle under the middle of the Match column, as near as fits; a sentence wider than the line starts
+        // with its hit there.
+        overlay.clip.documentX = nil
+        overlay.clip.wideDocumentX = overlay.arcs.matchCentreX
         let kwic = tableView.column(withIdentifier: .init(Column.kwic.rawValue))
         overlay.clip.targetX = kwic >= 0 ? tableView.rect(ofColumn: kwic).midX - leading : nil
         if isNew { overlay.needsAnchor = true }

@@ -25,8 +25,8 @@ final class ConcordanceSettingsViewController: NSViewController {
         target: nil, action: nil)
     let lineExpansionControl = NSSegmentedControl(
         labels: ["Extended context", "Dependency arcs"], trackingMode: .selectOne, target: nil, action: nil)
-    let arcCornersControl = NSSegmentedControl(
-        labels: ["Square", "Round"], trackingMode: .selectOne, target: nil, action: nil)
+    let arcStyleControl = NSSegmentedControl(
+        labels: ["Square", "Round", "Curved"], trackingMode: .selectOne, target: nil, action: nil)
     let closesBracketsButton = NSButton(checkboxWithTitle: "Close brackets and quotes as you type", target: nil, action: nil)
     let suggestsValuesButton = NSButton(checkboxWithTitle: "Suggest the corpus\u{2019}s values inside quotes", target: nil, action: nil)
     let valueExceptionsField = NSTextField(string: "")
@@ -67,11 +67,13 @@ final class ConcordanceSettingsViewController: NSViewController {
         lineExpansionControl.setToolTip("The wider context of the hit, below its line (or in a window).", forSegment: 0)
         lineExpansionControl.setToolTip("The dependency arcs of the hit\u{2019}s sentence, below its line, in a corpus with "
             + "dependencies. Double-click then opens the extended context in a window.", forSegment: 1)
-        let cornersLabel = NSTextField(labelWithString: "Arc corners:")
-        arcCornersControl.segmentStyle = .texturedRounded
-        arcCornersControl.target = self
-        arcCornersControl.action = #selector(arcCornersChanged)
-        arcCornersControl.toolTip = "How the dependency arcs turn their corners, below a line and in the extended context window."
+        let cornersLabel = NSTextField(labelWithString: "Arc style:")
+        arcStyleControl.segmentStyle = .texturedRounded
+        arcStyleControl.target = self
+        arcStyleControl.action = #selector(arcStyleChanged)
+        arcStyleControl.setToolTip("Straight lines with slightly rounded corners.", forSegment: 0)
+        arcStyleControl.setToolTip("Half ellipses.", forSegment: 1)
+        arcStyleControl.setToolTip("Bézier curves with the relation on top, as displaCy and Stanza draw them.", forSegment: 2)
         let queryLabel = NSTextField(labelWithString: "Query editor:")
         closesBracketsButton.target = self
         closesBracketsButton.action = #selector(closesBracketsChanged)
@@ -97,7 +99,7 @@ final class ConcordanceSettingsViewController: NSViewController {
         extendedContextDisplayControl.selectedSegment = settings.extendedContextDisplayMode == .inline ? 1 : 0
         allowMultipleExtendedContextsButton.state = settings.allowMultipleExtendedContexts ? .on : .off
         lineExpansionControl.selectedSegment = settings.lineExpansion == .dependencyArcs ? 1 : 0
-        arcCornersControl.selectedSegment = settings.arcCorners == .square ? 0 : 1
+        arcStyleControl.selectedSegment = ArcStyle.allCases.firstIndex(of: settings.arcStyle) ?? 1
         closesBracketsButton.state = settings.closesQueryBrackets ? .on : .off
         suggestsValuesButton.state = settings.suggestsQueryValues ? .on : .off
         valueExceptionsField.stringValue = settings.queryValueExceptions.joined(separator: ", ")
@@ -107,7 +109,7 @@ final class ConcordanceSettingsViewController: NSViewController {
             contextLabel, leftLabel, leftContextField, rightLabel, rightContextField,
             viewModeLabel, viewModeControl, maxLinesLabel, maxLinesField, extendedLabel, extendedContextField,
             extendedDisplayLabel, extendedContextDisplayControl,
-            allowMultipleExtendedContextsButton, expansionLabel, lineExpansionControl, cornersLabel, arcCornersControl,
+            allowMultipleExtendedContextsButton, expansionLabel, lineExpansionControl, cornersLabel, arcStyleControl,
             queryLabel, closesBracketsButton, suggestsValuesButton, exceptionsLabel, valueExceptionsField,
         ]
         for v in views {
@@ -169,8 +171,8 @@ final class ConcordanceSettingsViewController: NSViewController {
 
             cornersLabel.topAnchor.constraint(equalTo: expansionLabel.bottomAnchor, constant: 14),
             cornersLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
-            arcCornersControl.centerYAnchor.constraint(equalTo: cornersLabel.centerYAnchor),
-            arcCornersControl.leadingAnchor.constraint(equalTo: lineExpansionControl.leadingAnchor),
+            arcStyleControl.centerYAnchor.constraint(equalTo: cornersLabel.centerYAnchor),
+            arcStyleControl.leadingAnchor.constraint(equalTo: lineExpansionControl.leadingAnchor),
 
             queryLabel.topAnchor.constraint(equalTo: cornersLabel.bottomAnchor, constant: 20),
             queryLabel.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 20),
@@ -205,8 +207,8 @@ final class ConcordanceSettingsViewController: NSViewController {
         AppSettings.shared.lineExpansion = lineExpansionControl.selectedSegment == 1 ? .dependencyArcs : .extendedContext
     }
 
-    @objc private func arcCornersChanged() {
-        AppSettings.shared.arcCorners = arcCornersControl.selectedSegment == 0 ? .square : .round
+    @objc private func arcStyleChanged() {
+        AppSettings.shared.arcStyle = ArcStyle.allCases[max(arcStyleControl.selectedSegment, 0)]
     }
 
     @objc private func closesBracketsChanged() {
