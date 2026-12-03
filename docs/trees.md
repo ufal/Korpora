@@ -360,8 +360,8 @@ are shared. It loads the one sentence when the row is expanded, and keeps it whi
 
 **Step 6 (2026-12-03): a dependency query drawn as a tree.**
 - Engine: `QueryTree` (`QueryTree.swift`) reads the operators between neighbouring tokens (`QueryNodes` and `CQLLexer`), as
-  pando reads a chain: `>`/`<` a child, `>>`/`<<` a descendant, `~` the same head (under the head the query names, or an unnamed
-  head of their own), `!>`/`!<` a child relation with one end left out of the hit. Which end, as pando reads it (checked on
+  pando reads a chain: `>`/`<` a child, `>>`/`<<` a descendant, `~` the same head (under the head the query names, anywhere in
+  the chain: `o ~ a < v` is `v > o ~ a`, fixed 2026-12-03; or an unnamed head of their own), `!>`/`!<` a child relation with one end left out of the hit. Which end, as pando reads it (checked on
   UD, pando 0.4.11; the user found the first drawing wrong, 2026-12-03): the dependent ("the head without such a dependent":
   `[upos="VERB"] !> [deprel="obj"]` gives the verb alone, 2,706,100 hits), unless another dependency operator ties the
   dependent to the chain; then the head ("the dependent without such a head"): `[upos="VERB"] !> [deprel="obj"] >

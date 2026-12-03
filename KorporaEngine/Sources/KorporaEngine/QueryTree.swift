@@ -6,7 +6,8 @@ import Foundation
 ///
 /// - `A > B`: B is a child of A; `A < B`: A is a child of B.
 /// - `A >> B`: B is a descendant of A; `A << B`: A is a descendant of B.
-/// - `A ~ B`: B has the same head as A. When the query says what that head is (`V > A ~ B`), B hangs under it; when it
+/// - `A ~ B`: B has the same head as A. When the query says what that head is, anywhere in the chain (`V > A ~ B`,
+///   `A ~ B < V`), both hang under it; when it
 ///   doesn't (`A ~ B`), both hang under an unnamed head (a `head` vertex), which the query asks for without a condition.
 /// - `A !> B`, `A !< B` (the head on the arrow's open side, as above): one of the two is left out of the hit, marked
 ///   `isNegated`; the edge stays head to dependent, negated. Which one, as pando reads it (checked on UD, pando 0.4.11):
@@ -102,7 +103,40 @@ public struct QueryTree: Equatable, Sendable {
             tied.insert(item.left)
             tied.insert(item.right)
         }
-        for item in operators { relate(item.left, item.symbol, item.right, layer: item.layer, tied: tied) }
+        // `~` last, so a pair takes the head either of its two gets anywhere in the chain (`A ~ B < V` is `V > A ~ B`).
+        for item in operators where item.symbol != "~" {
+            relate(item.left, item.symbol, item.right, layer: item.layer, tied: tied)
+        }
+        // A run (`A ~ B ~ C < V`) passes a head along it: pairs with a known head first, again until none is left; a pair
+        // with none anywhere gets an unnamed head, which its neighbours in the run then take.
+        var pending = operators.filter { $0.symbol == "~" }.map { ($0.left, $0.right) }
+        while let first = pending.first {
+            if let index = pending.firstIndex(where: { childHead(of: $0.0) != nil || childHead(of: $0.1) != nil }) {
+                sameHead(pending[index].0, pending[index].1)
+                pending.remove(at: index)
+            } else {
+                sameHead(first.0, first.1)
+                pending.removeFirst()
+            }
+        }
+    }
+
+    /// The head of `vertex` in the basic tree: the head of the edge into it that is a plain child edge.
+    private func childHead(of vertex: Int) -> Int? {
+        guard let edge = edge(into: vertex), edge.relation == .child, !edge.isNegated else { return nil }
+        return edge.head
+    }
+
+    /// `A ~ B`: both under the head either has, or under a head of their own (an unnamed vertex).
+    private mutating func sameHead(_ a: Int, _ b: Int) {
+        let head: Int
+        if let known = childHead(of: a) ?? childHead(of: b) {
+            head = known
+        } else {
+            vertices.append(Vertex(node: nil))
+            head = vertices.count - 1
+        }
+        for vertex in [a, b] where childHead(of: vertex) == nil { add(head: head, dependent: vertex, .child, layer: nil) }
     }
 
     private mutating func relate(_ a: Int, _ symbol: String, _ b: Int, layer: String?, tied: Set<Int>) {
@@ -117,17 +151,6 @@ public struct QueryTree: Equatable, Sendable {
         case "!<":
             vertices[tied.contains(a) ? b : a].isNegated = true
             add(head: b, dependent: a, .child, layer: layer, negated: true)
-        case "~":
-            // Under A's head, or under a head of their own.
-            let head: Int
-            if let existing = edge(into: a), existing.relation == .child, !existing.isNegated {
-                head = existing.head
-            } else {
-                vertices.append(Vertex(node: nil))
-                head = vertices.count - 1
-                add(head: head, dependent: a, .child, layer: nil)
-            }
-            add(head: head, dependent: b, .child, layer: nil)
         default:
             break
         }

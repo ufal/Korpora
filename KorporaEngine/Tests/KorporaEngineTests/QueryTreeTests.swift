@@ -36,6 +36,18 @@ final class QueryTreeTests: XCTestCase {
         XCTAssertNil(tree.vertices[2].node)
     }
 
+    func testSameHeadTakesAHeadNamedLaterInTheChain() {
+        // pando reads `o ~ a < v` as `v > o ~ a` (420,929 hits both on UD, 2026-12-03): no unnamed head, v heads both.
+        let tree = QueryTree(#"o:[deprel="obj"] ~ a:[deprel="advmod"] < v:[upos="VERB"]"#)
+        XCTAssertEqual(edges(#"o:[deprel="obj"] ~ a:[deprel="advmod"] < v:[upos="VERB"]"#), ["v>a", "v>o"])
+        XCTAssertEqual(tree.vertices.count, 3)
+        // A run passes the head along it: the same as `v > s ~ o ~ a` (234,052 hits both).
+        XCTAssertEqual(edges(#"s:[deprel="nsubj"] ~ o:[deprel="obj"] ~ a:[deprel="advmod"] < v:[upos="VERB"]"#),
+                       ["v>a", "v>o", "v>s"])
+        // A dependent continuing the chain doesn't give the pair a head.
+        XCTAssertEqual(edges(#"s:[deprel="nsubj"] ~ o:[deprel="obj"] > d:[deprel="det"]"#), ["o>d", "?>s", "?>o"])
+    }
+
     func testANegatedNodeIsLeftOut() {
         let without = QueryTree(#"v:[upos="VERB"] !> o:[deprel="obj"]"#)
         XCTAssertEqual(edges(#"v:[upos="VERB"] !> o:[deprel="obj"]"#), ["v>!o"])

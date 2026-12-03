@@ -118,10 +118,10 @@ nodes, the frequency composer's attribute popover, value completion from the cor
    nodes; the view draws them lighter. Medium. Useful on its own: the step 6 tree doesn't show restrictions today.
 5. **The popovers and handles** (app): on the concordance window's tree (under the field, already live while typing) first,
    then the sheets. The largest part, and the one to try by hand.
-6. **A fix found while checking** (step 6, small): `[deprel="obj"] ~ [deprel="advmod"] < v:[upos="VERB"]` is drawn with an
-   unnamed head over the two and `v` as a second head of `advmod`; pando gives `v` as the head of both (same hits as
-   `v > obj ~ advmod`). `QueryTree` places a `~` pair before it reads the operator after it; the `~` should take the head that
-   either of the two gets anywhere in the chain.
+6. **A fix found while checking** (step 6, done 2026-12-03): `[deprel="obj"] ~ [deprel="advmod"] < v:[upos="VERB"]` was
+   drawn with an unnamed head over the two and `v` as a second head of `advmod`; pando gives `v` as the head of both (same
+   hits as `v > obj ~ advmod`). `QueryTree` now reads `~` after the other operators, so a pair takes the head either of its
+   two gets anywhere in the chain, passed along a run (`s ~ o ~ a < v`).
 
 A first version worth trying: 1, 2 and 5 for hit nodes only (edit conditions, edge relation and deprel, add a dependent at
 the end of a chain, remove a node), in the concordance window. Then 3 and 4.
