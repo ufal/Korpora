@@ -721,6 +721,9 @@ final class ConcordanceViewController: NSViewController {
             if let top = state.topRow, top < rows {
                 tableView.scroll(NSPoint(x: 0, y: tableView.rect(ofRow: top).minY))
             }
+            #if DEBUG
+            ScreenshotHook.concordanceRestored(self, document: document)
+            #endif
         }
     }
 
@@ -1703,3 +1706,23 @@ extension ConcordanceViewController: NSMenuItemValidation {
         }
     }
 }
+
+#if DEBUG
+// MARK: Screenshots for the help book (ScreenshotHook)
+
+extension ConcordanceViewController {
+    /// What a click would do on the selected line, for the help book's screenshots: `arcsWindow` (its extended
+    /// context window on Arcs), `treeWindow` (on Tree), `textWindow` (on Text), `expandArcs` (its arcs under the line). False: not one of these.
+    func performScreenshotAction(_ name: String) -> Bool {
+        guard let row = tableView.selectedRowIndexes.first else { return false }
+        switch name {
+        case "treeWindow": openExtendedContextWindow(for: row, showing: .tree)
+        case "arcsWindow": openExtendedContextWindow(for: row, showing: .arcs)
+        case "textWindow": openExtendedContextWindow(for: row, showing: .text)
+        case "expandArcs": toggleArcs(for: row)
+        default: return false
+        }
+        return true
+    }
+}
+#endif

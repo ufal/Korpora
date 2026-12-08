@@ -39,6 +39,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         NSApp.mainMenu = makeMainMenu()
         // Help Viewer finds the help book (Korpora.help, docs/help.md) by its name once it is registered.
         NSHelpManager.shared.registerBooks(in: .main)
+        #if DEBUG
+        ScreenshotHook.applicationDidLaunch()
+        #endif
         // The launch got as far as showing windows: if it hangs or crashes before this, the next launch drops the saved windows.
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { RestorationGuard.finishLaunch() }
         _ = updaterController   // starts the scheduled checks in a release build
@@ -68,7 +71,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
-        true
+        #if DEBUG
+        // A screenshot of Settings has nothing else in front of it.
+        if ScreenshotHook.opensSettings { return false }
+        #endif
+        return true
     }
 
     /// The app must be closable at any time - by the user, by a script, by the system at logout or shutdown - with no
