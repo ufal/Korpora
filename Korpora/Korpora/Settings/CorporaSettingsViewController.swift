@@ -446,12 +446,13 @@ final class CorporaSettingsViewController: NSViewController {
 
     /// The folder shown, and in red when a chosen one is not there (its disk is not connected).
     private func updateDirectoryLabel() {
-        let base = CorpusLibrary.baseDirectory
+        // With ~ for the home folder: shorter, and a screenshot of it doesn't show the user's name.
+        let base = (CorpusLibrary.baseDirectory.path as NSString).abbreviatingWithTildeInPath
         if CorpusLibrary.baseDirectoryIsAvailable {
-            directoryPathLabel.stringValue = base.path
+            directoryPathLabel.stringValue = base
             directoryPathLabel.textColor = .secondaryLabelColor
         } else {
-            directoryPathLabel.stringValue = base.path + " \u{2014} not found (is the disk connected?)"
+            directoryPathLabel.stringValue = base + " \u{2014} not found (is the disk connected?)"
             directoryPathLabel.textColor = .systemRed
         }
         resetDirectoryButton.isHidden = !CorpusLibrary.baseDirectoryIsChosen
