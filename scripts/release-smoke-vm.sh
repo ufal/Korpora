@@ -104,7 +104,7 @@ grep -q "^hits 2" /tmp/lib.log && ok "libpando loads and answers a query" || { c
 # Regular expressions read characters, not bytes (RE2 in the bundled pando): 你 shares a byte with 不 and 沒,
 # so a build that reads bytes finds it with [不沒]; `..` is two characters; \p{Han} is a script.
 python3 - <<'PY' > "$W/zh.conllu"
-words = ["不如", "沒有", "你", "好嘅", "па"]
+words = ["不如", "沒有", "你", "好嘅", "па", "哥哥", "人"]   # 人 is E4 BA BA: a doubled byte, not a doubled character
 print("# sent_id = z1")
 for i, w in enumerate(words, 1):
     print("\t".join([str(i), w, w, "X", "_", "_", "0" if i == 1 else "1", "root" if i == 1 else "dep", "_", "_"]))
@@ -123,9 +123,10 @@ r = lib.pando_query(h, sys.argv[3].encode(), b'{"total":true,"limit":20}')
 print(json.loads(ctypes.string_at(r))["result"]["page"]["total"])
 PY
 zh() { python3 /tmp/zh-query.py "$APP/Contents/Frameworks/libpando.dylib" "$W/zh-idx" "$1" 2>&1; }
-[ "$(zh '[form="[無非毋不沒莫].+"]')" = 2 ] && ok "regex: a class of Chinese characters matches characters (2 of 5)" || bad "regex: class of Chinese characters is read as bytes"
-[ "$(zh '[form=".."]')" = 4 ] && ok "regex: two dots are two characters" || bad "regex: dot is not one character"
-[ "$(zh '[form="\p{Han}+"]')" = 4 ] && ok "regex: \\p{Han} works" || bad "regex: \\p{Han} does not work"
+[ "$(zh '[form="[無非毋不沒莫].+"]')" = 2 ] && ok "regex: a class of Chinese characters matches characters (2 of 7)" || bad "regex: class of Chinese characters is read as bytes"
+[ "$(zh '[form=".."]')" = 5 ] && ok "regex: two dots are two characters" || bad "regex: dot is not one character"
+[ "$(zh '[form="\p{Han}+"]')" = 6 ] && ok "regex: \\p{Han} works" || bad "regex: \\p{Han} does not work"
+[ "$(zh '[form="(.)\1"]')" = 1 ] && ok "regex: a backreference repeats a character (PCRE2 fallback)" || bad "regex: a backreference is read as bytes (no PCRE2 fallback)"
 
 echo "== App relaunch in the GUI session (after the manual first launch)"
 sudo launchctl asuser "$(id -u)" sudo -u "$(id -un)" open -a "$APP"

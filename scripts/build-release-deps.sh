@@ -43,6 +43,7 @@ if ! command -v cmake >/dev/null || ! command -v ninja >/dev/null; then
 fi
 
 if [ -d "$SRC/.git" ]; then
+    "$SCRIPT_DIR/pando-patches.sh" revert "$SRC"   # left in by a build that was stopped
     git -C "$SRC" fetch -q --tags origin
 else
     git clone -q "$PANDO_URL" "$SRC"
@@ -53,6 +54,10 @@ echo "==> pando $PANDO_REF ($COMMIT), deployment target $FLOOR, $ARCH"
 
 # abseil and RE2, static, at the floor (scripts/build-re2.sh, which the dev build uses too).
 "$SCRIPT_DIR/build-re2.sh" "$DEP" "$PREFIX" "$FLOOR" "$ARCH" || die "RE2 did not build"
+
+# Korpora's patches (scripts/pando-patches.sh), in for the build only.
+"$SCRIPT_DIR/pando-patches.sh" apply "$SRC" || die "the pando patches do not apply"
+trap '"$SCRIPT_DIR/pando-patches.sh" revert "$SRC"' EXIT
 
 rm -rf "$BUILD"
 cmake -S "$SRC" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPANDO_BUILD_SHARED=ON -DPANDO_USE_RE2=ON \
@@ -72,6 +77,9 @@ done
 # matches single bytes of other characters). The app's tests check the behaviour; this stops the build.
 grep -q "regex engine: ON" "$DEP/pando-cmake.log" || die "pando was configured without RE2"
 [ "$(nm "$BUILD/libpando.dylib" 2>/dev/null | grep -c "RegexpStatus")" -gt 0 ] || die "libpando.dylib does not contain RE2"
+# And PCRE2 for what RE2 can't compile (pcre2-fallback.patch, until ufal/pando#2).
+grep -q "regex fallback: PCRE2" "$DEP/pando-cmake.log" || die "pando was configured without the PCRE2 fallback"
+nm "$BUILD/libpando.dylib" 2>/dev/null | grep -q "pcre2_match_8" || die "libpando.dylib does not contain PCRE2"
 for binary in "$BUILD/pando-index" "$BUILD/libpando.dylib"; do
     minos="$(vtool -show-build "$binary" | awk '/minos/ {print $2}' | head -1)"
     [ "$minos" = "$FLOOR" ] || die "$(basename "$binary") has minos $minos, expected $FLOOR"

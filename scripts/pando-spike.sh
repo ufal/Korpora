@@ -8,14 +8,16 @@
 #   scripts/pando-spike.sh test       # run the engine and app tests with the pando library loaded
 #   scripts/pando-spike.sh all        # build, sample, test
 #   scripts/pando-spike.sh query IDX 'CQL'   # run a query with the pando CLI
-#   scripts/pando-spike.sh status     # what is new in pando since the commit releases are built with (scripts/PANDO_REF)
+#   scripts/pando-spike.sh status     # what is new in pando since the commit releases are built with (scripts/PANDO_REF),
+#                                     # and whether the issues behind Korpora's pando patches are fixed
 #   scripts/pando-spike.sh pin [REF]  # make REF (default: pando's newest commit) the one releases are built with
 #
 # Needs git, Python 3, Xcode. cmake and ninja are taken from a private venv in the work
 # directory if they aren't installed (nothing is installed system-wide). pando is built with RE2, which
 # build-re2.sh builds (with abseil, static) into $WORK/prefix: without RE2 a regex is read as bytes (`.` is
 # one byte, a class of Chinese characters matches single bytes of other characters). PANDO_USE_RE2=OFF
-# builds without it, for comparing only; the tests then fail on purpose.
+# builds without it, for comparing only; the tests then fail on purpose. Korpora's patches to pando
+# (scripts/pando-patches.sh) are applied for the build and taken out after.
 set -euo pipefail
 
 WORK="${PANDO_WORK:-$HOME/Developer/pando-work}"
@@ -33,12 +35,16 @@ tools() {
 
 build() {
   tools
+  [ -d "$SRC/.git" ] && "$ROOT/scripts/pando-patches.sh" revert "$SRC"
   if [ -d "$SRC/.git" ]; then git -C "$SRC" fetch -q && git -C "$SRC" checkout -q origin/main
   else git clone -q https://github.com/ufal/pando.git "$SRC" && git -C "$SRC" checkout -q origin/main; fi
   echo "pando $(git -C "$SRC" describe --tags 2>/dev/null || git -C "$SRC" rev-parse --short HEAD)"
   # Deployment target 15.0: what Korpora supports; the default would be this Mac's own macOS.
   local re2="${PANDO_USE_RE2:-ON}"
-  [ "$re2" = "ON" ] && "$ROOT/scripts/build-re2.sh" "$WORK" "$WORK/prefix" 15.0
+  # RE2, and PCRE2 for Korpora's patch (scripts/pando-patches.sh), which is in for the build only.
+  "$ROOT/scripts/build-re2.sh" "$WORK" "$WORK/prefix" 15.0 || { echo "ERROR: RE2/PCRE2 did not build" >&2; exit 1; }
+  "$ROOT/scripts/pando-patches.sh" apply "$SRC" || exit 1
+  trap '"$ROOT/scripts/pando-patches.sh" revert "$SRC"' EXIT
   cmake -S "$SRC" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPANDO_BUILD_SHARED=ON \
     -DPANDO_USE_RE2="$re2" -DCMAKE_PREFIX_PATH="$WORK/prefix" -DCMAKE_IGNORE_PREFIX_PATH="/opt/homebrew;/usr/local" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 >"$WORK/cmake.log"
@@ -53,8 +59,27 @@ fetch_source() {
   else git clone -q https://github.com/ufal/pando.git "$SRC"; fi
 }
 
+# Korpora's patches to pando (scripts/pando-patches/): each names the pando issue it works around; status
+# says whether that issue is still open, and whether the patch still applies to pando's newest commit.
+patch_status() {
+  local patch issue state tree applies
+  for patch in "$ROOT"/scripts/pando-patches/*.patch; do
+    [ -f "$patch" ] || continue
+    issue="$(grep -o 'ufal/pando#[0-9]*' "$patch" | head -1)"
+    state="$(gh issue view "${issue#ufal/pando#}" -R ufal/pando --json state,closedAt -q '.state + (if .closedAt then " on " + .closedAt[0:10] else "" end)' 2>/dev/null || echo "unknown (gh failed)")"
+    tree="$(mktemp -d "${TMPDIR:-/tmp}/pando-patch.XXXXXX")"
+    git -C "$SRC" worktree add -q --detach "$tree/src" origin/main
+    if git -C "$tree/src" apply --check "$patch" 2>/dev/null; then applies="applies to $(git -C "$SRC" rev-parse --short origin/main)"
+    else applies="NO LONGER APPLIES to $(git -C "$SRC" rev-parse --short origin/main)"; fi
+    git -C "$SRC" worktree remove --force "$tree/src"; rm -rf "$tree"
+    echo "patch $(basename "$patch"): $issue is $state; $applies"
+    case "$state" in CLOSED*) echo "  the issue is closed: check pando's fix, then remove the patch (and PCRE2 from build-re2.sh if nothing needs it).";; esac
+  done
+}
+
 status() {
   fetch_source
+  patch_status
   local pin latest behind
   pin="$(pinned)"
   latest="$(git -C "$SRC" rev-parse --short origin/main)"

@@ -83,6 +83,22 @@ treat as no match (a wrong answer).
   slower. Every query would also lose RE2's linear-time guarantee (seconds to minutes for nested repetitions, and
   match-limit errors), and `\p{Han}` and other script classes would change meaning.
 
+## What Korpora does (decided 2026-12-09)
+
+Upstream is Maarten's call; issue #2 stays as it is. Until it is fixed, Korpora builds pando with PCRE2 as the fallback,
+without JIT (no `allow-jit` entitlement):
+- `scripts/pando-patches/pcre2-fallback.patch` changes `src/core/regex_engine.{h,cpp}` (PCRE2 in UTF mode with
+  `PCRE2_MATCH_INVALID_UTF`, one thread-local match block, a match-limit error counts as no match) and `CMakeLists.txt`
+  (`find_package(PCRE2)`), and adds pando's own `regex_engine_test`. pando's 57 tests pass with it.
+- `scripts/pando-patches.sh apply|revert` puts it in for the build and takes it out after, so the checkout stays as upstream
+  has it. Used by `build-release-deps.sh` (which also fails if `libpando.dylib` has no PCRE2 in it) and `pando-spike.sh build`.
+- `scripts/build-re2.sh` builds PCRE2 10.49 static, without JIT, next to RE2.
+- Tests: `UnicodeRegexTests` gained two (backreferences and lookaround on characters; both fail on unpatched pando), so
+  `make-release.sh` now expects 10; the VM smoke test checks `[form="(.)\1"]` on its Chinese sample.
+- `scripts/pando-spike.sh status` says whether ufal/pando#2 is still open and whether the patch still applies to pando's
+  newest commit. When the issue is closed, or the patch stops applying, check pando's fix and remove the patch (and PCRE2
+  from `build-re2.sh`).
+
 So the request in issue #2 stands as written: RE2 first, PCRE2 instead of `std::regex` for the rest. For Korpora, the
 fallback works without `allow-jit` (interpreted, still faster than `std::regex`); with the entitlement those patterns
 get the JIT.

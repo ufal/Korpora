@@ -17,7 +17,9 @@ final class UnicodeRegexTests: XCTestCase {
         "cat", "Cat", "naïve", "x",                            // Latin
     ]
 
-    private static var conllu: String {
+    private static var conllu: String { conllu(of: words) }
+
+    private static func conllu(of words: [String]) -> String {
         var lines = ["# sent_id = u1"]
         for (i, word) in words.enumerated() {
             let id = i + 1
@@ -27,9 +29,9 @@ final class UnicodeRegexTests: XCTestCase {
     }
 
     /// The matched forms of `query`, in text order.
-    private func matches(_ query: String) async throws -> [String] {
+    private func matches(_ query: String, conllu: String = UnicodeRegexTests.conllu) async throws -> [String] {
         let box = try TestPando.Sandbox()
-        let engine = try await TestPando.buildCorpus("Unicode", conllu: Self.conllu, in: box)
+        let engine = try await TestPando.buildCorpus("Unicode", conllu: conllu, in: box)
         let corpus = try await engine.openCorpus(name: "Unicode")
         let live = try await engine.openConcordance(query: query, in: corpus)
         let size = await live.size
@@ -95,5 +97,28 @@ final class UnicodeRegexTests: XCTestCase {
     func testTheSlashedFormReadsCharactersToo() async throws {
         let found = try await matches(#"[form = /[無非毋不沒莫].+/]"#)
         XCTAssertEqual(found, ["不如", "無綫", "沒有", "莫非", "非常", "毋庸"])
+    }
+
+    /// What RE2 can't compile (backreferences, lookaround) runs on pando's fallback, which must read characters
+    /// too. pando's own fallback, std::regex, reads bytes: `(.)\1` found 人 (E4 BA BA) and missed 哥哥. Korpora
+    /// builds pando with PCRE2 there (scripts/pando-patches/, until ufal/pando#2).
+    private static let doubledWords = ["哥哥", "人", "私人", "看看书", "游戏", "四百五十万", "ll", "ab", "chess", "business"]
+
+    func testABackreferenceRepeatsACharacterNotAByte() async throws {
+        let doubled = Self.conllu(of: Self.doubledWords)
+        let whole = try await matches(#"[form="(.)\1"]"#, conllu: doubled)
+        XCTAssertEqual(whole, ["哥哥", "ll"])
+        let inside = try await matches(#"[form=/(.)\1/]"#, conllu: doubled)
+        XCTAssertEqual(inside, ["哥哥", "看看书", "ll", "chess", "business"])
+        let han = try await matches(#"[form="(\p{Han})\1.*"]"#, conllu: doubled)
+        XCTAssertEqual(han, ["哥哥", "看看书"])
+    }
+
+    func testLookaroundCountsCharacters() async throws {
+        let doubled = Self.conllu(of: Self.doubledWords)
+        let two = try await matches(#"[form="(?=.).."]"#, conllu: doubled)
+        XCTAssertEqual(two, ["哥哥", "私人", "游戏", "ll", "ab"])
+        let behind = try await matches(#"[form=/(?<!n)ess/]"#, conllu: doubled)
+        XCTAssertEqual(behind, ["chess"])
     }
 }

@@ -4717,6 +4717,11 @@ RE2 has no lookaround or backreferences. "The same as an earlier token" is a CQL
 reads bytes; failing with RE2's error instead would be clearer, which could be proposed to pando if it ever matters. The note in
 `pando-analysis.md` that RE2 "has to be built from source like pcre2 was" is done (`scripts/build-re2.sh`).
 
+**Update 2026-12-09:** the `std::regex` fallback reading bytes did matter: `[form=/(.)\1/]` on Chinese found 人 (E4 BA BA)
+and single characters. Measured in `docs/pando-pcre2.md` (PCRE2 as pando's only engine: no; as the fallback: yes,
+ufal/pando#2). RE2 stays the engine; until #2 is fixed Korpora patches pando to use PCRE2 (no JIT) for the fallback
+(`scripts/pando-patches/`, applied by `scripts/pando-patches.sh` in both builds; `pando-spike.sh status` watches the issue).
+
 ### Smoke tests with `tart exec` (set up 2026-11-11)
 
 The Cirrus vanilla image has no Tart Guest Agent, so commands could only reach the VM over SSH. `scripts/smoke/install-tart-guest-agent.sh`

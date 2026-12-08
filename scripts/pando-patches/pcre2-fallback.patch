@@ -1,0 +1,202 @@
+# Korpora patch, until ufal/pando#2 is resolved upstream: patterns RE2 cannot compile (backreferences,
+# lookaround) run on PCRE2 (UTF mode, no JIT) instead of std::regex, which matched UTF-8 bytes, not
+# characters. Applied by scripts/pando-patches.sh; see docs/pando-pcre2.md.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9065fd2..e771aaf 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -212,6 +212,13 @@ if(PANDO_WITH_RE2)
+     endif()
+ endif()
+ 
++# Korpora's patch until ufal/pando#2 is resolved: PCRE2 (UTF mode, no JIT) instead of std::regex for the
++# patterns RE2 can't compile (backreferences, lookaround), so that they match characters, not UTF-8 bytes.
++find_package(PCRE2 REQUIRED COMPONENTS 8BIT)
++target_compile_definitions(pando_core PUBLIC PANDO_USE_PCRE2)
++target_link_libraries(pando_core PUBLIC PCRE2::8BIT)
++message(STATUS "pando regex fallback: PCRE2 ${PCRE2_VERSION}")
++
+ add_executable(pando-index src/cli/index_main.cpp)
+ target_link_libraries(pando-index PRIVATE pando_core)
+ 
+@@ -296,6 +303,9 @@ if(BUILD_TESTING)
+     add_executable(parser_quoted_test src/query/parser_quoted_test.cpp)
+     target_link_libraries(parser_quoted_test PRIVATE pando_core)
+     add_test(NAME parser_quoted COMMAND parser_quoted_test)
++    add_executable(regex_engine_test src/core/regex_engine_test.cpp)
++    target_link_libraries(regex_engine_test PRIVATE pando_core)
++    add_test(NAME regex_engine COMMAND regex_engine_test)
+     add_executable(worker_pool_test src/core/worker_pool_test.cpp)
+     target_link_libraries(worker_pool_test PRIVATE pando_core)
+     add_test(NAME worker_pool COMMAND worker_pool_test)
+diff --git a/src/core/regex_engine.cpp b/src/core/regex_engine.cpp
+index 0151367..72395c0 100644
+--- a/src/core/regex_engine.cpp
++++ b/src/core/regex_engine.cpp
+@@ -6,6 +6,10 @@
+ #ifdef PANDO_USE_RE2
+ #include <re2/re2.h>
+ #endif
++#ifdef PANDO_USE_PCRE2
++#define PCRE2_CODE_UNIT_WIDTH 8
++#include <pcre2.h>
++#endif
+ 
+ namespace pando {
+ 
+@@ -19,6 +23,21 @@ Regex::Regex(const std::string& pattern) {
+         re2_ = std::move(r);
+         return;
+     }
++#endif
++#ifdef PANDO_USE_PCRE2
++    // UTF mode: `.`, classes and backreferences are characters; a value that isn't valid UTF-8 can still match
++    // (PCRE2_MATCH_INVALID_UTF). `(?i)` and the other inline flags are PCRE2's own.
++    int error = 0;
++    PCRE2_SIZE offset = 0;
++    pcre2_code* code = pcre2_compile(reinterpret_cast<PCRE2_SPTR>(pattern.data()), pattern.size(),
++                                     PCRE2_UTF | PCRE2_MATCH_INVALID_UTF, &error, &offset, nullptr);
++    if (!code) {
++        PCRE2_UCHAR message[256];
++        pcre2_get_error_message(error, message, sizeof message);
++        throw std::runtime_error("invalid regular expression /" + pattern + "/: " + reinterpret_cast<char*>(message));
++    }
++    pcre2_ = std::shared_ptr<void>(code, [](void* c) { pcre2_code_free(static_cast<pcre2_code*>(c)); });
++    return;
+ #endif
+     // libstdc++'s ctype<char>::narrow fills a lazy cache while std::regex compiles
+     // (GCC PR 77704: a benign race, but a race): compile one pattern at a time
+@@ -41,6 +60,22 @@ Regex::~Regex() = default;
+ bool Regex::match(std::string_view value, bool full) const {
+ #ifdef PANDO_USE_RE2
+     if (re2_) return full ? RE2::FullMatch(value, *re2_) : RE2::PartialMatch(value, *re2_);
++#endif
++#ifdef PANDO_USE_PCRE2
++    if (pcre2_) {
++        // One match block per thread, for any pattern: one pair is enough, as no group is read (a match with
++        // more groups returns 0, "ovector too small", which is still a match).
++        struct Block {
++            pcre2_match_data* data = pcre2_match_data_create(1, nullptr);
++            ~Block() { pcre2_match_data_free(data); }
++        };
++        thread_local Block block;
++        const int rc = pcre2_match(static_cast<const pcre2_code*>(pcre2_.get()),
++                                   reinterpret_cast<PCRE2_SPTR>(value.data()), value.size(), 0,
++                                   full ? PCRE2_ANCHORED | PCRE2_ENDANCHORED : 0, block.data, nullptr);
++        // Below 0: no match, or a limit reached (a pattern that backtracks without end) - not a match either.
++        return rc >= 0;
++    }
+ #endif
+     if (full) return std::regex_match(value.begin(), value.end(), *std_);
+     return std::regex_search(value.begin(), value.end(), *std_);
+@@ -49,6 +84,9 @@ bool Regex::match(std::string_view value, bool full) const {
+ const char* Regex::engine() const {
+ #ifdef PANDO_USE_RE2
+     if (re2_) return "re2";
++#endif
++#ifdef PANDO_USE_PCRE2
++    if (pcre2_) return "pcre2";
+ #endif
+     return "std";
+ }
+diff --git a/src/core/regex_engine.h b/src/core/regex_engine.h
+index ffeff05..f0415b5 100644
+--- a/src/core/regex_engine.h
++++ b/src/core/regex_engine.h
+@@ -9,6 +9,10 @@
+ // so every pattern that worked before still works. Without RE2, std::regex
+ // (a leading `(?i)` becomes its icase flag, so `(?i)` works with both engines).
+ //
++// Korpora's patch (until ufal/pando#2): with PANDO_USE_PCRE2 the fallback is PCRE2 in UTF mode, not
++// std::regex, so backreferences and lookaround match characters, not bytes of UTF-8 (`(.)\1` finds 哥哥
++// and not 人, which is E4 BA BA). No JIT: a notarized app would need the allow-jit entitlement.
++//
+ // Matching is const and thread-safe for both engines.
+ 
+ #include <memory>
+@@ -40,6 +44,9 @@ private:
+     std::unique_ptr<re2::RE2> re2_;
+ #endif
+     std::unique_ptr<std::regex> std_;
++#ifdef PANDO_USE_PCRE2
++    std::shared_ptr<void> pcre2_;   // pcre2_code_8, freed with pcre2_code_free_8
++#endif
+ };
+ 
+ /// Which engine the build prefers ("re2" / "std"), for build info.
+diff --git a/src/core/regex_engine_test.cpp b/src/core/regex_engine_test.cpp
+new file mode 100644
+index 0000000..a059697
+--- /dev/null
++++ b/src/core/regex_engine_test.cpp
+@@ -0,0 +1,69 @@
++// Korpora's patch (until ufal/pando#2): what RE2 can't compile runs on PCRE2, on characters, not bytes.
++//
++// Run: cmake --build build --target regex_engine_test && ./build/regex_engine_test
++
++#include "core/regex_engine.h"
++
++#include <iostream>
++#include <string>
++
++using namespace pando;
++
++static int failures = 0;
++#define CHECK(cond) \
++    do { \
++        if (!(cond)) { \
++            std::cerr << __FILE__ << ":" << __LINE__ << ": CHECK failed: " #cond "\n"; \
++            ++failures; \
++        } \
++    } while (0)
++
++int main() {
++    // a backreference: the fallback
++    Regex doubled("(.)\\1");
++    CHECK(std::string(doubled.engine()) == "pcre2");
++    CHECK(doubled.match("11", true));
++    CHECK(doubled.match("哥哥", true));
++    CHECK(doubled.match("’’", true));
++    CHECK(!doubled.match("人", true));       // U+4EBA is E4 BA BA: not two equal characters
++    CHECK(!doubled.match("私人", true));
++    CHECK(!doubled.match("游戏", false));    // 游 is E6 B8 B8
++    CHECK(doubled.match("看看书", false));
++    CHECK(!doubled.match("四百五十万", false));
++
++    // lookaround, and `.` as one character in the fallback
++    Regex two("(?=.)..");
++    CHECK(std::string(two.engine()) == "pcre2");
++    CHECK(two.match("北京", true));
++    CHECK(!two.match("北", true));
++    CHECK(Regex("(?<!n)ess").match("chess", false));
++    CHECK(!Regex("(?<!n)ess").match("business", true));
++
++    // (?i) and Unicode properties in the fallback
++    CHECK(Regex("(?i)(.)\\1x").match("aaX", true));
++    CHECK(Regex("(\\p{Han})\\1").match("好好", true));
++    CHECK(!Regex("(\\p{Han})\\1").match("ll", true));
++
++    // not valid UTF-8: no error, no crash
++    CHECK(!doubled.match(std::string("\xE4\xBA"), true));
++
++    // a pattern that backtracks without end is no match, not a hang or a crash
++    CHECK(!Regex("(.*)*x").match(std::string(40, 'a'), true));
++
++    // RE2 as before
++    Regex plain("..");
++    CHECK(std::string(plain.engine()) == "re2");
++    CHECK(plain.match("北京", true));
++    CHECK(!plain.match("北", true));
++
++    bool threw = false;
++    try { Regex bad("(?<=a+)b"); } catch (const std::exception&) { threw = true; }
++    CHECK(threw);   // variable-length lookbehind: neither engine compiles it
++
++    if (failures) {
++        std::cerr << failures << " check(s) failed\n";
++        return 1;
++    }
++    std::cout << "regex_engine_test: all passed\n";
++    return 0;
++}
