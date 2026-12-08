@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Pando-CQL reference</title>
+<meta name="description" content="? (0–1), * (0 or more), + (1 or more), {m,n}, {m}, {m,} follow a query token.">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+
+<main>
+<h1 id="pando-cql-reference">Pando-CQL reference</h1>
+<p>This page collects the precise rules and details of pando-CQL. For a gentle introduction, start with
+<a href="PANDO-CQL.html">PANDO-CQL.md</a>; this page assumes you know the basics from there. Other dialects
+(<code>--cql cwb</code>, <code>--cql pmltq</code>, <code>--cql tiger</code>) are described in <a href="Query-Language-and-CQL.html">Query-Language-and-CQL.md</a>.</p>
+<h2 id="values-and-regular-expressions">Values and regular expressions</h2>
+<ul>
+<li><strong>Quoted values</strong> (<code>[form=&quot;the&quot;]</code>) are compared as whole values. For compatibility with CWB and
+Manatee, a quoted value that contains regular-expression characters is a regular expression that
+must match the <strong>whole</strong> value: <code>[form=&quot;.*tion&quot;]</code> finds words ending in <em>-tion</em>. The setting
+<code>strict_quoted_strings</code> turns this off, so quoted values are always literal (<code>&quot;.*tion&quot;</code> is then the
+string <em>.*tion</em>), also after <code>!=</code>.</li>
+<li><strong>Escapes.</strong> A backslash keeps a special character literal inside a quoted pattern: <code>[form=&quot;\.&quot;]</code>
+is a full stop, <code>[form=&quot;\?&quot;]</code> a question mark (<code>&quot;.&quot;</code> alone is any one-character token, as in CWB).
+A value that is a single character with no meaning as a whole-token pattern (<code>&quot;?&quot;</code>, <code>&quot;*&quot;</code>, <code>&quot;+&quot;</code>,
+<code>&quot;(&quot;</code>, <code>&quot;)&quot;</code>, <code>&quot;[&quot;</code>, <code>&quot;]&quot;</code>, <code>&quot;{&quot;</code>, <code>&quot;}&quot;</code>, <code>&quot;|&quot;</code>, <code>&quot;\\&quot;</code>) is that character.</li>
+<li><strong>Slash values</strong> (<code>[form=/pan.*tion/]</code>) are plain regular expressions that match <strong>anywhere</strong> in the
+value: <code>/tion/</code> finds <em>conditional</em>. Anchor them yourself: <code>/tion$/</code>, <code>/^un/</code>.</li>
+<li><strong><code>!=</code></strong> takes both forms and matches the tokens whose value does <em>not</em> match:
+<code>[lemma != &quot;.*e.*&quot;]</code> (whole value) and <code>[lemma != /e/]</code> (substring) both find lemmas without an <em>e</em>.</li>
+<li><strong><code>!</code></strong> negates a whole condition: <code>[!(lemma=&quot;the&quot; | upos=&quot;NOUN&quot;)]</code> = <code>[lemma!=&quot;the&quot; &amp; upos!=&quot;NOUN&quot;]</code>;
+<code>[!lemma=&quot;be.*&quot;]</code> = <code>[lemma!=&quot;be.*&quot;]</code> (the CWB dialect accepts it too). <code>!</code> is not allowed on
+structural conditions; write <code>not child [...]</code>, <code>not next [...]</code>.</li>
+<li><strong>Regex engine.</strong> With RE2 (the recommended build) the syntax is RE2's, a Perl/PCRE subset as in CWB
+and Manatee: <code>.</code> matches one character, including non-ASCII ones (<code>&quot;h.t&quot;</code> finds <em>hát</em>), <code>(?i)</code> makes a
+pattern case-insensitive (<code>[lemma=&quot;(?i)praha&quot;]</code>; for a plain word <code>%c</code> is faster), classes like <code>\d</code>,
+<code>\w</code>, <code>[[:upper:]]</code> work. Backreferences and lookaround, which RE2 lacks, fall back to std::regex
+(ECMAScript). A build without RE2 uses std::regex throughout, where <code>.</code> matches one <em>byte</em> of UTF-8.</li>
+<li><strong>How a regex is evaluated.</strong> A regex on an attribute is matched once per query against the
+attribute's lexicon (its distinct values), not per token. A literal prefix (<code>un.*</code>) narrows that to a
+range of the sorted lexicon; a literal the value must contain (<code>.*ung</code>, also with <code>%c</code> or <code>(?i)</code>) is
+checked before the regex; a large lexicon is scanned by several threads. On a 38M-token corpus with
+3.1M word forms <code>[form=&quot;.*ung&quot;]</code> takes about 20 ms, <code>[form=&quot;[A-Z].*&quot;]</code> (no literal) about 150 ms on two
+cores. The set of lexicon entries a pattern matches is kept per corpus, so the page, the background
+total and later pages of the same query do not scan again.</li>
+</ul>
+<h2 id="case-and-diacritics-c-d-cd">Case and diacritics: <code>%c</code>, <code>%d</code>, <code>%cd</code></h2>
+<p>The flags work on literal comparisons and on UTF-8: <code>[form=&quot;řeka&quot; %c]</code> finds <em>Řeka</em>, <em>řeka</em> and <em>ŘEKA</em>,
+<code>[form=&quot;zena&quot; %cd]</code> also <em>Žena</em>. Folding covers Latin (including Central European letters), Greek and
+Cyrillic; as in Unicode decomposition, letters such as <em>ø</em>, <em>ł</em>, <em>æ</em> and <em>ß</em> have no accent to remove.
+For regular expressions use <code>(?i)</code> instead of <code>%c</code>. Indexes built before this folding (October 2026)
+get their lookup files from <code>pando-index --upgrade</code>; until then <code>%c</code> / <code>%d</code> still work, more slowly.
+<code>sort … by attr %c|%d|%cd</code> uses the same folding.</p>
+<h2 id="repetitions">Repetitions</h2>
+<p><code>?</code> (0–1), <code>*</code> (0 or more), <code>+</code> (1 or more), <code>{m,n}</code>, <code>{m}</code>, <code>{m,}</code> follow a query token.</p>
+<ul>
+<li>Repetition of a <strong>single</strong> token uses <strong>maximal contiguous</strong> stretches: one hit per uninterrupted
+run of tokens that each satisfy the condition; shorter sub-spans inside that run are not returned as
+separate hits. <code>*</code> uses the same maximal-run logic as <code>+</code> for non-empty spans; a minimum of 0 only
+affects the lower bound. A pure zero-token match is not returned as a hit.</li>
+<li>A run longer than the maximum (the engine's practical cap, e.g. 100 for bare <code>+</code>/<code>*</code>) is split into
+consecutive tiles of at most that many tokens.</li>
+<li>A dependency operator (<code>&lt;</code>, <code>&gt;</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>) cannot involve a repeated token: next to
+<code>[upos=&quot;ADJ&quot;]*</code> it would be unclear which token it relates, and with zero repetitions it would relate
+the neighbouring token. Such a query is an error; use a relation inside the token instead
+(<code>[upos=&quot;NOUN&quot; &amp; child [upos=&quot;ADJ&quot;]]</code>).</li>
+</ul>
+<h2 id="quoted-words-and-contractions">Quoted words and contractions</h2>
+<p><code>&quot;the&quot;</code> on its own is short for a token query on the form, <code>/the.*/</code> for its regex variant.</p>
+<p>In TEITOK and UD a contraction is often described on two levels (surface <em>aux</em> vs. underlying <em>à</em> +
+<em>les</em>). Pando does not keep a second token layer: the parts are normal tokens, and for a multi-word
+token (a CoNLL-U range line) the indexer adds a <code>contr</code> region over those tokens with a mandatory
+<code>form</code> attribute holding the surface string (<em>can't</em>, <em>aux</em>). A quoted word therefore expands to a
+one-or-more repetition so that one hit can cover the parts of a contraction:</p>
+<pre><code class="language-text">&quot;can't&quot;  →  [form=&quot;can't&quot; | contr_form=&quot;can't&quot;]+
+/can.*t/ →  [form=/can.*t/ | contr_form=/can.*t/]+
+</code></pre>
+<p>In the sample corpus, sentence <code>sample-en_p6-s1</code> (<em>I can't believe it.</em>) has <em>can't</em> as a multi-word
+token (lemmas <code>can</code> + <code>not</code>, surface <code>can</code> + <code>n't</code>, <code>contr_form=&quot;can't&quot;</code>): <code>&quot;can't&quot;</code> finds both its
+parts as one hit, as well as <em>can't</em> stored as a single token. Side-effect: <code>&quot;had&quot;</code> in <em>John had had
+enough</em> gives the two <em>had</em> as one hit. A corpus without contractions (no <code>contr_form</code>) has no such
+spans: <code>&quot;the&quot;</code> is just <code>[form=&quot;the&quot;]</code> as in CWB (<em>the the</em> gives two hits). An explicit repetition
+(<code>&quot;the&quot;{2}</code>) stays as written.</p>
+<h2 id="dependency-relations">Dependency relations</h2>
+<table>
+<thead>
+<tr>
+<th>operator</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A &lt; B</code></td>
+<td>A is a dependent (child) of B</td>
+</tr>
+<tr>
+<td><code>A &gt; B</code></td>
+<td>A is the head (parent) of B</td>
+</tr>
+<tr>
+<td><code>A &lt;&lt; B</code></td>
+<td>A is a descendant of B</td>
+</tr>
+<tr>
+<td><code>A &gt;&gt; B</code></td>
+<td>A is an ancestor of B</td>
+</tr>
+<tr>
+<td><code>A !&lt; B</code></td>
+<td>B without such a dependent A (A is not part of the hit)</td>
+</tr>
+<tr>
+<td><code>A ~ B</code></td>
+<td>A and B have the same head (two different words; a root has none)</td>
+</tr>
+</tbody>
+</table>
+<p><code>~</code> lets one head have several dependents in the hit: <code>v:[upos=&quot;VERB&quot;] &gt; s:[deprel=&quot;nsubj&quot;] ~ o:[deprel=&quot;obj&quot;] ~ i:[deprel=&quot;iobj&quot;]</code> is a verb with a subject, an object and an indirect object, one hit
+per combination of them; the last dependent can continue the chain (<code>… ~ i &gt; x:[…]</code>). It takes no
+layer (<code>~:deps</code> is an error): it is the basic tree's same head.</p>
+<p>Sequence and dependency relations can be mixed in one chain; each operator relates the two tokens next
+to it. Inside a token, relations are written as restrictions (PML-TQ style): <code>child [...]</code>,
+<code>parent [...]</code>, <code>ancestor [...]</code>, <code>descendant [...]</code>, <code>sibling [...]</code>, and the order relations
+<code>next [...]</code> / <code>prev [...]</code> (the token directly after / before), <code>after [...]</code> / <code>before [...]</code> (any later /
+earlier token in the same sentence; they need <code>&lt;s&gt;</code> regions). All can be negated with <code>not</code> and counted:
+<code>count(child [upos=&quot;ADJ&quot;]) &gt;= 3</code>, <code>count(after [upos=&quot;PUNCT&quot;]) &gt;= 2</code>. Only directly before <code>[</code> are
+these words relations, so an attribute called <code>next</code> or <code>after</code> can still be queried as <code>[after=&quot;x&quot;]</code>.
+For &quot;a verb without a subject&quot; use <code>[upos=&quot;VERB&quot; &amp; not child [deprel=&quot;nsubj&quot;]]</code>.</p>
+<h2 id="feature-fields-featsfeature">Feature fields (<code>feats/Feature</code>)</h2>
+<p>Attributes declared <code>kv_pipe</code> hold <code>Key=Value|Key=Value</code> strings, as UD <code>feats</code>. <code>[feats/Number=&quot;Plur&quot;]</code>
+matches a token whose feats contain <code>Number=Plur</code>; <code>feats/Number</code> works wherever an attribute does
+(<code>count by feats/Number</code>, <code>tabulate a.feats/Number</code>).</p>
+<h2 id="regions">Regions</h2>
+<p>Region attributes are written <code>struct_attr</code> (structure, underscore, attribute): <code>text_genre</code>, <code>s_id</code>.</p>
+<table>
+<thead>
+<tr>
+<th>form</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[text_genre=&quot;Book&quot;]</code></td>
+<td>the token is inside a region with that attribute</td>
+</tr>
+<tr>
+<td><code>&lt;text genre=&quot;Book&quot;&gt; []</code></td>
+<td>the token is the first token of such a region (attributes optional)</td>
+</tr>
+<tr>
+<td><code>[] &lt;/s&gt;</code></td>
+<td>the token is the last token of a sentence</td>
+</tr>
+<tr>
+<td><code>a:[] :: a.text_genre = &quot;Book&quot;</code></td>
+<td>the named token is inside such a region</td>
+</tr>
+<tr>
+<td><code>[] :: text_lang = &quot;Dutch&quot;</code></td>
+<td>short for <code>:: match.text_lang = &quot;Dutch&quot;</code> (the name must contain <code>_</code>)</td>
+</tr>
+<tr>
+<td><code>[] within text_genre=&quot;Book&quot;</code></td>
+<td>the whole match is inside one such region (attributes optional)</td>
+</tr>
+<tr>
+<td><code>[] within s having [form=&quot;cat&quot;]</code></td>
+<td>… inside a sentence that also contains <em>cat</em> (Manatee)</td>
+</tr>
+<tr>
+<td><code>[] containing s</code></td>
+<td>the match contains a whole sentence</td>
+</tr>
+<tr>
+<td><code>[] containing subtree [upos=&quot;NOUN&quot;]</code></td>
+<td>the match contains a whole dependency subtree headed by a noun</td>
+</tr>
+<tr>
+<td><code>not within</code>, <code>not containing</code></td>
+<td>negations; the Manatee spelling <code>within &lt;s/&gt;</code> is accepted</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Anchors attach to tokens.</strong> A start anchor <code>&lt;x&gt;</code> attaches to the token after it, an end anchor
+<code>&lt;/x&gt;</code> to the token before it. An anchor with no token to attach to is an error (<code>[form=&quot;the&quot;] &lt;s&gt;</code>),
+except a single named region on its own (see below). <code>&lt;s&gt; [lemma=&quot;cat&quot;] &lt;/s&gt;</code> is a sentence that
+consists of the single word <em>cat</em>; for <em>cat</em> anywhere in a sentence use <code>[lemma=&quot;cat&quot;] within s</code>.</li>
+<li><strong>Zero-width regions</strong> (no tokens, e.g. pauses between words) work with anchors:
+<code>[form=&quot;the&quot;] &lt;/pause&gt;</code> (<em>the</em> followed by a pause), <code>&lt;pause&gt; [form=&quot;the&quot;]</code> (a pause before <em>the</em>).</li>
+<li><strong>Super-region fallback.</strong> An attribute that a region does not have is looked up on the region that
+contains it: <code>&lt;s text_lang=&quot;Dutch&quot;&gt;</code> uses <code>text_lang</code> of the enclosing text.</li>
+<li><strong>Index sidecars.</strong> Region-attribute columns can carry reverse-index files (built by <code>pando-index</code>).
+They speed up equality in <code>::</code> filters and the planning of region conditions in tokens, without
+changing what matches; older indexes keep the same results with slower paths.</li>
+<li>An unknown structure after <code>containing</code> is an error.</li>
+</ul>
+<h2 id="named-regions-and-derived-bindings">Named regions and derived bindings</h2>
+<ul>
+<li><strong>Naming a region anchor</strong> (<code>s:&lt;s&gt; [upos=&quot;VERB&quot;]</code>) binds the region the anchor attached to, so it can
+be used after <code>::</code> (<code>:: s.s_sent_id = &quot;s01&quot;</code>) and in commands (<code>tabulate s.id</code>, <code>count by s.id</code>). In
+<code>tabulate</code> the part after <code>s.</code> is looked up on that structure first, then with the super-region
+fallback (<code>tabulate a.text_id</code> for <code>a:&lt;article&gt;</code>).</li>
+<li><strong>A region on its own.</strong> A query consisting of one named region and conditions lists regions:
+<code>t:&lt;text genre=&quot;Book&quot;&gt;</code>, <code>np:&lt;node cat=&quot;NP&quot;&gt; :: tcnt(np) &gt; 5</code>, <code>n:&lt;err&gt;; count by n.type</code>. Only one
+region without a token is possible per query for now (relating independent regions is being added).</li>
+<li><strong>Derived bindings come after <code>::</code></strong>: <code>n:[deprel=&quot;nsubj&quot;] :: np:dep_subtree(n) &amp; tcnt(np) &gt; 6</code>.
+<code>name:</code> binds, <code>=</code> compares. The subtree is the head and all its descendants, in sentence order; it
+need not be contiguous. <code>Name = dep_subtree(…)</code> as a query of its own is not supported.</li>
+<li><strong>Region functions</strong> (in <code>::</code> and as <code>tabulate</code>/<code>count</code> fields):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>function</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcnt(x)</code></td>
+<td>number of tokens in region or subtree <code>x</code> (0 for a zero-width region)</td>
+</tr>
+<tr>
+<td><code>gaps(x)</code></td>
+<td>number of breaks in <code>x</code>'s tokens: 0 = contiguous (regions always), &gt; 0 = a non-projective subtree</td>
+</tr>
+<tr>
+<td><code>forms(x)</code>, <code>spellout(x, attr)</code></td>
+<td>the forms / the values of <code>attr</code> of <code>x</code>'s tokens, with <code>...</code> at gaps</td>
+</tr>
+<tr>
+<td><code>contains(a, b) = 1</code></td>
+<td>region <code>a</code>'s span contains region <code>b</code>'s span</td>
+</tr>
+<tr>
+<td><code>rchild(a, b) = 1</code></td>
+<td>nested regions with a parent index (<code>.par</code>): <code>b</code>'s parent is <code>a</code></td>
+</tr>
+<tr>
+<td><code>rcontains(a, b) = 1</code></td>
+<td>nested regions with <code>.par</code>: <code>a</code> is <code>b</code> or one of its ancestors</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Several bindings per token.</strong> When several regions of a nested or overlapping type start at the
+same token (an NP inside a clause), every possible binding gives a hit (fanout); the CLI option
+<code>--anchor-binding innermost</code> takes the smallest one instead.</li>
+</ul>
+<h2 id="multivalue-attributes-and-overlapping-regions">Multivalue attributes and overlapping regions</h2>
+<p>Attributes can be declared multivalue (values separated by <code>|</code>) and region types nested or
+overlapping. That changes how conditions are read:</p>
+<table>
+<thead>
+<tr>
+<th>query</th>
+<th>interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>genre=&quot;Book&quot;</code></td>
+<td><em>Book</em> is one of the values</td>
+</tr>
+<tr>
+<td><code>genre!=&quot;Book&quot;</code></td>
+<td><em>Book</em> is not one of the values</td>
+</tr>
+<tr>
+<td><code>genre=/B.+k/</code></td>
+<td>at least one value matches</td>
+</tr>
+<tr>
+<td><code>a.genre = b.genre</code></td>
+<td>the value sets of a and b share a value</td>
+</tr>
+<tr>
+<td><code>a.genre != b.genre</code></td>
+<td>they share no value</td>
+</tr>
+<tr>
+<td><code>node_type=&quot;NP&quot;</code></td>
+<td>the token is in some node region of type NP</td>
+</tr>
+<tr>
+<td><code>within node_type=&quot;NP&quot;</code></td>
+<td>the match stays within some NP</td>
+</tr>
+<tr>
+<td><code>count by genre</code></td>
+<td>each value is counted separately (totals can exceed the number of tokens)</td>
+</tr>
+<tr>
+<td><code>tabulate a.genre</code></td>
+<td>values joined by <code>|</code> in text output, arrays in JSON</td>
+</tr>
+</tbody>
+</table>
+<p>&quot;A value other than <em>Book</em>&quot; needs a regex: <code>genre = /^(?!Book$).+/</code>.
+<code>nvals(attr)</code> counts the non-empty <code>|</code>-separated values (for nested/overlapping region attributes: the
+distinct values across all covering regions): <code>[nvals(genre) &gt; 2]</code>, <code>:: nvals(a.wsd) &gt; 1</code>. It works on
+positional attributes, <code>feats/Feature</code> (0 or 1) and region attributes such as <code>text_genre</code>; an attribute
+that is not multivalue and has no <code>|</code> counts 0 (empty or <code>_</code>) or 1.</p>
+<h2 id="token-groups-stand-off-annotation-and-overlays">Token groups (stand-off annotation) and overlays</h2>
+<p>Discontinuous annotations (an error spread over two places, a split phrasal verb) are stored as
+<strong>token groups</strong>: each member token carries the group id (<code>err_gid</code>) and the group's properties
+(<code>err_code</code>), so <code>[err_code=&quot;SPLIT&quot;]</code> is as fast as any token attribute. <code>&lt;err code=&quot;SPLIT&quot;&gt;</code> on its own
+returns one hit per group with all its parts; <code>n:&lt;err&gt;; count by n.code</code> counts groups. Token groups
+cannot be used with <code>within</code> / <code>containing</code>. <code>Over = [lemma=&quot;over&quot;]; &lt;err type=&quot;SPLIT&quot;&gt; where Over</code>
+keeps the groups that contain a token of <code>Over</code> (resolved in the CLI).</p>
+<p><strong>Overlay corpora</strong> add annotation layers in a separate folder on top of a corpus; their groups are
+queried as <code>&lt;overlay-NAME-struct …&gt;</code>, e.g. <code>&lt;overlay-mine-mwe type=&quot;split-phrasal&quot;&gt;</code>, and their
+attributes as token attributes, <code>[overlay-mine-mwe-type=&quot;phrasal&quot;]</code>. pando-server (and FQS) merge every
+overlay in <code>&lt;index&gt;/overlays/NAME/</code> when they open the corpus; an overlay older than the index (the
+corpus was reindexed) is left out until it is rebuilt. TEITOK custom layers (labels users add to
+concordance lines) are kept there as <code>overlay-USER-cl-ATTRIBUTE</code>.</p>
+<h2 id="aligned-corpora">Aligned corpora</h2>
+<p>TEITOK-style alignment uses a shared attribute (<code>tuid</code>, on sentences <code>s_tuid</code>, on paragraphs
+<code>p_tuid</code>); for many-to-many alignment the ids are <code>|</code>-separated multivalues. A later query can refer to
+a named token of an earlier one: <code>eng:[lemma=&quot;property&quot;] :: eng.text_lang=&quot;English&quot;</code> then
+<code>nld:[upos=&quot;NOUN&quot;] :: match.text_lang=&quot;Dutch&quot; &amp; eng.s_tuid = nld.s_tuid</code>. <code>[form=&quot;property&quot;] with [form=&quot;bezit&quot;]</code> is the faster built-in form for sentence-aligned corpora. <code>count</code> and <code>freq</code> count the
+aligned pairs, with fields from either side: <code>a:[form=&quot;said&quot;] with b:[text_lang=&quot;Czech&quot;] :: a.tuid = b.tuid; count by a.form, b.lemma</code> gives how often each English form went with each Czech lemma. See
+<a href="Aligned-Corpora-and-Parallel-Queries.html">Aligned-Corpora-and-Parallel-Queries.md</a>.</p>
+<h2 id="named-queries-and-sessions">Named queries and sessions</h2>
+<p><code>Matches = …</code> names a result; an unnamed query is called <code>Last</code>. Names of queries and of query tokens
+persist in the session (a pando-server client session or the server's shared program session), so a
+later command can use them. When a program defines a name again with exactly the same query, the
+session's result is reused instead of running the query again, and the answer lists it in
+<code>&quot;reused&quot;: [&quot;Matches&quot;]</code>; a changed query, a result sorted since, and the last statement of a program
+run as usual.</p>
+<h2 id="global-functions">Global functions</h2>
+<p>Used after <code>::</code>, mostly with named tokens:</p>
+<table>
+<thead>
+<tr>
+<th>function</th>
+<th>example</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a &lt; b</code>, <code>a &gt; b</code></td>
+<td><code>:: a &gt; b</code></td>
+<td>token a comes after token b in the corpus</td>
+</tr>
+<tr>
+<td><code>a != b</code></td>
+<td><code>:: a != b</code></td>
+<td>a and b are different tokens (two names in a chain may otherwise match the same token)</td>
+</tr>
+<tr>
+<td><code>distance</code></td>
+<td><code>distance(a,b) &lt; 5</code></td>
+<td>a is less than 5 tokens before b</td>
+</tr>
+<tr>
+<td><code>distabs</code></td>
+<td><code>distabs(a,b) &lt; 5</code></td>
+<td>a and b are less than 5 tokens apart</td>
+</tr>
+<tr>
+<td><code>strlen</code></td>
+<td><code>strlen(a.lemma) = 3</code></td>
+<td>length of the value (characters)</td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td><code>f(a.form) &gt;= 100</code></td>
+<td>corpus frequency of the value</td>
+</tr>
+<tr>
+<td><code>year</code>, <code>century</code>, <code>decade</code></td>
+<td><code>year(text_date) &gt;= 2000</code></td>
+<td>of a date (see <strong>Dates</strong> below), when the date determines it; century of 2001 = 21</td>
+</tr>
+<tr>
+<td><code>month</code>, <code>week</code>, <code>day</code></td>
+<td><code>month(a.text_date) = 5</code></td>
+<td>the same, for a date of that precision (ISO week)</td>
+</tr>
+<tr>
+<td><code>earliest</code>, <code>latest</code></td>
+<td><code>earliest(text_date) &lt;= 1750 &amp; latest(text_date) &gt;= 1700</code></td>
+<td>the year of a date's first / last day (a range: its ends)</td>
+</tr>
+<tr>
+<td><code>lat</code>, <code>lon</code></td>
+<td><code>lat(a.text_geo) &gt; 50.5</code></td>
+<td>latitude / longitude of a location value (decimal degrees)</td>
+</tr>
+<tr>
+<td><code>geodist</code></td>
+<td><code>geodist(a.text_geo, 50.08, 14.42) &lt; 30</code></td>
+<td>distance in km to a point, or between two locations: <code>geodist(a.text_geo, b.text_geo)</code></td>
+</tr>
+<tr>
+<td><code>nchildren</code>, <code>ndescendants</code>, <code>depth</code></td>
+<td><code>nchildren(a) &gt; 3</code></td>
+<td>dependency tree of token a (not regions)</td>
+</tr>
+<tr>
+<td><code>tcnt</code>, <code>gaps</code>, <code>contains</code>, <code>rchild</code>, <code>rcontains</code></td>
+<td><code>tcnt(np) &gt; 5</code></td>
+<td>regions and subtrees, see above</td>
+</tr>
+<tr>
+<td><code>nvals</code></td>
+<td><code>nvals(a.wsd) &gt; 1</code></td>
+<td>number of values of a multivalue attribute</td>
+</tr>
+</tbody>
+</table>
+<p>Date functions accept <code>name.attr</code>, <code>match.attr</code> or a region attribute directly (<code>text_date</code>); they
+also work as <code>count</code> / <code>group</code> / <code>freq</code> / <code>tabulate</code> fields, where <code>precision(text_date)</code> gives how
+precise each date is.</p>
+<p><strong>Dates.</strong> A date is read as <strong>EDTF</strong> (ISO 8601-2, levels 0 and 1): <code>1945</code>, <code>1945-12</code>, <code>1945-12-02</code>
+(a time after it is allowed: the date is the date as written, not converted to UTC), <code>1945?</code>
+(uncertain), <code>1945~</code> (approximate), <code>1945%</code> (both), <code>196X</code> (a decade), <code>19XX</code> (a century),
+<code>1985-04-XX</code>, seasons (<code>1985-21</code> spring … <code>1985-24</code> winter), years before 1 (<code>-0044</code> is 45 BC: year 0
+is 1 BC) and of more than four digits (<code>Y170000</code>), and intervals <code>1712/1734</code>, with open or unknown
+ends <code>../1734</code>, <code>1712/..</code>, <code>/1734</code>.</p>
+<ul>
+<li>Each date is the range of days it covers. A function gives a value only when the date determines
+it: <code>year(1712/1734)</code> has none, <code>century(1712/1734)</code> is 18, <code>year(196X)</code> has none,
+<code>decade(196X)</code> is 1960. <code>earliest()</code> and <code>latest()</code> give the range's years (none at an open end),
+so <code>earliest(d) &lt;= 1750 &amp; latest(d) &gt;= 1700</code> is &quot;could be from 1700–1750&quot; and
+<code>earliest(d) &gt;= 1700 &amp; latest(d) &lt;= 1750</code> &quot;certainly from 1700–1750&quot;.</li>
+<li><code>precision()</code> gives <code>day</code>, <code>month</code>, <code>season</code>, <code>year</code>, <code>decade</code>, <code>century</code>, <code>millennium</code> or
+<code>interval</code> (<code>A/B</code>), the names flexiconv's date conversion uses too.</li>
+<li><code>century()</code> counts ordinally: 1501–1600 is the 16th, so <code>16XX</code> (1600–1699) has no century; before
+year 1 it is negative (<code>-1</code>: the 1st century BC). <code>decade()</code> rounds down (<code>-44</code> → -50).</li>
+<li>A value that is not EDTF is read as before: a leading four-digit year, and <code>YYYY-MM-DD</code> or
+<code>YYYY/MM/DD</code> (so <code>1945/12/02</code>, <code>1550s</code>, <code>1712-1734</code> give 1945-12-02, 1550 and 1712). Anything else
+(<code>02-12-1945</code>, <code>[1945]</code>, <code>XVI</code>, prose) is no date. Nothing else is guessed: other formats,
+calendars and written-out dates are converted to EDTF before indexing (flexiconv), where the
+conventions can be declared and checked.</li>
+<li>An answer whose date functions read such values says so in its warnings (<code>result.warnings</code>): per
+attribute, how many of its distinct values were read as before, how many are no date, and per
+function how many do not give what it asks, each with examples.</li>
+</ul>
+<p><strong>Locations.</strong> <code>lat</code>, <code>lon</code> and <code>geodist</code> read a location the way the date functions read a date:
+from an attribute (<code>text_geo</code>, <code>a.text_geo</code>) holding <code>50.087,14.421</code> or <code>50.087 14.421</code> (latitude
+first), a geo URI <code>geo:50.087,14.421</code>, or WKT <code>POINT(14.421 50.087)</code> (longitude first, as WKT has it).
+A value that is not a location (or out of range) gives no value, so the hit does not pass a filter.
+Numbers may have decimals (<code>lat(text_geo) &gt; 49.5</code>). As <code>tabulate</code> / <code>count</code> fields they give the
+value (km to the metre for <code>geodist</code>), and <strong><code>geocell(x, step)</code></strong> gives the grid cell of <code>step</code>
+degrees a location falls in, as its centre: <code>count by geocell(text_geo, 0.5)</code> counts hits per
+half-degree cell (<code>50.25,14.25</code>), for maps of corpora with many places.</p>
+<h2 id="commands">Commands</h2>
+<p>For a named query <code>M</code> (default: the last one):</p>
+<table>
+<thead>
+<tr>
+<th>command</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cat [M] [from [to]]</code></td>
+<td>a page of the hits in their current order (after <code>sort</code>: sorted); <code>from</code>/<code>to</code> as in CQP</td>
+</tr>
+<tr>
+<td><code>size [M]</code></td>
+<td>number of hits</td>
+</tr>
+<tr>
+<td><code>count [M] by att+</code> / <code>group</code></td>
+<td>frequency per value (combinations for several attributes); with a region attribute also the relative frequency</td>
+</tr>
+<tr>
+<td><code>freq [M] by att</code></td>
+<td>as count, in instances per million</td>
+</tr>
+<tr>
+<td><code>tabulate [M] [from n] att+</code></td>
+<td>a table; fields include <code>a.attr</code>, <code>a.cpos</code> (corpus position; for a region binding <code>t.cpos</code> is where it starts, with <code>tcnt(t)</code> its length), date functions, <code>tcnt(x)</code>, <code>gaps(x)</code>, <code>forms(x)</code>, <code>spellout(x, attr)</code></td>
+</tr>
+<tr>
+<td><code>sort [M] by att [%c|%d|%cd] [on from..to]</code></td>
+<td>sort the hits</td>
+</tr>
+<tr>
+<td><code>stats avg(expr), median(expr) [by att+]</code></td>
+<td>numeric aggregates per group</td>
+</tr>
+<tr>
+<td><code>raw [M]</code></td>
+<td>one line per hit with corpus positions and forms</td>
+</tr>
+<tr>
+<td><code>coll [M] by att</code></td>
+<td>collocations in a window</td>
+</tr>
+<tr>
+<td><code>dcoll [M] [rels] by att[, att2]</code></td>
+<td>dependency collocations; <code>rels</code>: deprels, <code>head</code>, <code>children</code>, <code>descendants</code>; <code>att2</code> is tallied per collocate</td>
+</tr>
+<tr>
+<td><code>keyness [M] [vs N] by att</code></td>
+<td>values overrepresented in M vs. the rest of the corpus or vs. N (log-likelihood G²)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>sort M by form</code> sorts on the first token of each hit; <code>on from..to</code> sorts on a range:
+<code>on match..matchend</code> (whole hit), <code>on matchend[1]..matchend[5]</code> (right context),
+<code>on match[-1]..match[-5]</code> (left context, nearest first); <code>from</code>/<code>to</code> are <code>match</code>, <code>matchend</code> or a
+token label with an optional offset. Equal keys keep corpus order. The CWB dialect sorts on the whole
+hit by default, as CQP does.</li>
+<li><code>cat M</code> shows a page of M (the <code>offset</code> / <code>limit</code> settings) in its current order: corpus order,
+or the sorted order after <code>sort M by …</code>. <code>cat M 20 29</code> shows hits 20 to 29 (numbered from 0, as
+in CQP); <code>cat M 20</code> a page from hit 20 (CQP shows every hit to the end). It returns the same page
+as pando-server's <code>/query</code> with <code>&quot;from&quot;: &quot;M&quot;</code>. Example: <code>A = [lemma=&quot;go&quot;]; sort A by lemma on match[-1]..match[-1]; cat A 0 49</code> (the first 50 hits, sorted on the lemma of the word before).</li>
+<li><code>tabulate M 0 100 a.lemma, a.form</code> tabulates the first 100 hits.</li>
+<li><code>stats</code>: values that are not numbers are skipped per metric (<code>n_valid</code>); the bucket size is
+<code>n_total</code>. Example: <code>a:[]; stats avg(strlen(a.form)), median(strlen(a.form)) by a.text_id</code>.</li>
+<li>Collocation and keyness measures, windows, minimum frequency and result counts are settings
+(below) or command-line flags (<code>--window</code>, <code>--measures</code>, <code>--min-freq</code>, <code>--max-items</code>).</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<p>In interactive mode <code>set name value</code> changes a setting and <code>show settings</code> lists them; the names are
+those of the command-line flags without <code>--</code>.</p>
+<table>
+<thead>
+<tr>
+<th>setting</th>
+<th>default</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>context</td>
+<td>5</td>
+<td>KWIC context width in tokens</td>
+</tr>
+<tr>
+<td>left / right</td>
+<td>5</td>
+<td>left / right context and collocation window</td>
+</tr>
+<tr>
+<td>window</td>
+<td>5</td>
+<td>left and right at once</td>
+</tr>
+<tr>
+<td>limit</td>
+<td>20</td>
+<td>maximum results shown (hits, collocates, keywords)</td>
+</tr>
+<tr>
+<td>sample</td>
+<td>0</td>
+<td>random sample of this many hits (0: all)</td>
+</tr>
+<tr>
+<td>seed</td>
+<td>0</td>
+<td>random seed for <code>sample</code> (0: new each time)</td>
+</tr>
+<tr>
+<td>offset</td>
+<td>0</td>
+<td>skip the first N results</td>
+</tr>
+<tr>
+<td>measures</td>
+<td>logdice</td>
+<td>association measures for coll/dcoll/keyness (logdice, mi, mi3, tscore, ll, dice)</td>
+</tr>
+<tr>
+<td>min-freq</td>
+<td>5</td>
+<td>minimum co-occurrence frequency for collocations</td>
+</tr>
+<tr>
+<td>attrs</td>
+<td>(all)</td>
+<td>token attributes shown in output</td>
+</tr>
+<tr>
+<td>anchor-binding</td>
+<td>fanout</td>
+<td><code>innermost</code>: one binding per anchor (CLI)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="corpus-information-and-management">Corpus information and management</h2>
+<table>
+<thead>
+<tr>
+<th>command</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drop M</code></td>
+<td>drop a named query (or <code>drop all</code>)</td>
+</tr>
+<tr>
+<td><code>show named</code></td>
+<td>named queries and token names</td>
+</tr>
+<tr>
+<td><code>show attributes</code></td>
+<td>token attributes</td>
+</tr>
+<tr>
+<td><code>show regions [TYPE]</code></td>
+<td>region structures, or the regions of TYPE with their attributes</td>
+</tr>
+<tr>
+<td><code>show values ATTR</code></td>
+<td>values with counts (`</td>
+</tr>
+<tr>
+<td><code>show info</code></td>
+<td>corpus overview</td>
+</tr>
+<tr>
+<td><code>show settings</code></td>
+<td>current settings</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>A query is one sequence: <code>|</code> between sequences (<code>[a] [b] | [c]</code>) and groups of tokens
+(<code>([a] [b])+</code>) are not pando-CQL and give an error saying so; <code>|</code> inside a token works. The
+Manatee dialect expands both into sequences: <code>MANATEE ([upos=&quot;ADJ&quot;] [upos=&quot;NOUN&quot;]){1,2}</code>.</li>
+<li><code>containing</code> takes a region or <code>subtree [ … ]</code>, not a token pattern (CQP <code>&lt;s/&gt; containing [lemma=&quot;x&quot;]</code>): the sentences that contain such a token are <code>s:&lt;s&gt; within s having [lemma=&quot;x&quot;]</code>.</li>
+<li>Only one region without a token per query (see Named regions).</li>
+</ul>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/PANDO-CQL-Reference.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

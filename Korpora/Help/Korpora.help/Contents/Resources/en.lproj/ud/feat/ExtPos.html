@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>ExtPos: external part of speech</title>
+<meta name="description" content="Multiword adpositions occur in many languages. Often they are grammaticalized prepositional phrases.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>ExtPos</code>: external part of speech</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#ADJ">ADJ</a></td>
+  <td><a href="#ADP">ADP</a></td>
+  <td><a href="#ADV">ADV</a></td>
+  <td><a href="#AUX">AUX</a></td>
+  <td><a href="#CCONJ">CCONJ</a></td>
+  <td><a href="#DET">DET</a></td>
+  <td><a href="#INTJ">INTJ</a></td>
+  <!--td><a href="#">NOUN</a></td-->
+  <!--td><a href="#">NUM</a></td-->
+  <td><a href="#PRON">PRON</a></td>
+  <td><a href="#PROPN">PROPN</a></td>
+  <td><a href="#SCONJ">SCONJ</a></td>
+  <!--td><a href="#">VERB</a></td-->
+</tr>
+</table>
+<p>This feature differs significantly from all other features: It describes neither the lexical category,
+nor the inflectional paradigm slot of the token it appears on. Rather than to the individual token,
+it pertains to a multiword expression and indicates the part of speech that the expression would get
+if it were analyzed as a single word. <code>ExtPos</code> is annotated at the head node of the multiword
+expression. The possible values are taken from the defined <a href="../index.html#pos">UPOS tags</a> and no other
+values are allowed (not even at the language-specific level). The main motivation for <code>ExtPos</code> is that
+the multiword expression may behave like a part of speech different from the UPOS of the head node;
+however, <code>ExtPos</code> is sometimes used even if it is identical to the UPOS of the head node. Also, it is
+not strictly necessary that the expression is multiword – if one of the words of the expression is
+omitted by mistake, or if a single word has been coerced into a part of speech different from its
+lexical one, <code>ExtPos</code> may be used to signal it.</p>
+<p><code>ExtPos</code> is strongly recommended for fixed functional multiword expressions (the head node has one
+or more children attached via the <a href="../dep/fixed.html">fixed</a> relation). These should normally lead to <code>ExtPos</code> values
+<code>ADP</code>, <code>ADV</code>, <code>AUX</code>, <code>CCONJ</code>, <code>DET</code>, <code>PRON</code>, <code>SCONJ</code> (the <code>fixed</code> relation should not be used for compounds
+that work like content words). However, <code>ExtPos</code> is occasionally useful in other situations, too:
+for example, when a multiword expression acts as a proper noun (although its parts behave like other
+words) or as an interjection.</p>
+<h3 id="adj-adjective-like-expression"><a name="ADJ"><code>ADJ</code></a>: adjective-like expression</h3>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[sv] <em><b>före detta</b></em> (a multiword adjective paraphrasable as “former”, lit. &quot;before that&quot;; the first node is <a href="../pos/ADV.html">ADV</a>)</li>
+</ul>
+<h3 id="adp-adposition-like-expression"><a name="ADP"><code>ADP</code></a>: adposition-like expression</h3>
+<p>Multiword adpositions occur in many languages. Often they are grammaticalized prepositional phrases.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[cs] <em><b>na rozdíl ode</b> mne</em> “<b>in contrast to</b> me” (here the first node is the technical head and it is a preposition itself, so UPOS = <code>ExtPos</code>)</li>
+<li>[cs] <em><b>nehledě na</b> jeho úspěchy</em> “<b>disregarding</b> his achievements” (here the first node is a <a href="../pos/VERB.html">VERB</a>)</li>
+</ul>
+<h3 id="adv-adverb-like-expression"><a name="ADV"><code>ADV</code></a>: adverb-like expression</h3>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[en] <em><b>by and large</b></em> (a multiword adverb paraphrasable as “altogether”; the first node is <a href="../pos/ADP.html">ADP</a>)</li>
+</ul>
+<h3 id="aux-auxiliary-like-expression"><a name="AUX"><code>AUX</code></a>: auxiliary-like expression</h3>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[ko] <em><b>수 있다 .su .iss.da</b></em> (literally <em>way exists</em>, serves as an auxiliary “can”; the first node is <a href="../pos/NOUN.html">NOUN</a>)</li>
+</ul>
+<h3 id="cconj-coordinating-conjunction-like-expression"><a name="CCONJ"><code>CCONJ</code></a>: coordinating conjunction-like expression</h3>
+<h4 id="examples-4">Examples</h4>
+<ul>
+<li>[fr] <em><b>ainsi que</b></em> “as well as” (<em>ainsi</em> = <a href="../pos/ADV.html">ADV</a>)</li>
+</ul>
+<h3 id="det-determiner-like-expression"><a name="DET"><code>DET</code></a>: determiner-like expression</h3>
+<h4 id="examples-5">Examples</h4>
+<ul>
+<li>[fr] <em>le volcan émet <b>de la</b> vapeur</em> “the volcano emits steam” (<em>de</em> = <code>ADP</code>)</li>
+</ul>
+<h3 id="intj-interjection-like-expression"><a name="INTJ"><code>INTJ</code></a>: interjection-like expression</h3>
+<h4 id="examples-6">Examples</h4>
+<ul>
+<li>[es] <em>¡<b>Por Dios</b>!</em> “for God’s sake” (<em>por</em> = <code>ADP</code>, <em>Dios</em> = <a href="../pos/PROPN.html">PROPN</a>)</li>
+</ul>
+<h3 id="pron-pronoun-like-expression"><a name="PRON"><code>PRON</code></a>: pronoun-like expression</h3>
+<h4 id="examples-7">Examples</h4>
+<ul>
+<li>[en] <em><b>each other</b></em> (<em>each</em> = <a href="../pos/DET.html">DET</a>)</li>
+</ul>
+<h3 id="propn-proper-noun-like-expression"><a name="PROPN"><code>PROPN</code></a>: proper noun-like expression</h3>
+<h4 id="examples-8">Examples</h4>
+<ul>
+<li>[cs] <em>Jeho kniha <b>Most přes řeku Kwai</b> byla zfilmována.</em> “His book <b>The Bridge over the River Kwai</b> was made into a movie.” (<em>Most</em> = <a href="../pos/NOUN.html">NOUN</a>)</li>
+</ul>
+<h3 id="sconj-subordinator-like-expression"><a name="SCONJ"><code>SCONJ</code></a>: subordinator-like expression</h3>
+<h4 id="examples-9">Examples</h4>
+<ul>
+<li>[fr] <em><b>bien que</b></em> “although” (<em>bien</em> = <code>ADV</code>)</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:41 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/ExtPos.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

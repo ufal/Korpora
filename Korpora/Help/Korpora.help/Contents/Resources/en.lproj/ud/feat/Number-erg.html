@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Number[erg]: number agreement with ergative argument</title>
+<meta name="description" content="Finite verbs in many Indo-European languages agree in person and number with their subject.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Number[erg]</code>: number agreement with ergative argument</h1>
+<h2 id="numbererg">Number[erg]</h2>
+<p>Finite verbs in many Indo-European languages agree in person and <a href="../feat/Number.html">number</a> with their subject.</p>
+<p>In Basque (a <a href="http://en.wikipedia.org/wiki/Polypersonal_agreement">polypersonal language</a>),
+certain verbs overtly mark agreement with up to three arguments:
+one in the absolutive <a href="../feat/Case.html">case</a>,
+one in ergative and
+one in dative.
+Thus in <em>dakarkiogu</em> “we bring it to him/her”,
+<em>akar</em> is the stem (<em>ekarri</em> = “bring”),
+<em>d</em> stands for “it” (absolutive argument is the direct object of transitive verbs),
+<em>ki</em> stands for the dative case,
+<em>o</em> stands for “he” and
+<em>gu</em> stands for “we” (ergative argument is the subject of transitive verbs).</p>
+<ul>
+<li><code>Number[abs]</code> is the number of the absolutive argument of the verb. The corresponding feature in Interset 2.041 is called <code>absnumber</code>.</li>
+<li><code>Number[erg]</code> is the number of the ergative argument of the verb. The corresponding feature in Interset 2.041 is called <code>ergnumber</code>.</li>
+<li><code>Number[dat]</code> is the number of the dative argument of the verb. The corresponding feature in Interset 2.041 is called <code>datnumber</code>.</li>
+</ul>
+<p>One may want to use just <code>Number</code> instead of <code>Number[abs]</code>.
+However, there are two issues with that (at least in Basque).
+First, the absolutive argument is not always the subject. For transitive verbs, it is the object, so the parallelism with nominative-accusative languages would be weak anyway.
+Second, and more important, some Basque finite verbs have additional morphemes of nominal inflection.
+Thus their form reflects the person-number agreement with the absolutive argument <em>(nor)</em>, and nominal inflection (case, number etc.) at the same time.
+Examples: <em>dena</em> (<code>Number=Sing|Number[abs]=Sing</code>),
+<em>dituena</em> (<code>Number=Sing|Number[abs]=Plur|Number[erg]=Sing</code>),
+<em>dugunak</em> (<code>Number=Plur|Number[abs]=Sing|Number[erg]=Plur</code>),
+<em>direnak</em> (<code>Number=Plur|Number[abs]=Plur</code>).
+So we reserve the <code>Number</code> feature for nominal inflection, and the <code>Number[abs]</code> feature for agreement.</p>
+<p>Note that we also define <code>Person[abs]</code> and <code>Polite[abs]</code>, although there is no direct conflict for these features.
+But it is better to have these features aligned with <code>Person[erg]</code>, <code>Polite[erg]</code>, <code>Person[dat]</code> and <code>Polite[dat]</code>.</p>
+<h3 id="sing-singular-ergative-argument"><a name="Sing"><code>Sing</code></a>: singular ergative argument</h3>
+<p>Examples: [eu] <em><b>d</b>akarki<b>o</b>gu</em> <code>Number[abs]=Sing|Number[dat]=Sing</code></p>
+<h3 id="plur-plural-ergative-argument"><a name="Plur"><code>Plur</code></a>: plural ergative argument</h3>
+<p>Examples: [eu] <em>dakarkio<b>gu</b></em> <code>Number[erg]=Plur</code></p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:52 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Number-erg.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

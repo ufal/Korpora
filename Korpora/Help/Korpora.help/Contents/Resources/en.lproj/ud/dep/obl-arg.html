@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>obl:arg: oblique argument</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>obl:arg</code>: oblique argument</h1>
+<p>The relation <code>obl:arg</code> is used for oblique arguments and distinguishes them from
+adjuncts, which use the plain <a href="../dep/obl.html">obl</a> relation. It is thus possible to preserve
+the notion of <em>object</em> as it is defined in the traditional grammar of some
+languages, where it essentially follows the distinction between arguments and
+adjuncts (which is otherwise not reflected in the main UD relation types — see the
+discussion <a href="../overview/syntax.html#avoiding-an-argumentadjunct-distinction">here</a>).
+A Czech example:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="276" height="99" viewBox="0 0 276 99" role="img" aria-label="Spoléhám se na jeho instinkt .">
+<path class="arc" d="M36.5 60V22H216V56"/><path class="head" d="M212.5 54L219.5 54L216 60Z"/><path class="arc" d="M223 60V42H131.5V56"/><path class="head" d="M128 54L135 54L131.5 60Z"/>
+<rect class="labelbg" x="106.3" y="15" width="40" height="13"/><text class="label" x="126.3" y="25.5">obl:arg</text>
+<rect class="labelbg" x="162.8" y="35" width="29" height="13"/><text class="label" x="177.3" y="45.5">case</text>
+<text class="word" x="36.5" y="77">Spoléhám</text><text class="wordgloss" x="36.5" y="91">I-rely</text>
+<text class="word" x="95.5" y="77">se</text><text class="wordgloss" x="95.5" y="91">REFL</text>
+<text class="word" x="131.5" y="77">na</text><text class="wordgloss" x="131.5" y="91">on</text>
+<text class="word" x="168" y="77">jeho</text><text class="wordgloss" x="168" y="91">his</text>
+<text class="word" x="219.5" y="77">instinkt</text><text class="wordgloss" x="219.5" y="91">instinct</text>
+<text class="word" x="264" y="77">.</text><text class="wordgloss" x="264" y="91">.</text>
+</svg></figure>
+<p>Arguments are selected by the predicate. Their coding (preposition and
+morphological case) is determined by the predicate; within the set of
+arguments of this predicate, the coding maps the argument to a particular
+semantic role.
+In contrast, the semantics of an adjunct is relatively independent of the
+predicate, and typical adjuncts (such as specifications of time, location,
+manner or instrument) can combine with a large number of different predicates.</p>
+<p>Hence in the above example, the preposition <em>na</em> “on” and the accusative case of
+the noun <em>instinkt</em> “instinct” are selected by the verb <em>spoléhat</em> “to rely”.
+Other verbs may also select the same preposition and case but the meaning will
+be different: for instance, <em>myslet na někoho</em> “to think of someone.”
+Finally, the preposition <em>na</em> itself has an adessive or allative meaning
+(see the corresponding values of the <a href="../feat/Case.html">Case</a> feature).
+This meaning is suppressed when the preposition is selected by a predicate but
+it is more recognizable in adjuncts. In the following example, the preposition
+combines with a noun phrase in the locative case and marks a locational modifier:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="332" height="99" viewBox="0 0 332 99" role="img" aria-label="Konference se koná na Slovensku .">
+<path class="arc" d="M160.5 60V22H263.5V56"/><path class="head" d="M260 54L267 54L263.5 60Z"/><path class="arc" d="M270.5 60V42H212.5V56"/><path class="head" d="M209 54L216 54L212.5 60Z"/>
+<rect class="labelbg" x="201.5" y="15" width="21" height="13"/><text class="label" x="212" y="25.5">obl</text>
+<rect class="labelbg" x="227" y="35" width="29" height="13"/><text class="label" x="241.5" y="45.5">case</text>
+<text class="word" x="40.5" y="77">Konference</text><text class="wordgloss" x="40.5" y="91">Conference</text>
+<text class="word" x="103.5" y="77">se</text><text class="wordgloss" x="103.5" y="91">REFL</text>
+<text class="word" x="160.5" y="77">koná</text><text class="wordgloss" x="160.5" y="91">takes-place</text>
+<text class="word" x="212.5" y="77">na</text><text class="wordgloss" x="212.5" y="91">in</text>
+<text class="word" x="267" y="77">Slovensku</text><text class="wordgloss" x="267" y="91">Slovakia</text>
+<text class="word" x="320" y="77">.</text><text class="wordgloss" x="320" y="91">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:04 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/obl-arg.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

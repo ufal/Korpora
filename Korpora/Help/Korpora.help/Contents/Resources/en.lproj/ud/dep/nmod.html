@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>nmod: nominal modifier</title>
+<meta name="description" content="The nmod relation is used for a nominal dependent of another nominal, except in cases where the dependent modifies a predication. (A nominal is any expression headed by a word tagged NOUN, PRON or…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>nmod</code>: nominal modifier</h1>
+<p>The <code>nmod</code> relation is used for a nominal dependent of another nominal, except in cases where the dependent modifies a predication. (A nominal is any expression headed by a word tagged <a href="../pos/NOUN.html">NOUN</a>, <a href="../pos/PRON.html">PRON</a> or <a href="../pos/PROPN.html">PROPN</a>, or some elliptical version of such an expression.)</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="183" height="105" viewBox="0 0 183 105" role="img" aria-label="a room in the hotel">
+<path class="arc" d="M46.5 80V62H12V76"/><path class="head" d="M8.5 74L15.5 74L12 80Z"/><path class="arc" d="M53.5 80V22H154.5V76"/><path class="head" d="M151 74L158 74L154.5 80Z"/><path class="arc" d="M161.5 80V42H88V76"/><path class="head" d="M84.5 74L91.5 74L88 80Z"/><path class="arc" d="M168.5 80V62H120V76"/><path class="head" d="M116.5 74L123.5 74L120 80Z"/>
+<rect class="labelbg" x="18.3" y="55" width="22" height="13"/><text class="label" x="29.3" y="65.5">det</text>
+<rect class="labelbg" x="87" y="15" width="34" height="13"/><text class="label" x="104" y="25.5">nmod</text>
+<rect class="labelbg" x="110.3" y="35" width="29" height="13"/><text class="label" x="124.8" y="45.5">case</text>
+<rect class="labelbg" x="133.3" y="55" width="22" height="13"/><text class="label" x="144.3" y="65.5">det</text>
+<text class="word" x="12" y="97">a</text>
+<text class="word" x="50" y="97">room</text>
+<text class="word" x="88" y="97">in</text>
+<text class="word" x="120" y="97">the</text>
+<text class="word" x="161.5" y="97">hotel</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="182" height="85" viewBox="0 0 182 85" role="img" aria-label="a preference for lilies">
+<path class="arc" d="M63.5 60V42H12V56"/><path class="head" d="M8.5 54L15.5 54L12 60Z"/><path class="arc" d="M70.5 60V22H159V56"/><path class="head" d="M155.5 54L162.5 54L159 60Z"/><path class="arc" d="M166 60V42H124.5V56"/><path class="head" d="M121 54L128 54L124.5 60Z"/>
+<rect class="labelbg" x="26.8" y="35" width="22" height="13"/><text class="label" x="37.8" y="45.5">det</text>
+<rect class="labelbg" x="97.8" y="15" width="34" height="13"/><text class="label" x="114.8" y="25.5">nmod</text>
+<rect class="labelbg" x="130.8" y="35" width="29" height="13"/><text class="label" x="145.3" y="45.5">case</text>
+<text class="word" x="12" y="77">a</text>
+<text class="word" x="67" y="77">preference</text>
+<text class="word" x="124.5" y="77">for</text>
+<text class="word" x="162.5" y="77">lilies</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="127" height="85" viewBox="0 0 127 85" role="img" aria-label="a cup of tea">
+<path class="arc" d="M42 60V42H12V56"/><path class="head" d="M8.5 54L15.5 54L12 60Z"/><path class="arc" d="M49 60V22H108V56"/><path class="head" d="M104.5 54L111.5 54L108 60Z"/><path class="arc" d="M115 60V42H79.5V56"/><path class="head" d="M76 54L83 54L79.5 60Z"/>
+<rect class="labelbg" x="16" y="35" width="22" height="13"/><text class="label" x="27" y="45.5">det</text>
+<rect class="labelbg" x="61.5" y="15" width="34" height="13"/><text class="label" x="78.5" y="25.5">nmod</text>
+<rect class="labelbg" x="82.8" y="35" width="29" height="13"/><text class="label" x="97.3" y="45.5">case</text>
+<text class="word" x="12" y="77">a</text>
+<text class="word" x="45.5" y="77">cup</text>
+<text class="word" x="79.5" y="77">of</text>
+<text class="word" x="111.5" y="77">tea</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="132" height="65" viewBox="0 0 132 65" role="img" aria-label="Professor Higgins">
+<path class="arc" d="M103 40V22H35V36"/><path class="head" d="M31.5 34L38.5 34L35 40Z"/>
+<rect class="labelbg" x="52" y="15" width="34" height="13"/><text class="label" x="69" y="25.5">nmod</text>
+<text class="word" x="35" y="57">Professor</text>
+<text class="word" x="103" y="57">Higgins</text>
+</svg></figure>
+<p>In conjunction with the <a href="../dep/case.html">case</a> relation, <code>nmod</code> provides a uniform analysis for the possessive alternation (with the option of a subtype like <a href="../dep/nmod-poss.html">nmod:poss</a> to distinguish non-adpositional case):</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="196" height="105" viewBox="0 0 196 105" role="img" aria-label="the office of the Chair">
+<path class="arc" d="M56 80V62H16V76"/><path class="head" d="M12.5 74L19.5 74L16 80Z"/><path class="arc" d="M63 80V22H167V76"/><path class="head" d="M163.5 74L170.5 74L167 80Z"/><path class="arc" d="M174 80V42H99.5V76"/><path class="head" d="M96 74L103 74L99.5 80Z"/><path class="arc" d="M181 80V62H132V76"/><path class="head" d="M128.5 74L135.5 74L132 80Z"/>
+<rect class="labelbg" x="25" y="55" width="22" height="13"/><text class="label" x="36" y="65.5">det</text>
+<rect class="labelbg" x="98" y="15" width="34" height="13"/><text class="label" x="115" y="25.5">nmod</text>
+<rect class="labelbg" x="122.3" y="35" width="29" height="13"/><text class="label" x="136.8" y="45.5">case</text>
+<rect class="labelbg" x="145.5" y="55" width="22" height="13"/><text class="label" x="156.5" y="65.5">det</text>
+<text class="word" x="16" y="97">the</text>
+<text class="word" x="59.5" y="97">office</text>
+<text class="word" x="99.5" y="97">of</text>
+<text class="word" x="132" y="97">the</text>
+<text class="word" x="174" y="97">Chair</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="159" height="85" viewBox="0 0 159 85" role="img" aria-label="the Chair 's office">
+<path class="arc" d="M51 60V42H16V56"/><path class="head" d="M12.5 54L19.5 54L16 60Z"/><path class="arc" d="M135.5 60V22H65V56"/><path class="head" d="M61.5 54L68.5 54L65 60Z"/><path class="arc" d="M58 60V42H96V56"/><path class="head" d="M92.5 54L99.5 54L96 60Z"/>
+<rect class="labelbg" x="22.5" y="35" width="22" height="13"/><text class="label" x="33.5" y="45.5">det</text>
+<rect class="labelbg" x="70.8" y="15" width="59" height="13"/><text class="label" x="100.3" y="25.5">nmod:poss</text>
+<rect class="labelbg" x="62.5" y="35" width="29" height="13"/><text class="label" x="77" y="45.5">case</text>
+<text class="word" x="16" y="77">the</text>
+<text class="word" x="58" y="77">Chair</text>
+<text class="word" x="96" y="77">'s</text>
+<text class="word" x="135.5" y="77">office</text>
+</svg></figure>
+<p>The <code>nmod</code> relation is also used when the head nominal is accompanied by an adposition or an oblique case marker:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="230" height="105" viewBox="0 0 230 105" role="img" aria-label="five days before the funeral">
+<path class="arc" d="M55 80V62H17V76"/><path class="head" d="M13.5 74L20.5 74L17 80Z"/><path class="arc" d="M195.5 80V22H62V76"/><path class="head" d="M58.5 74L65.5 74L62 80Z"/><path class="arc" d="M202.5 80V42H109V76"/><path class="head" d="M105.5 74L112.5 74L109 80Z"/><path class="arc" d="M209.5 80V62H155V76"/><path class="head" d="M151.5 74L158.5 74L155 80Z"/>
+<rect class="labelbg" x="12" y="55" width="48" height="13"/><text class="label" x="36" y="65.5">nummod</text>
+<rect class="labelbg" x="111.8" y="15" width="34" height="13"/><text class="label" x="128.8" y="25.5">nmod</text>
+<rect class="labelbg" x="141.3" y="35" width="29" height="13"/><text class="label" x="155.8" y="45.5">case</text>
+<rect class="labelbg" x="171.3" y="55" width="22" height="13"/><text class="label" x="182.3" y="65.5">det</text>
+<text class="word" x="17" y="97">five</text>
+<text class="word" x="58.5" y="97">days</text>
+<text class="word" x="109" y="97">before</text>
+<text class="word" x="155" y="97">the</text>
+<text class="word" x="202.5" y="97">funeral</text>
+</svg></figure>
+<p>In this case, the dependent nominal “five days” modifies the entire phrase “before the funeral”, but since UD does not distinguish prepositional phrases from (other) nominals, the correct relation is still <code>nmod</code>.</p>
+<p>However, <code>nmod</code> is not used for <a href="../dep/compound.html">compound</a> or apposition (<a href="../dep/appos.html">appos</a>) constructions, which may also be nominal–nominal relations.</p>
+<p>It contrasts with <a href="../dep/obl.html">obl</a>, used when the head is not a nominal or cases where the dependent modifies a predication.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="214" height="65" viewBox="0 0 214 65" role="img" aria-label="we prefer lilies to daisies">
+<path class="arc" d="M58.5 40V22H186.5V36"/><path class="head" d="M183 34L190 34L186.5 40Z"/>
+<rect class="labelbg" x="112" y="15" width="21" height="13"/><text class="label" x="122.5" y="25.5">obl</text>
+<text class="word" x="15" y="57">we</text>
+<text class="word" x="58.5" y="57">prefer</text>
+<text class="word" x="106.5" y="57">lilies</text>
+<text class="word" x="142.5" y="57">to</text>
+<text class="word" x="186.5" y="57">daisies</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="242" height="65" viewBox="0 0 242 65" role="img" aria-label="lilies are preferable to daisies">
+<path class="arc" d="M116.5 40V22H214.5V36"/><path class="head" d="M211 34L218 34L214.5 40Z"/>
+<rect class="labelbg" x="155" y="15" width="21" height="13"/><text class="label" x="165.5" y="25.5">obl</text>
+<text class="word" x="19.5" y="57">lilies</text>
+<text class="word" x="59" y="57">are</text>
+<text class="word" x="116.5" y="57">preferable</text>
+<text class="word" x="170.5" y="57">to</text>
+<text class="word" x="214.5" y="57">daisies</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="336" height="65" viewBox="0 0 336 65" role="img" aria-label="lilies are a good choice in the summer">
+<path class="arc" d="M180.5 40V22H305.5V36"/><path class="head" d="M302 34L309 34L305.5 40Z"/>
+<rect class="labelbg" x="232.5" y="15" width="21" height="13"/><text class="label" x="243" y="25.5">obl</text>
+<text class="word" x="19.5" y="57">lilies</text>
+<text class="word" x="59" y="57">are</text>
+<text class="word" x="91" y="57">a</text>
+<text class="word" x="128.5" y="57">good</text>
+<text class="word" x="180.5" y="57">choice</text>
+<text class="word" x="223" y="57">in</text>
+<text class="word" x="255" y="57">the</text>
+<text class="word" x="305.5" y="57">summer</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:52 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/nmod.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

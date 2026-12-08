@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>ADP: adposition</title>
+<meta name="description" content="An adposition is a word that links a nominal to its head. Adpositions are often subdivided into prepositions and postpositions depending on whether they precede or succeed the nominal. (In addition,…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>ADP</code>: adposition</h1>
+<h3 id="definition">Definition</h3>
+<p>An adposition is a word that links a nominal to its head. Adpositions are often subdivided into prepositions and postpositions depending on whether they precede or succeed the nominal. (In addition, there exist circumpositions, which are discontiguous expressions that enclose the nominal.)</p>
+<p>Clarifications on how to distinguish <code>ADP</code> from <a href="../pos/SCONJ.html">SCONJ</a>, <a href="../pos/PART.html">PART</a> and <a href="../pos/VERB.html">VERB</a>, and on fixed expressions:</p>
+<ul>
+<li>
+<p>In many languages, words that function as adpositions may also be used to mark adverbial clauses, like [en] <em>before</em> and <em>after</em>.
+If one of the functions is clearly dominant, the tag corresponding to that function (<code>ADP</code> or <a href="../pos/SCONJ.html">SCONJ</a>) should be used for all occurrences,
+and the difference in syntactic function be marked only by the syntactic relation (<a href="../dep/case.html">case</a> vs. <a href="../dep/mark.html">mark</a>).
+If both functions are equally regular, then the tag may alternate with the syntactic relation (<code>case</code>/<code>ADP</code> vs. <code>mark</code>/<code>SCONJ</code>).</p>
+</li>
+<li>
+<p>Note that in Germanic languages, some prepositions may also function
+as verbal particles, as in <em>give <b>in</b></em> or <em>hold <b>on</b></em>. They
+are still tagged <code>ADP</code> and not <a href="../pos/PART.html">PART</a>.</p>
+</li>
+<li>
+<p>A common pathway of grammaticalization is from verbs to adpositions.
+Along this pathway of grammaticalization, it is common to have words
+with roughly their original verbal meaning and belonging to the inflectional
+paradigm of an extant verb with suitable verbal morphology but functioning
+in a sentence as a preposition, with certain syntactic tests or finer-grained
+semantic criteria suggesting that they are prepositions (for example, they have no
+understood subject). These words have
+variously been called <strong>deverbal prepositions</strong>, <strong>deverbal connectives</strong>,
+<strong>quasi-prepositions</strong>, or <strong>pseudo-prepositions</strong>. In English this includes words like
+<em>following</em>, <em>concerning</em>, <em>regarding</em>, and <em>given</em>.
+Similar cases occur in many other languages (such as French <em>concernant</em> and <em>suivant</em>).
+For UD, we have decided that such words
+will be given the POS <a href="../pos/VERB.html">VERB</a> and normal verbal morphological features,
+but they can be recognized as syntactically adpositions by giving them the grammatical relation
+<a href="../dep/case.html">case</a> or <a href="../dep/mark.html">mark</a>. Conversely, in cases where there is no longer an extant verb or any still existent
+verb has a quite different meaning, grammaticalization is viewed as complete and the POS should be <a href="../pos/ADP.html">ADP</a>.
+In English this would apply to <em>pending</em> or <em>during</em> (from the disused verb <em>dure</em>:
+“The wood being preserv’d dry will dure a very long time” – Evelyn 1664).</p>
+</li>
+<li>
+<p>In many languages, adpositions can take the form of fixed multiword expressions.
+The component words are grouped together with the <a href="../dep/fixed.html">fixed</a> relation.</p>
+</li>
+</ul>
+<h3 id="examples">Examples</h3>
+<ul>
+<li><em>of</em></li>
+<li><em>from</em></li>
+<li><em>during</em></li>
+</ul>
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://glossary.sil.org/term/adposition">Loos, Eugene E., et al. 2003. Glossary of linguistic terms: What is an adposition?</a></li>
+<li><a href="http://en.wikipedia.org/wiki/Preposition_and_postposition">Wikipedia</a></li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:25 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/pos/ADP.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

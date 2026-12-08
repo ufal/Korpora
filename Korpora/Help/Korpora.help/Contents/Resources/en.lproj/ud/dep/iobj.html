@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>iobj: indirect object</title>
+<meta name="description" content="However, many languages allow other semantic roles as additional objects. The most common case is allowing benefactives, but some languages allow other roles. Examples include instruments, such as in…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>iobj</code>: indirect object</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>WARNING</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⚠️</td>
+<td>The traditional term &quot;indirect object&quot;, associated with morphosyntactic encoding of certain types of arguments (especially datives/recipients) in a clause, has a wide range of interpretations across languages and linguistic frameworks. In UD, universal-level relations do not distinguish arguments and adjuncts; rather, the distinction is between <a href="../overview/syntax.html#core-arguments-vs-oblique-modifiers">core arguments and oblique modifiers</a>. <code>iobj</code> must only be used for core arguments, never for obliques, as described below. The naming of this relation may be changed in the next major revision of the UD guidelines.</td>
+</tr>
+</tbody>
+</table>
+<p>In UD, the indirect object of a verb is any nominal phrase that is a core
+argument of the verb but is not its subject or (direct) <a href="../dep/obj.html">object</a>.
+The prototypical example is the recipient of ditransitive verbs of
+exchange:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="190" height="65" viewBox="0 0 190 65" role="img" aria-label="She gave me a raise">
+<path class="arc" d="M64 40V22H100.5V36"/><path class="head" d="M97 34L104 34L100.5 40Z"/><path class="arc" d="M57 40V22H18V36"/><path class="head" d="M14.5 34L21.5 34L18 40Z"/>
+<rect class="labelbg" x="70.3" y="15" width="24" height="13"/><text class="label" x="82.3" y="25.5">iobj</text>
+<rect class="labelbg" x="21" y="15" width="33" height="13"/><text class="label" x="37.5" y="25.5">nsubj</text>
+<text class="word" x="18" y="57">She</text>
+<text class="word" x="60.5" y="57">gave</text>
+<text class="word" x="100.5" y="57">me</text>
+<text class="word" x="132" y="57">a</text>
+<text class="word" x="169" y="57">raise</text>
+</svg></figure>
+<p>However, many languages allow other semantic roles as additional objects. The most common case is allowing benefactives, but some languages allow other roles. Examples include instruments, such as in the Kinyarwanda example below, or comitatives. At the other extreme, some languages lack all indirect objects.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="343" height="99" viewBox="0 0 343 99" role="img" aria-label="Umukoóbwa a-ra-andik-iish-a íbárúwa íkárámu">
+<path class="arc" d="M149.5 60V42H249V56"/><path class="head" d="M245.5 54L252.5 54L249 60Z"/><path class="arc" d="M156.5 60V22H313V56"/><path class="head" d="M309.5 54L316.5 54L313 60Z"/>
+<rect class="labelbg" x="188.8" y="35" width="21" height="13"/><text class="label" x="199.3" y="45.5">obj</text>
+<rect class="labelbg" x="222.8" y="15" width="24" height="13"/><text class="label" x="234.8" y="25.5">iobj</text>
+<text class="word" x="43.5" y="77">Umukoóbwa</text><text class="wordgloss" x="43.5" y="91">girl</text>
+<text class="word" x="153" y="77">a-ra-andik-iish-a</text><text class="wordgloss" x="153" y="91">1-PRS-write-APPL-ASP</text>
+<text class="word" x="249" y="77">íbárúwa</text><text class="wordgloss" x="249" y="91">letter</text>
+<text class="word" x="313" y="77">íkárámu</text><text class="wordgloss" x="313" y="91">pen</text>
+</svg></figure>
+<p>In languages distinguishing morphological <a href="../feat/Case.html">cases</a>, the recipient will often be marked by the dative case.
+However, the <code>iobj</code> relation can be used only for a core argument. The morphological dative may signal a core argument
+in some languages (such as Basque) but in many others it is just oblique (like the English preposition <em>to</em>). For
+instance, in many Indo-European languages, the recipient should be attached as <a href="../dep/obl.html">obl</a> and not <code>iobj</code>, regardless
+of the traditional grammar which may label it as “indirect object”.</p>
+<p>In the following Czech example, the verb takes two objects. Both are nouns in the accusative case, which is rather
+unusual—for most other verbs, one of the arguments would be in the dative and would thus be treated as oblique in UD.
+However, a bare accusative signals a core object and a verb with one nominative and two accusatives is ditransitive
+in UD. One of the accusatives is direct object (patient), the other is indirect (recipient). It is parallel to how
+the English translation would be annotated (where there is no morphological case marking) and also to verbs of giving
+in English (consider a similar sentence, <em>he gave my daughter a class of maths</em>).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="323" height="99" viewBox="0 0 323 99" role="img" aria-label="On učí mou dceru matematiku .">
+<path class="arc" d="M63 60V22H253.5V56"/><path class="head" d="M250 54L257 54L253.5 60Z"/><path class="arc" d="M56 60V42H170V56"/><path class="head" d="M166.5 54L173.5 54L170 60Z"/>
+<rect class="labelbg" x="147.8" y="15" width="21" height="13"/><text class="label" x="158.3" y="25.5">obj</text>
+<rect class="labelbg" x="101" y="35" width="24" height="13"/><text class="label" x="113" y="45.5">iobj</text>
+<text class="word" x="15" y="77">On</text><text class="wordgloss" x="15" y="91">He</text>
+<text class="word" x="59.5" y="77">učí</text><text class="wordgloss" x="59.5" y="91">teaches</text>
+<text class="word" x="108.5" y="77">mou</text><text class="wordgloss" x="108.5" y="91">my</text>
+<text class="word" x="170" y="77">dceru</text><text class="wordgloss" x="170" y="91">daughter.Acc</text>
+<text class="word" x="253.5" y="77">matematiku</text><text class="wordgloss" x="253.5" y="91">maths.Acc</text>
+<text class="word" x="311" y="77">.</text><text class="wordgloss" x="311" y="91">.</text>
+</svg></figure>
+<p>Predicates in Basque can cross-reference (by morphological agreement on the auxiliary verb) up to three arguments
+in different morphological cases: ergative, absolutive, and dative. The morphological cross-reference is a strong
+indicator that all three are core arguments. Therefore, if all three are present, we have a double-object situation
+and the dative argument will be <code>iobj</code> (while the ergative argument will be <a href="../dep/nsubj.html">nsubj</a> and the absolutive <a href="../dep/obj.html">obj</a>).
+Even if the absolutive argument is omitted for a verb which licenses three arguments, the dative argument is still
+<code>iobj</code>.</p>
+<pre><code class="language-sdparse">(Nik)/Case=Erg (zuri)/Case=Dat liburua/Case=Abs eman dizut . \n (I) (you) book given I-have-you-it .
+nsubj(eman, (Nik))
+iobj(eman, (zuri))
+obj(eman, liburua)
+aux(eman, dizut)
+punct(eman, .-6)
+nsubj(given, (I))
+iobj(given, (you))
+obj(given, book)
+aux(given, I-have-you-it)
+punct(given, .-13)
+</code></pre>
+<pre><code class="language-sdparse">Mariari/Case=Dat eman nion liburua/Case=Abs . \n To-Maria given I-have-her-it book .
+iobj(eman, Mariari)
+obj(eman, liburua)
+aux(eman, nion)
+punct(eman, .-5)
+iobj(given, To-Maria)
+obj(given, book)
+aux(given, I-have-her-it)
+punct(given, .-11)
+</code></pre>
+<pre><code class="language-sdparse">Mariari/Case=Dat eman nion . \n To-Maria given I-have-her-it .
+iobj(eman, Mariari)
+aux(eman, nion)
+punct(eman, .-4)
+iobj(given, To-Maria)
+aux(given, I-have-her-it)
+punct(given, .-9)
+</code></pre>
+<pre><code class="language-sdparse">Liburua/Case=Abs eman nion . \n Book given I-have-her-it .
+obj(eman, Liburua)
+aux(eman, nion)
+punct(eman, .-4)
+obj(given, Book)
+aux(given, I-have-her-it)
+punct(given, .-9)
+</code></pre>
+<p>Nevertheless, Basque has also a class of verbs that license only two core arguments, one ergative and
+one dative. Here the ergative has the A function and the dative the P function (Zúñiga and Fernández 2014),
+meaning that the dative is <a href="../dep/obj.html">obj</a> rather than <code>iobj</code>, as in “The teacher has looked angrily at the students.”</p>
+<pre><code class="language-sdparse">Irakasleak/Case=Erg haserre begiratu die ikasleei/Case=Dat . \n Teacher angrily looked he-has-them to-students .
+nsubj(begiratu, Irakasleak)
+advmod(begiratu, haserre)
+aux(begiratu, die)
+obj(begiratu, ikasleei)
+punct(begiratu, .-6)
+nsubj(looked, Teacher)
+advmod(looked, angrily)
+aux(looked, he-has-them)
+obj(looked, to-students)
+punct(looked, .-13)
+</code></pre>
+<p>Another class of transitive verbs in Basque license one dative and one absolutive argument. Here the
+dative has the A function and the absolutive the P function, meaning that the dative is <a href="../dep/nsubj.html">nsubj</a> and
+the absolutive is <a href="../dep/obj.html">obj</a>, as in “The boy likes the soup very much.”</p>
+<pre><code class="language-sdparse">Zopa/Case=Abs izugarri gustatzen zaio mutilari/Case=Dat . \n Soup greatly pleasing it-is-him to-boy .
+obj(gustatzen, Zopa)
+advmod(gustatzen, izugarri)
+aux(gustatzen, zaio)
+nsubj(gustatzen, mutilari)
+punct(gustatzen, .-6)
+obj(pleasing, Soup)
+advmod(pleasing, greatly)
+aux(pleasing, it-is-him)
+nsubj(pleasing, to-boy)
+punct(pleasing, .-13)
+</code></pre>
+<p>In Tagalog, core arguments are marked by the prepositions <em>ang</em> and <em>ng</em> (or by corresponding inflection
+of personal pronouns), while oblique dependents are typically marked by the preposition <em>sa</em> (sometimes
+glossed as the dative). Giving somebody something is a (mono)transitive predicate.</p>
+<ul>
+<li><em>Nagbigay ang lalaki ng libro sa babae.</em> “The man gave a book to the woman.” (agent voice)</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="382" height="178" viewBox="0 0 382 178" role="img" aria-label="Nagbigay ang lalaki ng libro sa babae .">
+<path class="arc" d="M138 120V102H91.5V116"/><path class="head" d="M88 114L95 114L91.5 120Z"/><path class="arc" d="M24.5 120V82H131V116"/><path class="head" d="M127.5 114L134.5 114L131 120Z"/><path class="arc" d="M222 120V102H176.5V116"/><path class="head" d="M173 114L180 114L176.5 120Z"/><path class="arc" d="M31.5 120V62H215V116"/><path class="head" d="M211.5 114L218.5 114L215 120Z"/><path class="arc" d="M309.5 120V102H260.5V116"/><path class="head" d="M257 114L264 114L260.5 120Z"/><path class="arc" d="M38.5 120V42H302.5V116"/><path class="head" d="M299 114L306 114L302.5 120Z"/><path class="arc" d="M45.5 120V22H358.5V116"/><path class="head" d="M355 114L362 114L358.5 120Z"/><path class="arc" d="M35 16V116"/><path class="head" d="M31.5 114L38.5 114L35 120Z"/>
+<rect class="labelbg" x="100.3" y="95" width="29" height="13"/><text class="label" x="114.8" y="105.5">case</text>
+<rect class="labelbg" x="61.3" y="75" width="33" height="13"/><text class="label" x="77.8" y="85.5">nsubj</text>
+<rect class="labelbg" x="184.8" y="95" width="29" height="13"/><text class="label" x="199.3" y="105.5">case</text>
+<rect class="labelbg" x="112.8" y="55" width="21" height="13"/><text class="label" x="123.3" y="65.5">obj</text>
+<rect class="labelbg" x="270.5" y="95" width="29" height="13"/><text class="label" x="285" y="105.5">case</text>
+<rect class="labelbg" x="160" y="35" width="21" height="13"/><text class="label" x="170.5" y="45.5">obl</text>
+<rect class="labelbg" x="185" y="15" width="34" height="13"/><text class="label" x="202" y="25.5">punct</text>
+<rect class="labelbg" x="22" y="10" width="26" height="13"/><text class="label" x="35" y="20.5">root</text>
+<text class="word" x="35" y="137">Nagbigay</text><text class="tag" x="35" y="151">VERB</text>
+<text class="word" x="91.5" y="137">ang</text><text class="tag" x="91.5" y="151">ADP</text>
+<text class="word" x="134.5" y="137">lalaki</text><text class="tag" x="134.5" y="151">NOUN</text>
+<text class="word" x="176.5" y="137">ng</text><text class="tag" x="176.5" y="151">ADP</text>
+<text class="word" x="218.5" y="137">libro</text><text class="tag" x="218.5" y="151">NOUN</text>
+<text class="word" x="260.5" y="137">sa</text><text class="tag" x="260.5" y="151">ADP</text>
+<text class="word" x="306" y="137">babae</text><text class="tag" x="306" y="151">NOUN</text>
+<text class="word" x="358.5" y="137">.</text><text class="tag" x="358.5" y="151">PUNCT</text>
+<text class="gloss" x="6" y="172">The man gave a book to the woman.</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># text = Nagbigay ang lalaki ng libro sa babae.
+# text_en = The man gave a book to the woman.
+1	Nagbigay	bigay	VERB	_	Aspect=Perf|Mood=Ind|VerbForm=Fin|Voice=Act	0	root	_	Gloss=gave
+2	ang	ang	ADP	_	Case=Nom	3	case	_	Gloss=the
+3	lalaki	lalaki	NOUN	_	_	1	nsubj	_	Gloss=man
+4	ng	ng	ADP	_	Case=Gen	5	case	_	_
+5	libro	libro	NOUN	_	_	1	obj	_	Gloss=book
+6	sa	sa	ADP	_	Case=Dat	7	case	_	Gloss=DIR
+7	babae	babae	NOUN	_	_	1	obl	_	Gloss=woman|SpaceAfter=No
+8	.	.	PUNCT	_	_	1	punct	_	Gloss=.
+
+</code></pre></details>
+<p>However, locative dependents can be topicalized if the verb morphology signals
+the “locative voice”. Then the locative noun phrase switches to nominative,
+it becomes a core argument, while the original two core arguments keep core
+coding, too. Therefore we have a ditransitive clause with three core arguments,
+even for verbs that are not associated with ditransitives in other languages:</p>
+<ul>
+<li><em>Aalisan ng babae ng bigas ang sako para sa bata.</em> “A/the woman will take some rice out of the sack for a/the child.” (locative voice)</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="497" height="198" viewBox="0 0 497 198" role="img" aria-label="Aalisan ng babae ng bigas ang sako para sa bata .">
+<path class="arc" d="M125.5 140V122H76.5V136"/><path class="head" d="M73 134L80 134L76.5 140Z"/><path class="arc" d="M14 140V102H118.5V136"/><path class="head" d="M115 134L122 134L118.5 140Z"/><path class="arc" d="M214 140V122H167.5V136"/><path class="head" d="M164 134L171 134L167.5 140Z"/><path class="arc" d="M21 140V82H207V136"/><path class="head" d="M203.5 134L210.5 134L207 140Z"/><path class="arc" d="M301 140V122H254.5V136"/><path class="head" d="M251 134L258 134L254.5 140Z"/><path class="arc" d="M28 140V62H294V136"/><path class="head" d="M290.5 134L297.5 134L294 140Z"/><path class="arc" d="M424.5 140V102H342.5V136"/><path class="head" d="M339 134L346 134L342.5 140Z"/><path class="arc" d="M431.5 140V122H382.5V136"/><path class="head" d="M379 134L386 134L382.5 140Z"/><path class="arc" d="M35 140V42H417.5V136"/><path class="head" d="M414 134L421 134L417.5 140Z"/><path class="arc" d="M42 140V22H473.5V136"/><path class="head" d="M470 134L477 134L473.5 140Z"/><path class="arc" d="M28 16V136"/><path class="head" d="M24.5 134L31.5 134L28 140Z"/>
+<rect class="labelbg" x="86.5" y="115" width="29" height="13"/><text class="label" x="101" y="125.5">case</text>
+<rect class="labelbg" x="39.3" y="95" width="54" height="13"/><text class="label" x="66.3" y="105.5">iobj:agent</text>
+<rect class="labelbg" x="176.3" y="115" width="29" height="13"/><text class="label" x="190.8" y="125.5">case</text>
+<rect class="labelbg" x="85" y="75" width="58" height="13"/><text class="label" x="114" y="85.5">obj:patient</text>
+<rect class="labelbg" x="263.3" y="115" width="29" height="13"/><text class="label" x="277.8" y="125.5">case</text>
+<rect class="labelbg" x="136" y="55" width="50" height="13"/><text class="label" x="161" y="65.5">nsubj:loc</text>
+<rect class="labelbg" x="369" y="95" width="29" height="13"/><text class="label" x="383.5" y="105.5">case</text>
+<rect class="labelbg" x="392.5" y="115" width="29" height="13"/><text class="label" x="407" y="125.5">case</text>
+<rect class="labelbg" x="215.8" y="35" width="21" height="13"/><text class="label" x="226.3" y="45.5">obl</text>
+<rect class="labelbg" x="240.8" y="15" width="34" height="13"/><text class="label" x="257.8" y="25.5">punct</text>
+<rect class="labelbg" x="15" y="10" width="26" height="13"/><text class="label" x="28" y="20.5">root</text>
+<text class="word" x="28" y="157">Aalisan</text><text class="tag" x="28" y="171">VERB</text>
+<text class="word" x="76.5" y="157">ng</text><text class="tag" x="76.5" y="171">ADP</text>
+<text class="word" x="122" y="157">babae</text><text class="tag" x="122" y="171">NOUN</text>
+<text class="word" x="167.5" y="157">ng</text><text class="tag" x="167.5" y="171">ADP</text>
+<text class="word" x="210.5" y="157">bigas</text><text class="tag" x="210.5" y="171">NOUN</text>
+<text class="word" x="254.5" y="157">ang</text><text class="tag" x="254.5" y="171">ADP</text>
+<text class="word" x="297.5" y="157">sako</text><text class="tag" x="297.5" y="171">NOUN</text>
+<text class="word" x="342.5" y="157">para</text><text class="tag" x="342.5" y="171">ADP</text>
+<text class="word" x="382.5" y="157">sa</text><text class="tag" x="382.5" y="171">ADP</text>
+<text class="word" x="424.5" y="157">bata</text><text class="tag" x="424.5" y="171">NOUN</text>
+<text class="word" x="473.5" y="157">.</text><text class="tag" x="473.5" y="171">PUNCT</text>
+<text class="gloss" x="6" y="192">A/the woman will take some rice out of the sack for a/the child.</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># sent_id = 3.111c/tl
+# text = Aalisan ng babae ng bigas ang sako para sa bata.
+# gloss = FUT-take.out-DP ACT woman OBJ rice PIV sack BEN child
+# text_en = A/the woman will take some rice out of the sack for a/the child.
+# DP = directional pivot; PIV = pivot marker
+1	Aalisan	alis	VERB	_	Aspect=Prog|Mood=Ind|VerbForm=Fin|Voice=Lfoc	0	root	_	Gloss=will-take-out|MSeg=a-alis-an|MGloss=FUT-take.out-DP
+2	ng	ng	ADP	_	Case=Gen	3	case	_	_
+3	babae	babae	NOUN	_	_	1	iobj:agent	_	Gloss=woman
+4	ng	ng	ADP	_	Case=Gen	5	case	_	_
+5	bigas	bigas	NOUN	_	_	1	obj:patient	_	Gloss=rice
+6	ang	ang	ADP	_	Case=Nom	7	case	_	Gloss=the
+7	sako	sako	NOUN	_	_	1	nsubj:loc	_	Gloss=sack
+8	para	para	ADP	_	_	10	case	_	Gloss=for
+9	sa	sa	ADP	_	Case=Dat	10	case	_	Gloss=BEN
+10	bata	bata	NOUN	_	_	1	obl	_	Gloss=child|SpaceAfter=No
+11	.	.	PUNCT	_	_	1	punct	_	Gloss=.
+
+</code></pre></details>
+<p>In Plains Cree (Wolvengrey 2011), transitive verbs cross-reference subjects and animate objects but not
+inanimate objects. With a verb of giving, the theme is typically inanimate while the recipient is
+typically animate. Assuming that <a href="../dep/nsubj.html">nsubj</a> and <a href="../dep/obj.html">obj</a> are reserved for the two core arguments
+cross-referenced by the verb, the theme has to be <code>iobj</code> (if it is a core argument at all; otherwise
+it would have to be <a href="../dep/obl.html">obl</a>; but real oblique nominals in Plains Cree take a locative case affix,
+which is not present here).</p>
+<ul>
+<li><em>Nikī-miyāw anima masinahikan.</em> “I gave him that book.”</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="274" height="138" viewBox="0 0 274 138" role="img" aria-label="Nikī-miyāw anima masinahikan .">
+<path class="arc" d="M183 80V62H107.5V76"/><path class="head" d="M104 74L111 74L107.5 80Z"/><path class="arc" d="M36 80V42H176V76"/><path class="head" d="M172.5 74L179.5 74L176 80Z"/><path class="arc" d="M43 80V22H250.5V76"/><path class="head" d="M247 74L254 74L250.5 80Z"/><path class="arc" d="M39.5 16V76"/><path class="head" d="M36 74L43 74L39.5 80Z"/>
+<rect class="labelbg" x="134.3" y="55" width="22" height="13"/><text class="label" x="145.3" y="65.5">det</text>
+<rect class="labelbg" x="94" y="35" width="24" height="13"/><text class="label" x="106" y="45.5">iobj</text>
+<rect class="labelbg" x="129.8" y="15" width="34" height="13"/><text class="label" x="146.8" y="25.5">punct</text>
+<rect class="labelbg" x="26.5" y="10" width="26" height="13"/><text class="label" x="39.5" y="20.5">root</text>
+<text class="word" x="39.5" y="97">Nikī-miyāw</text><text class="tag" x="39.5" y="111">VERB</text>
+<text class="word" x="107.5" y="97">anima</text><text class="tag" x="107.5" y="111">DET</text>
+<text class="word" x="179.5" y="97">masinahikan</text><text class="tag" x="179.5" y="111">NOUN</text>
+<text class="word" x="250.5" y="97">.</text><text class="tag" x="250.5" y="111">PUNCT</text>
+<text class="gloss" x="6" y="132">I gave him/her that book.</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># text = Nikī-miyāw anima masinahikan.
+# text_en = I gave him/her that book.
+1	Nikī-miyāw	miy	VERB	_	Animacy=Anim|Mood=Ind|Number[high]=Sing|Number[low]=Sing|Person[high]=1|Person[low]=3|Tense=Past|Voice=Dir	0	root	_	Gloss=I-gave-him/her|MSeg=ni-kī-miy-ā-w|MGloss=1-PAST-give.to-DIR-3SG
+2	anima	anima	DET	_	Animacy=Inan|Number=Sing|PronType=Dem	3	det	_	Gloss=that|MGloss=DEM.0's
+3	masinahikan	masinahikan	NOUN	_	Animacy=Inan|Number=Sing	1	iobj	_	Gloss=book|SpaceAfter=No
+4	.	.	PUNCT	_	_	1	punct	_	Gloss=.
+
+</code></pre></details>
+<p>In the above example, the verb stem used is for animate objects, while
+<em>masinahikan</em> “book” is inanimate. That is a proof that the 3rd person singular
+cross-reference on the verb does not refer to the book but to an animate
+recipient that is not overtly represented in the sentence.</p>
+<p>If the language has a prototypical <code>iobj</code> (occurring in a double object construction with <a href="../dep/obj.html">obj</a>),
+then morphosyntactic criteria need to be established for when a sole object is <a href="../dep/obj.html">obj</a> and when it is <code>iobj</code>.[^1]
+Depending on the language, potential reasons to consider a sole object in a clause as an <code>iobj</code> include:</p>
+<ul>
+<li>It has case marking distinct from that of a prototypical <a href="../dep/obj.html">obj</a>, e.g. dative rather than accusative</li>
+<li>Another, more patient-like object may be inserted into the clause without affecting the morphosyntax of the object in question</li>
+<li>The verb licenses the object in combination with a <a href="../dep/ccomp.html">ccomp</a> (the <a href="../dep/ccomp.html">ccomp</a> may be analyzed as taking the place of an <a href="../dep/obj.html">obj</a>)</li>
+</ul>
+<p>For example, in English, the verb <em>teach</em> may occur with <a href="../dep/obj.html">obj</a>, <a href="../dep/iobj.html">iobj</a>, or both:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="369" height="85" viewBox="0 0 369 85" role="img" aria-label="She teaches the students introductory logic .">
+<path class="arc" d="M66.5 60V42H172.5V56"/><path class="head" d="M169 54L176 54L172.5 60Z"/><path class="arc" d="M73.5 60V22H320.5V56"/><path class="head" d="M317 54L324 54L320.5 60Z"/>
+<rect class="labelbg" x="107.5" y="35" width="24" height="13"/><text class="label" x="119.5" y="45.5">iobj</text>
+<rect class="labelbg" x="186.5" y="15" width="21" height="13"/><text class="label" x="197" y="25.5">obj</text>
+<text class="word" x="18" y="77">She</text>
+<text class="word" x="70" y="77">teaches</text>
+<text class="word" x="120" y="77">the</text>
+<text class="word" x="172.5" y="77">students</text>
+<text class="word" x="252.5" y="77">introductory</text>
+<text class="word" x="320.5" y="77">logic</text>
+<text class="word" x="357" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="264" height="65" viewBox="0 0 264 65" role="img" aria-label="She teaches introductory logic .">
+<path class="arc" d="M70 40V22H215.5V36"/><path class="head" d="M212 34L219 34L215.5 40Z"/>
+<rect class="labelbg" x="132.3" y="15" width="21" height="13"/><text class="label" x="142.8" y="25.5">obj</text>
+<text class="word" x="18" y="57">She</text>
+<text class="word" x="70" y="57">teaches</text>
+<text class="word" x="147.5" y="57">introductory</text>
+<text class="word" x="215.5" y="57">logic</text>
+<text class="word" x="252" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="305" height="65" viewBox="0 0 305 65" role="img" aria-label="She teaches the first-year students .">
+<path class="arc" d="M70 40V22H244.5V36"/><path class="head" d="M241 34L248 34L244.5 40Z"/>
+<rect class="labelbg" x="145.3" y="15" width="24" height="13"/><text class="label" x="157.3" y="25.5">iobj</text>
+<text class="word" x="18" y="57">She</text>
+<text class="word" x="70" y="57">teaches</text>
+<text class="word" x="120" y="57">the</text>
+<text class="word" x="174" y="57">first-year</text>
+<text class="word" x="244.5" y="57">students</text>
+<text class="word" x="293" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="481" height="85" viewBox="0 0 481 85" role="img" aria-label="She teaches her students that good writing is important .">
+<path class="arc" d="M66.5 60V42H172.5V56"/><path class="head" d="M169 54L176 54L172.5 60Z"/><path class="arc" d="M73.5 60V22H417.5V56"/><path class="head" d="M414 54L421 54L417.5 60Z"/>
+<rect class="labelbg" x="107.5" y="35" width="24" height="13"/><text class="label" x="119.5" y="45.5">iobj</text>
+<rect class="labelbg" x="226" y="15" width="39" height="13"/><text class="label" x="245.5" y="25.5">ccomp</text>
+<text class="word" x="18" y="77">She</text>
+<text class="word" x="70" y="77">teaches</text>
+<text class="word" x="120" y="77">her</text>
+<text class="word" x="172.5" y="77">students</text>
+<text class="word" x="227" y="77">that</text>
+<text class="word" x="270.5" y="77">good</text>
+<text class="word" x="323" y="77">writing</text>
+<text class="word" x="366" y="77">is</text>
+<text class="word" x="417.5" y="77">important</text>
+<text class="word" x="469" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="348" height="85" viewBox="0 0 348 85" role="img" aria-label="She teaches her students to write well .">
+<path class="arc" d="M66.5 60V42H172.5V56"/><path class="head" d="M169 54L176 54L172.5 60Z"/><path class="arc" d="M73.5 60V22H259V56"/><path class="head" d="M255.5 54L262.5 54L259 60Z"/>
+<rect class="labelbg" x="107.5" y="35" width="24" height="13"/><text class="label" x="119.5" y="45.5">iobj</text>
+<rect class="labelbg" x="147.3" y="15" width="38" height="13"/><text class="label" x="166.3" y="25.5">xcomp</text>
+<text class="word" x="18" y="77">She</text>
+<text class="word" x="70" y="77">teaches</text>
+<text class="word" x="120" y="77">her</text>
+<text class="word" x="172.5" y="77">students</text>
+<text class="word" x="221.5" y="77">to</text>
+<text class="word" x="259" y="77">write</text>
+<text class="word" x="302" y="77">well</text>
+<text class="word" x="336" y="77">.</text>
+</svg></figure>
+<p>However, not all verbs license two objects (or an object plus <a href="../dep/ccomp.html">ccomp</a>), in which case the sole object should be plain <a href="../dep/obj.html">obj</a> even if it has recipient-like semantics:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="408" height="85" viewBox="0 0 408 85" role="img" aria-label="She questions her students about their interests .">
+<path class="arc" d="M72 60V42H183.5V56"/><path class="head" d="M180 54L187 54L183.5 60Z"/><path class="arc" d="M79 60V22H347.5V56"/><path class="head" d="M344 54L351 54L347.5 60Z"/>
+<rect class="labelbg" x="117.3" y="35" width="21" height="13"/><text class="label" x="127.8" y="45.5">obj</text>
+<rect class="labelbg" x="202.8" y="15" width="21" height="13"/><text class="label" x="213.3" y="25.5">obl</text>
+<text class="word" x="18" y="77">She</text>
+<text class="word" x="75.5" y="77">questions</text>
+<text class="word" x="131" y="77">her</text>
+<text class="word" x="183.5" y="77">students</text>
+<text class="word" x="243.5" y="77">about</text>
+<text class="word" x="291" y="77">their</text>
+<text class="word" x="347.5" y="77">interests</text>
+<text class="word" x="396" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="315" height="85" viewBox="0 0 315 85" role="img" aria-label="She helps her students to succeed .">
+<path class="arc" d="M59 60V42H157.5V56"/><path class="head" d="M154 54L161 54L157.5 60Z"/><path class="arc" d="M66 60V22H255V56"/><path class="head" d="M251.5 54L258.5 54L255 60Z"/>
+<rect class="labelbg" x="97.8" y="35" width="21" height="13"/><text class="label" x="108.3" y="45.5">obj</text>
+<rect class="labelbg" x="141.5" y="15" width="38" height="13"/><text class="label" x="160.5" y="25.5">xcomp</text>
+<text class="word" x="18" y="77">She</text>
+<text class="word" x="62.5" y="77">helps</text>
+<text class="word" x="105" y="77">her</text>
+<text class="word" x="157.5" y="77">students</text>
+<text class="word" x="206.5" y="77">to</text>
+<text class="word" x="255" y="77">succeed</text>
+<text class="word" x="303" y="77">.</text>
+</svg></figure>
+<p>[^1]: This is an amended policy as described <a href="https://universaldependencies.org/changes.html#sole-iobj">on the changes page</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Fernando Zúñiga, Beatriz Fernández (draft 26.6.2014): <a href="http://basdisyn.net/pdf/Zuniga%20&amp;%20Fernandez%202014%20Basque%20GRs%20270614.pdf">Grammatical relations in Basque</a></li>
+<li>Arok Elessar Wolvengrey (2011):
+<a href="https://dare.uva.nl/search?identifier=153f3405-f029-4046-8d95-9f2a087b4123">Semantic and pragmatic functions in Plains Cree syntax</a>
+(PhD thesis). Utrecht: LOT. ISBN 978-94-6093-051-5.</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:49 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/iobj.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>list: list</title>
+<meta name="description" content="Another place where list has been used is for a sequence of attributes or descriptive terms used as the title line of a review (such as product or restaurant reviews, etc.):">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>list</code>: list</h1>
+<p>The <code>list</code> relation is used for chains of comparable items. In lists with more than two items, all
+items of the list should modify the first one. If a list is something like a list of paragraphs
+(for example, describing items in a catalogue), then each item will be one or more sentences and
+no list relations appear, as we do not have relations between sentences.
+However, informal and web text often contains passages which are meant to be interpreted as lists
+but are parsed as single sentences. For example, email signatures often contain these structures,
+in the form of contact information: the different contact information items are labeled as <code>list</code>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="353" height="105" viewBox="0 0 353 105" role="img" aria-label="Steve Jones sj@abc.xyz University of Arizona">
+<path class="arc" d="M16.5 80V62H75.5V76"/><path class="head" d="M72 74L79 74L75.5 80Z"/><path class="arc" d="M23.5 80V42H144.5V76"/><path class="head" d="M141 74L148 74L144.5 80Z"/><path class="arc" d="M30.5 80V22H222V76"/><path class="head" d="M218.5 74L225.5 74L222 80Z"/><path class="arc" d="M229 80V42H320.5V76"/><path class="head" d="M317 74L324 74L320.5 80Z"/><path class="arc" d="M327.5 80V62H278.5V76"/><path class="head" d="M275 74L282 74L278.5 80Z"/>
+<rect class="labelbg" x="20" y="55" width="52" height="13"/><text class="label" x="46" y="65.5">flat:name</text>
+<rect class="labelbg" x="73.5" y="35" width="21" height="13"/><text class="label" x="84" y="45.5">list</text>
+<rect class="labelbg" x="115.8" y="15" width="21" height="13"/><text class="label" x="126.3" y="25.5">list</text>
+<rect class="labelbg" x="257.8" y="35" width="34" height="13"/><text class="label" x="274.8" y="45.5">nmod</text>
+<rect class="labelbg" x="288.5" y="55" width="29" height="13"/><text class="label" x="303" y="65.5">case</text>
+<text class="word" x="23.5" y="97">Steve</text>
+<text class="word" x="75.5" y="97">Jones</text>
+<text class="word" x="144.5" y="97">sj@abc.xyz</text>
+<text class="word" x="225.5" y="97">University</text>
+<text class="word" x="278.5" y="97">of</text>
+<text class="word" x="324" y="97">Arizona</text>
+</svg></figure>
+<p>If the fields in the list are explicit and have a key-value structure,
+the key-value pair relations are labeled as <a href="../dep/appos.html">appos</a>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="395" height="105" viewBox="0 0 395 105" role="img" aria-label="Steve Jones Phone: 555-9814 Email: jones@abc.edf">
+<path class="arc" d="M16.5 80V62H75.5V76"/><path class="head" d="M72 74L79 74L75.5 80Z"/><path class="arc" d="M23.5 80V42H128V76"/><path class="head" d="M124.5 74L131.5 74L128 80Z"/><path class="arc" d="M30.5 80V22H261V76"/><path class="head" d="M257.5 74L264.5 74L261 80Z"/><path class="arc" d="M135 80V62H199.5V76"/><path class="head" d="M196 74L203 74L199.5 80Z"/><path class="arc" d="M268 80V62H344V76"/><path class="head" d="M340.5 74L347.5 74L344 80Z"/>
+<rect class="labelbg" x="20" y="55" width="52" height="13"/><text class="label" x="46" y="65.5">flat:name</text>
+<rect class="labelbg" x="65.3" y="35" width="21" height="13"/><text class="label" x="75.8" y="45.5">list</text>
+<rect class="labelbg" x="135.3" y="15" width="21" height="13"/><text class="label" x="145.8" y="25.5">list</text>
+<rect class="labelbg" x="149.3" y="55" width="36" height="13"/><text class="label" x="167.3" y="65.5">appos</text>
+<rect class="labelbg" x="288" y="55" width="36" height="13"/><text class="label" x="306" y="65.5">appos</text>
+<text class="word" x="23.5" y="97">Steve</text>
+<text class="word" x="75.5" y="97">Jones</text>
+<text class="word" x="131.5" y="97">Phone:</text>
+<text class="word" x="199.5" y="97">555-9814</text>
+<text class="word" x="264.5" y="97">Email:</text>
+<text class="word" x="344" y="97">jones@abc.edf</text>
+</svg></figure>
+<p>Another place where <code>list</code> has been used is for a sequence of attributes or descriptive terms used as the title line of a review (such as product or restaurant reviews, etc.):</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="440" height="145" viewBox="0 0 440 145" role="img" aria-label="Long Lines , Silly Rules , Rude Staff , Ok Food">
+<path class="arc" d="M65 120V62H180V116"/><path class="head" d="M176.5 114L183.5 114L180 120Z"/><path class="arc" d="M72 120V42H304V116"/><path class="head" d="M300.5 114L307.5 114L304 120Z"/><path class="arc" d="M79 120V22H411.5V116"/><path class="head" d="M408 114L415 114L411.5 120Z"/><path class="arc" d="M58 120V102H21V116"/><path class="head" d="M17.5 114L24.5 114L21 120Z"/><path class="arc" d="M194 120V102H141.5V116"/><path class="head" d="M138 114L145 114L141.5 120Z"/><path class="arc" d="M318 120V102H264V116"/><path class="head" d="M260.5 114L267.5 114L264 120Z"/><path class="arc" d="M425.5 120V102H378.5V116"/><path class="head" d="M375 114L382 114L378.5 120Z"/><path class="arc" d="M187 120V82H107V116"/><path class="head" d="M103.5 114L110.5 114L107 120Z"/><path class="arc" d="M311 120V82H226V116"/><path class="head" d="M222.5 114L229.5 114L226 120Z"/><path class="arc" d="M418.5 120V82H348V116"/><path class="head" d="M344.5 114L351.5 114L348 120Z"/>
+<rect class="labelbg" x="112" y="55" width="21" height="13"/><text class="label" x="122.5" y="65.5">list</text>
+<rect class="labelbg" x="177.5" y="35" width="21" height="13"/><text class="label" x="188" y="45.5">list</text>
+<rect class="labelbg" x="234.8" y="15" width="21" height="13"/><text class="label" x="245.3" y="25.5">list</text>
+<rect class="labelbg" x="23" y="95" width="33" height="13"/><text class="label" x="39.5" y="105.5">amod</text>
+<rect class="labelbg" x="151.3" y="95" width="33" height="13"/><text class="label" x="167.8" y="105.5">amod</text>
+<rect class="labelbg" x="274.5" y="95" width="33" height="13"/><text class="label" x="291" y="105.5">amod</text>
+<rect class="labelbg" x="385.5" y="95" width="33" height="13"/><text class="label" x="402" y="105.5">amod</text>
+<rect class="labelbg" x="130" y="75" width="34" height="13"/><text class="label" x="147" y="85.5">punct</text>
+<rect class="labelbg" x="251.5" y="75" width="34" height="13"/><text class="label" x="268.5" y="85.5">punct</text>
+<rect class="labelbg" x="366.3" y="75" width="34" height="13"/><text class="label" x="383.3" y="85.5">punct</text>
+<text class="word" x="21" y="137">Long</text>
+<text class="word" x="68.5" y="137">Lines</text>
+<text class="word" x="107" y="137">,</text>
+<text class="word" x="141.5" y="137">Silly</text>
+<text class="word" x="187" y="137">Rules</text>
+<text class="word" x="226" y="137">,</text>
+<text class="word" x="264" y="137">Rude</text>
+<text class="word" x="311" y="137">Staff</text>
+<text class="word" x="348" y="137">,</text>
+<text class="word" x="378.5" y="137">Ok</text>
+<text class="word" x="418.5" y="137">Food</text>
+</svg></figure>
+<p>However, <code>list</code> should not be over-used. If a construction can easily be analyzed using the grammatical relations of standard sentences, typically as a coordinated structure, then it should be analyzed with these more standard relations, even if it is laid out as a list typographically.  In particular, when the list is written as a single sentence, with commas and overt coordination, then it should be analyzed as a coordinated structure.</p>
+<!--
+For list items, the de facto decision taken in [issue 156](https://github.com/UniversalDependencies/docs/issues/156) is that, for enumerated lists, regardless of whether the items are numbered with arabic, roman, or other numerals, or are given letters, we will regard the item contents as the head, and the item enumerator will be a `nummod` of it and given the part of speech `NUM`. Any punctuation with the list item will be a `punct` dependent of the item enumerator. For itemized lists with bullet, dash or similar markers, the current standard is to give the marker a `PUNCT` part of speech and then to give it the dependency relation `punct` to the head of the item content.
+-->
+<p>For list item markers, see <a href="../dep/discourse.html">discourse</a>.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:50 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/list.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

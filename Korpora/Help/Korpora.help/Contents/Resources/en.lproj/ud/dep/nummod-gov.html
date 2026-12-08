@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>nummod:gov: numeric modifier governing the case of the noun</title>
+<meta name="description" content="Czech:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>nummod:gov</code>: numeric modifier governing the case of the noun</h1>
+<p><code>nummod:gov</code> differs from <a href="../dep/nummod.html">nummod</a>
+in that the numeral requires the counted noun to be in its genitive form.
+The whole phrase (numeral + noun) is treated as a singular neuter noun phrase
+and it can fill roles where nominative, accusative or vocative noun phrases are expected.
+This construction occurs in many Slavic languages.</p>
+<p>To increase parallelism across languages (and also across morphological cases within one language),
+the numeral is not annotated as the head of the nominal. However, the <code>nummod:gov</code> label is used
+to preserve the information about case conditions.</p>
+<p>Czech:</p>
+<pre><code class="language-sdparse">Pět mužů hrálo karty . \n Five men played cards .
+nummod:gov(mužů, Pět)
+nsubj(hrálo, mužů)
+obj(hrálo, karty)
+punct(hrálo, .-5)
+nummod:gov(men, Five)
+nsubj(played, men)
+obj(played, cards)
+punct(played, .-11)
+</code></pre>
+<p>See also <a href="../dep/det-numgov.html">det:numgov</a> and <a href="../dep/det-nummod.html">det:nummod</a>.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:01 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/nummod-gov.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

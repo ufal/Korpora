@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>expl:pv: reflexive clitic with an inherently reflexive verb</title>
+<meta name="description" content="With these verbs, the reflexive pronoun is attached as expl:pv instead of obj.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>expl:pv</code>: reflexive clitic with an inherently reflexive verb</h1>
+<p>Reflexive pronouns (see the feature <a href="../feat/Reflex.html">Reflex</a>) usually replace objects of verbs.
+However, some verbs are inherently reflexive (also called pronominal verbs in some grammatical traditions),
+i.e. the verb always occurs with a reflexive prounoun, and the pronoun cannot be replaced
+by a non-reflexive pronoun.</p>
+<p>With these verbs, the reflexive pronoun is attached as <code>expl:pv</code> instead of <a href="../dep/obj.html">obj</a>.</p>
+<p>For example, in Czech:</p>
+<pre><code class="language-sdparse">Martin se bojí zvířat . \n Martin REFLEX fears animals .
+expl:pv(bojí, se)
+expl:pv(fears, REFLEX)
+nsubj(bojí, Martin-1)
+nsubj(fears, Martin-7)
+obl:arg(bojí, zvířat)
+obl:arg(fears, animals)
+punct(bojí, .-5)
+punct(fears, .-11)
+</code></pre>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:45 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/expl-pv.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>nsubj: nominal subject</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>nsubj</code>: nominal subject</h1>
+<p>A nominal subject (<code>nsubj</code>) is a nominal which is the syntactic subject and the proto-agent of a clause.
+That is, it is in the position that passes typical grammatical test for subjecthood, and this argument is the more agentive,
+the do-er, or the proto-agent of the clause. This nominal may be headed by a noun,
+or it may be a pronoun or relative pronoun or, in ellipsis contexts, other things such as an adjective.</p>
+<p><strong>New from v2:</strong> The <code>nsubj</code> relation is also used for the nominal subject of a passive verb or verb group, even
+though the subject is then not typically the proto-agent argument due to valency changing operations. For languages
+that have a grammaticalized passive transformation, it is strongly recommended to use the subtype <a href="../dep/nsubj-pass.html">nsubj:pass</a> in
+such cases. If the subject is of a copular clause whose predicate is itself a clause, <a href="../dep/nsubj-outer.html">nsubj:outer</a> may be used.</p>
+<p>The governor of the <code>nsubj</code> relation might not always be a verb: when
+the verb is a copular verb, the root of the clause is the complement
+of the copular verb, which can be an adjective or noun, including a noun marked by a preposition,
+as in the examples below.</p>
+<p>The <code>nsubj</code> role is only applied to semantic arguments of a predicate.
+When there is an empty argument in a grammatical subject position (sometimes called a pleonastic or expletive),
+it is labeled as <a href="../dep/expl.html">expl</a>. If there is then a displaced subject
+in the clause, as in the English existential <em>there</em> construction, it will be labeled as <code>nsubj</code>.)</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="169" height="65" viewBox="0 0 169 65" role="img" aria-label="Clinton defeated Dole">
+<path class="arc" d="M92 40V22H27.5V36"/><path class="head" d="M24 34L31 34L27.5 40Z"/>
+<rect class="labelbg" x="43.3" y="15" width="33" height="13"/><text class="label" x="59.8" y="25.5">nsubj</text>
+<text class="word" x="27.5" y="57">Clinton</text>
+<text class="word" x="92" y="57">defeated</text>
+<text class="word" x="149" y="57">Dole</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="240" height="65" viewBox="0 0 240 65" role="img" aria-label="Dole was defeated by Clinton">
+<path class="arc" d="M117 40V22H20V36"/><path class="head" d="M16.5 34L23.5 34L20 40Z"/>
+<rect class="labelbg" x="39.5" y="15" width="58" height="13"/><text class="label" x="68.5" y="25.5">nsubj:pass</text>
+<text class="word" x="20" y="57">Dole</text>
+<text class="word" x="62" y="57">was</text>
+<text class="word" x="117" y="57">defeated</text>
+<text class="word" x="167.5" y="57">by</text>
+<text class="word" x="212.5" y="57">Clinton</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="164" height="65" viewBox="0 0 164 65" role="img" aria-label="The car is red .">
+<path class="arc" d="M120 40V22H56V36"/><path class="head" d="M52.5 34L59.5 34L56 40Z"/>
+<rect class="labelbg" x="71.5" y="15" width="33" height="13"/><text class="label" x="88" y="25.5">nsubj</text>
+<text class="word" x="18" y="57">The</text>
+<text class="word" x="56" y="57">car</text>
+<text class="word" x="88" y="57">is</text>
+<text class="word" x="120" y="57">red</text>
+<text class="word" x="152" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="217" height="65" viewBox="0 0 217 65" role="img" aria-label="Sue is a true patriot .">
+<path class="arc" d="M163 40V22H18V36"/><path class="head" d="M14.5 34L21.5 34L18 40Z"/>
+<rect class="labelbg" x="74" y="15" width="33" height="13"/><text class="label" x="90.5" y="25.5">nsubj</text>
+<text class="word" x="18" y="57">Sue</text>
+<text class="word" x="52" y="57">is</text>
+<text class="word" x="80" y="57">a</text>
+<text class="word" x="114.5" y="57">true</text>
+<text class="word" x="163" y="57">patriot</text>
+<text class="word" x="205" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="204" height="65" viewBox="0 0 204 65" role="img" aria-label="We are in the barn .">
+<path class="arc" d="M156 40V22H16V36"/><path class="head" d="M12.5 34L19.5 34L16 40Z"/>
+<rect class="labelbg" x="69.5" y="15" width="33" height="13"/><text class="label" x="86" y="25.5">nsubj</text>
+<text class="word" x="16" y="57">We</text>
+<text class="word" x="52" y="57">are</text>
+<text class="word" x="84" y="57">in</text>
+<text class="word" x="116" y="57">the</text>
+<text class="word" x="156" y="57">barn</text>
+<text class="word" x="192" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="198" height="65" viewBox="0 0 198 65" role="img" aria-label="Agatha is in trouble .">
+<path class="arc" d="M142.5 40V22H27.5V36"/><path class="head" d="M24 34L31 34L27.5 40Z"/>
+<rect class="labelbg" x="68.5" y="15" width="33" height="13"/><text class="label" x="85" y="25.5">nsubj</text>
+<text class="word" x="27.5" y="57">Agatha</text>
+<text class="word" x="71" y="57">is</text>
+<text class="word" x="99" y="57">in</text>
+<text class="word" x="142.5" y="57">trouble</text>
+<text class="word" x="186" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="295" height="65" viewBox="0 0 295 65" role="img" aria-label="There is a ghost in the room .">
+<path class="arc" d="M60.5 40V22H24V36"/><path class="head" d="M20.5 34L27.5 34L24 40Z"/><path class="arc" d="M67.5 40V22H131.5V36"/><path class="head" d="M128 34L135 34L131.5 40Z"/>
+<rect class="labelbg" x="29.3" y="15" width="26" height="13"/><text class="label" x="42.3" y="25.5">expl</text>
+<rect class="labelbg" x="83" y="15" width="33" height="13"/><text class="label" x="99.5" y="25.5">nsubj</text>
+<text class="word" x="24" y="57">There</text>
+<text class="word" x="64" y="57">is</text>
+<text class="word" x="92" y="57">a</text>
+<text class="word" x="131.5" y="57">ghost</text>
+<text class="word" x="171" y="57">in</text>
+<text class="word" x="203" y="57">the</text>
+<text class="word" x="245" y="57">room</text>
+<text class="word" x="283" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="451" height="85" viewBox="0 0 451 85" role="img" aria-label="These links present the many viewpoints that existed .">
+<path class="arc" d="M284.5 60V22H391.5V56"/><path class="head" d="M388 54L395 54L391.5 60Z"/><path class="arc" d="M398.5 60V42H345V56"/><path class="head" d="M341.5 54L348.5 54L345 60Z"/>
+<rect class="labelbg" x="316" y="15" width="44" height="13"/><text class="label" x="338" y="25.5">acl:relcl</text>
+<rect class="labelbg" x="355.3" y="35" width="33" height="13"/><text class="label" x="371.8" y="45.5">nsubj</text>
+<text class="word" x="25" y="77">These</text>
+<text class="word" x="74" y="77">links</text>
+<text class="word" x="127.5" y="77">present</text>
+<text class="word" x="177" y="77">the</text>
+<text class="word" x="219.5" y="77">many</text>
+<text class="word" x="284.5" y="77">viewpoints</text>
+<text class="word" x="345" y="77">that</text>
+<text class="word" x="395" y="77">existed</text>
+<text class="word" x="439" y="77">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:57 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/nsubj.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

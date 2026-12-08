@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Deixis: relative location encoded in demonstratives</title>
+<meta name="description" content="The entity is close to the reference point (e.g., to the speaker).">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Deixis</code>: relative location encoded in demonstratives</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Abv">Abv</a></td>
+  <td><a href="#Bel">Bel</a></td>
+  <td><a href="#Even">Even</a></td>
+  <td><a href="#Med">Med</a></td>
+  <td><a href="#Nvis">Nvis</a></td>
+  <td><a href="#Prox">Prox</a></td>
+  <td><a href="#Remt">Remt</a></td>
+</tr>
+</table>
+<!-- https://github.com/UniversalDependencies/docs/issues/592 -->
+<!-- see also Unimorph -->
+<p>Deixis is typically a feature of demonstrative <a href="../pos/PRON.html">pronouns</a>, <a href="../pos/DET.html">determiners</a>, and <a href="../pos/ADV.html">adverbs</a>.
+Its value classifies the location of the referred entity with respect to the location
+of the speaker or of the hearer. The common distinction is distance (proximate vs.
+remote entities); in some languages, elevation is distinguished as well (e.g., the
+entity is located higher or lower than the speaker).</p>
+<p>If it is necessary to distinguish the person whose location is the reference point (speaker or hearer),
+the feature <a href="../feat/DeixisRef.html">DeixisRef</a> can be used in addition to <code>Deixis</code>. See also the Wolof examples below.
+<code>DeixisRef</code> is not needed if all deictic expressions in the language are relative to the same person
+(probably the speaker).</p>
+<h3 id="prox-proximate"><a name="Prox"><code>Prox</code></a>: proximate</h3>
+<p>The entity is close to the reference point (e.g., to the speaker).</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[en] <em><b>this</b> dog</em></li>
+<li>[en] <em><b>here</b></em></li>
+<li>[es] <em><b>aquí</b></em> “here”</li>
+<li>[eu] <em><b>hau</b></em> “he/she (nearby)”</li>
+<li>[wo] <em>xaj <b>bii</b></em> “this dog” (close to me, wherever you may be) <code>Deixis=Prox|DeixisRef=1</code></li>
+<li>[wo] <em>xaj <b>boobu</b></em> “that dog / the dog in question” (close to you, far from me) <code>Deixis=Prox|DeixisRef=2</code></li>
+<li>[kha] <em><b>u-ne</b></em> “he (near)”</li>
+</ul>
+<h3 id="med-medial"><a name="Med"><code>Med</code></a>: medial</h3>
+<p>The entity is neither close nor far away from the reference point (e.g., from the speaker).</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[es] <em><b>ahí</b></em> “there”</li>
+<li>[eu] <em><b>hori</b></em> “he/she (not close)”</li>
+<li>[wo] <em>xaj <b>boobale</b></em> “that dog” (far away from both of us, but closer to you than to me) <code>Deixis=Med|DeixisRef=2</code></li>
+<li>[kha] <em><b>u-to</b></em> “he (not near, not far)”</li>
+</ul>
+<h3 id="remt-remote-distal"><a name="Remt"><code>Remt</code></a>: remote, distal</h3>
+<p>The entity is far away from the reference point (e.g., from the speaker).</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[en] <em><b>that</b> dog</em></li>
+<li>[en] <em><b>there</b></em></li>
+<li>[es] <em><b>allí</b></em> “there”</li>
+<li>[eu] <em><b>hura</b></em> “he/she (over there, yonder)”</li>
+<li>[wo] <em>xaj <b>bale</b></em> “that dog” (far away from me, wherever you may be) <code>Deixis=Remt|DeixisRef=1</code></li>
+<li>[kha] <em><b>u-tay</b></em> “he (far away, visible)”</li>
+</ul>
+<h3 id="nvis-not-visible"><a name="Nvis"><code>Nvis</code></a>: not visible</h3>
+<p>The entity is remote and not visible. In Khasi, where this distinction is made, the <code>Remt</code> value
+can be used to annotate “remote but visible”.</p>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[kha] <em><b>u-to</b></em> “he (far away, not visible)”</li>
+</ul>
+<h3 id="abv-above-the-reference-point"><a name="Abv"><code>Abv</code></a>: above the reference point</h3>
+<p>Occurs e.g. in Aghul [agx], Lak [lbe], and Khasi [kha]. The entity is both remote from the speaker and above them.</p>
+<h4 id="examples-4">Examples</h4>
+<ul>
+<li>[agx] <em>te</em> “that” (remote, elevation-neutral)</li>
+<li>[agx] <em><b>le</b></em> “that (above)”</li>
+<li>[lbe] <em><b>k'a</b></em> “that (above speaker)”</li>
+<li>[kha] <em><b>u-tey</b></em> “he (above)”</li>
+</ul>
+<h3 id="even-at-the-same-level-as-the-reference-point"><a name="Even"><code>Even</code></a>: at the same level as the reference point</h3>
+<p>Occurs e.g. in Lak [lbe]. The entity is both remote and at the same level as the speaker.</p>
+<h4 id="examples-5">Examples</h4>
+<ul>
+<li>[lbe] <em>ga</em> “that” (Elevation neutral in current usage. In older usage, this pronoun pointed below the reference point.)</li>
+<li>[lbe] <em><b>ta</b></em> “that (same level)” (In older usage, <em>ta</em> was the pronoun unmarked for elevation, but in current usage it denotes the same level as the reference point.)</li>
+</ul>
+<h3 id="bel-below-the-reference-point"><a name="Bel"><code>Bel</code></a>: below the reference point</h3>
+<p>Occurs e.g. in Aghul [agx] and Khasi [kha]. The entity is both remote from the speaker and below them.</p>
+<h4 id="examples-6">Examples</h4>
+<ul>
+<li>[agx] <em>te</em> “that” (remote, elevation-neutral)</li>
+<li>[agx] <em><b>ge</b></em> “that (below)”</li>
+<li>[kha] <em><b>u-thie</b></em> “he (below)”</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:39 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Deixis.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

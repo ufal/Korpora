@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>cc: coordinating conjunction</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>cc</code>: coordinating conjunction</h1>
+<!--For more on coordination, see the [conj]() relation.-->
+<p>A <code>cc</code> is the relation between a conjunct and
+an associated <a href="../pos/CCONJ.html">coordinating conjunction</a>.</p>
+<!--(Note: different dependency grammars have different treatments of coordination.
+We take the first conjunct as the head of the coordination.)-->
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="191" height="85" viewBox="0 0 191 85" role="img" aria-label="Bill is big and honest">
+<path class="arc" d="M78.5 60V22H160.5V56"/><path class="head" d="M157 54L164 54L160.5 60Z"/><path class="arc" d="M167.5 60V42H115.5V56"/><path class="head" d="M112 54L119 54L115.5 60Z"/>
+<rect class="labelbg" x="106" y="15" width="27" height="13"/><text class="label" x="119.5" y="25.5">conj</text>
+<rect class="labelbg" x="132.5" y="35" width="18" height="13"/><text class="label" x="141.5" y="45.5">cc</text>
+<text class="word" x="15.5" y="77">Bill</text>
+<text class="word" x="47" y="77">is</text>
+<text class="word" x="78.5" y="77">big</text>
+<text class="word" x="115.5" y="77">and</text>
+<text class="word" x="164" y="77">honest</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="468" height="125" viewBox="0 0 468 125" role="img" aria-label="We have apples , pears , oranges , and bananas .">
+<path class="arc" d="M56.5 100V82H97V96"/><path class="head" d="M93.5 94L100.5 94L97 100Z"/><path class="arc" d="M104 100V62H185.5V96"/><path class="head" d="M182 94L189 94L185.5 100Z"/><path class="arc" d="M111 100V42H271.5V96"/><path class="head" d="M268 94L275 94L271.5 100Z"/><path class="arc" d="M118 100V22H401.5V96"/><path class="head" d="M398 94L405 94L401.5 100Z"/><path class="arc" d="M415.5 100V82H355.5V96"/><path class="head" d="M352 94L359 94L355.5 100Z"/><path class="arc" d="M192.5 100V82H150V96"/><path class="head" d="M146.5 94L153.5 94L150 100Z"/><path class="arc" d="M278.5 100V82H228V96"/><path class="head" d="M224.5 94L231.5 94L228 100Z"/><path class="arc" d="M408.5 100V62H322V96"/><path class="head" d="M318.5 94L325.5 94L322 100Z"/>
+<rect class="labelbg" x="66.3" y="75" width="21" height="13"/><text class="label" x="76.8" y="85.5">obj</text>
+<rect class="labelbg" x="131.3" y="55" width="27" height="13"/><text class="label" x="144.8" y="65.5">conj</text>
+<rect class="labelbg" x="177.8" y="35" width="27" height="13"/><text class="label" x="191.3" y="45.5">conj</text>
+<rect class="labelbg" x="246.3" y="15" width="27" height="13"/><text class="label" x="259.8" y="25.5">conj</text>
+<rect class="labelbg" x="376.5" y="75" width="18" height="13"/><text class="label" x="385.5" y="85.5">cc</text>
+<rect class="labelbg" x="154.3" y="75" width="34" height="13"/><text class="label" x="171.3" y="85.5">punct</text>
+<rect class="labelbg" x="236.3" y="75" width="34" height="13"/><text class="label" x="253.3" y="85.5">punct</text>
+<rect class="labelbg" x="348.3" y="55" width="34" height="13"/><text class="label" x="365.3" y="65.5">punct</text>
+<text class="word" x="16" y="117">We</text>
+<text class="word" x="56.5" y="117">have</text>
+<text class="word" x="107.5" y="117">apples</text>
+<text class="word" x="150" y="117">,</text>
+<text class="word" x="189" y="117">pears</text>
+<text class="word" x="228" y="117">,</text>
+<text class="word" x="275" y="117">oranges</text>
+<text class="word" x="322" y="117">,</text>
+<text class="word" x="355.5" y="117">and</text>
+<text class="word" x="408.5" y="117">bananas</text>
+<text class="word" x="456" y="117">.</text>
+</svg></figure>
+<p>A coordinating conjunction may also appear at the beginning of a
+sentence. This is also attached as <code>cc</code>, even though the sentence lacks
+multiple conjuncts joined with a <a href="../dep/conj.html">conj</a> relation.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="179" height="65" viewBox="0 0 179 65" role="img" aria-label="And then we left .">
+<path class="arc" d="M135 40V22H18.5V36"/><path class="head" d="M15 34L22 34L18.5 40Z"/>
+<rect class="labelbg" x="67.8" y="15" width="18" height="13"/><text class="label" x="76.8" y="25.5">cc</text>
+<text class="word" x="18.5" y="57">And</text>
+<text class="word" x="61" y="57">then</text>
+<text class="word" x="100" y="57">we</text>
+<text class="word" x="135" y="57">left</text>
+<text class="word" x="167" y="57">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:26 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/cc.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>ccomp: clausal complement</title>
+<meta name="description" content="Adjectives may also license ccomp:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>ccomp</code>: clausal complement</h1>
+<p>A clausal complement of a verb or adjective is a dependent clause
+which is a core argument. That is, it functions like an object of the verb, or
+adjective.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="264" height="85" viewBox="0 0 264 85" role="img" aria-label="He says that you like to swim">
+<path class="arc" d="M53 60V22H168V56"/><path class="head" d="M164.5 54L171.5 54L168 60Z"/><path class="arc" d="M175 60V42H95V56"/><path class="head" d="M91.5 54L98.5 54L95 60Z"/>
+<rect class="labelbg" x="91" y="15" width="39" height="13"/><text class="label" x="110.5" y="25.5">ccomp</text>
+<rect class="labelbg" x="120" y="35" width="30" height="13"/><text class="label" x="135" y="45.5">mark</text>
+<text class="word" x="14.5" y="77">He</text>
+<text class="word" x="53" y="77">says</text>
+<text class="word" x="95" y="77">that</text>
+<text class="word" x="134" y="77">you</text>
+<text class="word" x="171.5" y="77">like</text>
+<text class="word" x="204.5" y="77">to</text>
+<text class="word" x="242.5" y="77">swim</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="224" height="65" viewBox="0 0 224 65" role="img" aria-label="He says you like to swim">
+<path class="arc" d="M53 40V22H131.5V36"/><path class="head" d="M128 34L135 34L131.5 40Z"/>
+<rect class="labelbg" x="72.8" y="15" width="39" height="13"/><text class="label" x="92.3" y="25.5">ccomp</text>
+<text class="word" x="14.5" y="57">He</text>
+<text class="word" x="53" y="57">says</text>
+<text class="word" x="94" y="57">you</text>
+<text class="word" x="131.5" y="57">like</text>
+<text class="word" x="164.5" y="57">to</text>
+<text class="word" x="202.5" y="57">swim</text>
+</svg></figure>
+<p>Such clausal complements may be finite or nonfinite. However, if the
+subject of the clausal complement is controlled (that is, must be the same
+as the higher subject or object, with no other possible interpretation)
+the appropriate relation is <a href="../dep/xcomp.html">xcomp</a>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="258" height="85" viewBox="0 0 258 85" role="img" aria-label="The boss said to start digging">
+<path class="arc" d="M103.5 60V22H172V56"/><path class="head" d="M168.5 54L175.5 54L172 60Z"/><path class="arc" d="M179 60V42H138.5V56"/><path class="head" d="M135 54L142 54L138.5 60Z"/>
+<rect class="labelbg" x="118.3" y="15" width="39" height="13"/><text class="label" x="137.8" y="25.5">ccomp</text>
+<rect class="labelbg" x="143.8" y="35" width="30" height="13"/><text class="label" x="158.8" y="45.5">mark</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="60.5" y="77">boss</text>
+<text class="word" x="103.5" y="77">said</text>
+<text class="word" x="138.5" y="77">to</text>
+<text class="word" x="175.5" y="77">start</text>
+<text class="word" x="229" y="77">digging</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="154" height="65" viewBox="0 0 154 65" role="img" aria-label="We started digging">
+<path class="arc" d="M64 40V22H125V36"/><path class="head" d="M121.5 34L128.5 34L125 40Z"/>
+<rect class="labelbg" x="75.5" y="15" width="38" height="13"/><text class="label" x="94.5" y="25.5">xcomp</text>
+<text class="word" x="16" y="57">We</text>
+<text class="word" x="64" y="57">started</text>
+<text class="word" x="125" y="57">digging</text>
+</svg></figure>
+<p>The key difference here is that, while it is possible to interpret the first
+sentence to mean that the boss will not be doing any digging, in the second
+sentence it is clear that the subject of <strong>digging</strong> can only be <strong>we</strong>. This is
+what distinguishes <code>ccomp</code> and <code>xcomp</code>.</p>
+<p>Adjectives may also license <code>ccomp</code>:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="308" height="79" viewBox="0 0 308 79" role="img" aria-label="I was afraid that this would happen">
+<path class="arc" d="M91.5 40V22H279V36"/><path class="head" d="M275.5 34L282.5 34L279 40Z"/>
+<rect class="labelbg" x="165.8" y="15" width="39" height="13"/><text class="label" x="185.3" y="25.5">ccomp</text>
+<text class="word" x="12" y="57">I</text>
+<text class="word" x="46" y="57">was</text>
+<text class="word" x="91.5" y="57">afraid</text><text class="tag" x="91.5" y="71">ADJ</text>
+<text class="word" x="137" y="57">that</text>
+<text class="word" x="176.5" y="57">this</text>
+<text class="word" x="222" y="57">would</text>
+<text class="word" x="279" y="57">happen</text>
+</svg></figure>
+<h3 id="reported-speech">Reported Speech</h3>
+<p>With a speech verb like <em>say</em>, the content of reported speech is considered to be part of the verb's valency. It therefore attaches as <a href="../dep/ccomp.html">ccomp</a>—not only when integrated within the clause as an indirect quotation (<em>said that...</em>), but also when set off as a direct quotation, even with inverted order:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="350" height="65" viewBox="0 0 350 65" role="img" aria-label="He said that he knew the muffin man .">
+<path class="arc" d="M51.5 40V22H167V36"/><path class="head" d="M163.5 34L170.5 34L167 40Z"/>
+<rect class="labelbg" x="89.8" y="15" width="39" height="13"/><text class="label" x="109.3" y="25.5">ccomp</text>
+<text class="word" x="14.5" y="57">He</text>
+<text class="word" x="51.5" y="57">said</text>
+<text class="word" x="92" y="57">that</text>
+<text class="word" x="127.5" y="57">he</text>
+<text class="word" x="167" y="57">knew</text>
+<text class="word" x="209" y="57">the</text>
+<text class="word" x="254.5" y="57">muffin</text>
+<text class="word" x="303" y="57">man</text>
+<text class="word" x="338" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="440" height="65" viewBox="0 0 440 65" role="img" aria-label="I asked : &quot; Do you know the muffin man ? &quot;">
+<path class="arc" d="M52 40V22H229V36"/><path class="head" d="M225.5 34L232.5 34L229 40Z"/>
+<rect class="labelbg" x="121" y="15" width="39" height="13"/><text class="label" x="140.5" y="25.5">ccomp</text>
+<text class="word" x="12" y="57">I</text>
+<text class="word" x="52" y="57">asked</text>
+<text class="word" x="92" y="57">:</text>
+<text class="word" x="120" y="57">&quot;</text>
+<text class="word" x="150.5" y="57">Do</text>
+<text class="word" x="186" y="57">you</text>
+<text class="word" x="229" y="57">know</text>
+<text class="word" x="271" y="57">the</text>
+<text class="word" x="316.5" y="57">muffin</text>
+<text class="word" x="365" y="57">man</text>
+<text class="word" x="400" y="57">?</text>
+<text class="word" x="428" y="57">&quot;</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="440" height="65" viewBox="0 0 440 65" role="img" aria-label="&quot; Do you know the muffin man ? &quot; I asked .">
+<path class="arc" d="M388 40V22H121V36"/><path class="head" d="M117.5 34L124.5 34L121 40Z"/>
+<rect class="labelbg" x="235" y="15" width="39" height="13"/><text class="label" x="254.5" y="25.5">ccomp</text>
+<text class="word" x="12" y="57">&quot;</text>
+<text class="word" x="42.5" y="57">Do</text>
+<text class="word" x="78" y="57">you</text>
+<text class="word" x="121" y="57">know</text>
+<text class="word" x="163" y="57">the</text>
+<text class="word" x="208.5" y="57">muffin</text>
+<text class="word" x="257" y="57">man</text>
+<text class="word" x="292" y="57">?</text>
+<text class="word" x="320" y="57">&quot;</text>
+<text class="word" x="348" y="57">I</text>
+<text class="word" x="388" y="57">asked</text>
+<text class="word" x="428" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="1099" height="65" viewBox="0 0 1099 65" role="img" aria-label="&quot; I had hoped to remain anonymous , &quot; said the muffin man , who was tracked down Sunday at his home on Drury Lane .">
+<path class="arc" d="M394 40V22H120.5V36"/><path class="head" d="M117 34L124 34L120.5 40Z"/><path class="arc" d="M401 40V22H530V36"/><path class="head" d="M526.5 34L533.5 34L530 40Z"/>
+<rect class="labelbg" x="237.8" y="15" width="39" height="13"/><text class="label" x="257.3" y="25.5">ccomp</text>
+<rect class="labelbg" x="449" y="15" width="33" height="13"/><text class="label" x="465.5" y="25.5">nsubj</text>
+<text class="word" x="12" y="57">&quot;</text>
+<text class="word" x="40" y="57">I</text>
+<text class="word" x="73.5" y="57">had</text>
+<text class="word" x="120.5" y="57">hoped</text>
+<text class="word" x="162.5" y="57">to</text>
+<text class="word" x="206" y="57">remain</text>
+<text class="word" x="278" y="57">anonymous</text>
+<text class="word" x="335" y="57">,</text>
+<text class="word" x="363" y="57">&quot;</text>
+<text class="word" x="397.5" y="57">said</text>
+<text class="word" x="436" y="57">the</text>
+<text class="word" x="481.5" y="57">muffin</text>
+<text class="word" x="530" y="57">man</text>
+<text class="word" x="565" y="57">,</text>
+<text class="word" x="600" y="57">who</text>
+<text class="word" x="641" y="57">was</text>
+<text class="word" x="692" y="57">tracked</text>
+<text class="word" x="747.5" y="57">down</text>
+<text class="word" x="802.5" y="57">Sunday</text>
+<text class="word" x="847" y="57">at</text>
+<text class="word" x="878" y="57">his</text>
+<text class="word" x="920" y="57">home</text>
+<text class="word" x="961" y="57">on</text>
+<text class="word" x="1002" y="57">Drury</text>
+<text class="word" x="1050" y="57">Lane</text>
+<text class="word" x="1087" y="57">.</text>
+</svg></figure>
+<p>Quoted content is considered to be <a href="../dep/ccomp.html">ccomp</a> even if it is a sentence fragment:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="328" height="79" viewBox="0 0 328 79" role="img" aria-label="&quot; Three muffins , &quot; he answered .">
+<path class="arc" d="M105.5 40V22H52V36"/><path class="head" d="M48.5 34L55.5 34L52 40Z"/><path class="arc" d="M264.5 40V22H112.5V36"/><path class="head" d="M109 34L116 34L112.5 40Z"/>
+<rect class="labelbg" x="54.8" y="15" width="48" height="13"/><text class="label" x="78.8" y="25.5">nummod</text>
+<rect class="labelbg" x="169" y="15" width="39" height="13"/><text class="label" x="188.5" y="25.5">ccomp</text>
+<text class="word" x="12" y="57">&quot;</text>
+<text class="word" x="52" y="57">Three</text><text class="tag" x="52" y="71">NUM</text>
+<text class="word" x="109" y="57">muffins</text><text class="tag" x="109" y="71">NOUN</text>
+<text class="word" x="154" y="57">,</text>
+<text class="word" x="182" y="57">&quot;</text>
+<text class="word" x="211.5" y="57">he</text>
+<text class="word" x="264.5" y="57">answered</text>
+<text class="word" x="316" y="57">.</text>
+</svg></figure>
+<p>If the speech verb interrupts the reported speech content, <a href="../dep/parataxis.html">parataxis</a> is used instead. The speech verb attaches to the root of the reported speech (<em>all</em> in the following example):</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="643" height="85" viewBox="0 0 643 85" role="img" aria-label="&quot; Three muffins , &quot; he answered , &quot; are all that I need today . &quot;">
+<path class="arc" d="M412.5 60V42H264.5V56"/><path class="head" d="M261 54L268 54L264.5 60Z"/><path class="arc" d="M405.5 60V22H109V56"/><path class="head" d="M105.5 54L112.5 54L109 60Z"/>
+<rect class="labelbg" x="313" y="35" width="51" height="13"/><text class="label" x="338.5" y="45.5">parataxis</text>
+<rect class="labelbg" x="240.8" y="15" width="33" height="13"/><text class="label" x="257.3" y="25.5">nsubj</text>
+<text class="word" x="12" y="77">&quot;</text>
+<text class="word" x="52" y="77">Three</text>
+<text class="word" x="109" y="77">muffins</text>
+<text class="word" x="154" y="77">,</text>
+<text class="word" x="182" y="77">&quot;</text>
+<text class="word" x="211.5" y="77">he</text>
+<text class="word" x="264.5" y="77">answered</text>
+<text class="word" x="316" y="77">,</text>
+<text class="word" x="344" y="77">&quot;</text>
+<text class="word" x="376" y="77">are</text>
+<text class="word" x="409" y="77">all</text>
+<text class="word" x="444" y="77">that</text>
+<text class="word" x="478" y="77">I</text>
+<text class="word" x="515.5" y="77">need</text>
+<text class="word" x="564" y="77">today</text>
+<text class="word" x="603" y="77">.</text>
+<text class="word" x="631" y="77">&quot;</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="815" height="85" viewBox="0 0 815 85" role="img" aria-label="Weapons of mass destruction , the report explained , are designed to target civilian populations .">
+<path class="arc" d="M529.5 60V42H389V56"/><path class="head" d="M385.5 54L392.5 54L389 60Z"/><path class="arc" d="M522.5 60V22H34.5V56"/><path class="head" d="M31 54L38 54L34.5 60Z"/>
+<rect class="labelbg" x="433.8" y="35" width="51" height="13"/><text class="label" x="459.3" y="45.5">parataxis</text>
+<rect class="labelbg" x="249.5" y="15" width="58" height="13"/><text class="label" x="278.5" y="25.5">nsubj:pass</text>
+<text class="word" x="34.5" y="77">Weapons</text>
+<text class="word" x="85.5" y="77">of</text>
+<text class="word" x="124" y="77">mass</text>
+<text class="word" x="191" y="77">destruction</text>
+<text class="word" x="248" y="77">,</text>
+<text class="word" x="280" y="77">the</text>
+<text class="word" x="325" y="77">report</text>
+<text class="word" x="389" y="77">explained</text>
+<text class="word" x="440" y="77">,</text>
+<text class="word" x="472" y="77">are</text>
+<text class="word" x="526" y="77">designed</text>
+<text class="word" x="576.5" y="77">to</text>
+<text class="word" x="617.5" y="77">target</text>
+<text class="word" x="673" y="77">civilian</text>
+<text class="word" x="745.5" y="77">populations</text>
+<text class="word" x="803" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="1022" height="105" viewBox="0 0 1022 105" role="img" aria-label="the impact that the group 's practices , law enforcement officials say , are having on the most vulnerable within the sect">
+<path class="arc" d="M63 80V22H664V76"/><path class="head" d="M660.5 74L667.5 74L664 80Z"/><path class="arc" d="M671 80V42H284.5V76"/><path class="head" d="M281 74L288 74L284.5 80Z"/><path class="arc" d="M678 80V62H560.5V76"/><path class="head" d="M557 74L564 74L560.5 80Z"/>
+<rect class="labelbg" x="341.5" y="15" width="44" height="13"/><text class="label" x="363.5" y="25.5">acl:relcl</text>
+<rect class="labelbg" x="461.3" y="35" width="33" height="13"/><text class="label" x="477.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="593.8" y="55" width="51" height="13"/><text class="label" x="619.3" y="65.5">parataxis</text>
+<text class="word" x="16" y="97">the</text>
+<text class="word" x="63" y="97">impact</text>
+<text class="word" x="112" y="97">that</text>
+<text class="word" x="150" y="97">the</text>
+<text class="word" x="194" y="97">group</text>
+<text class="word" x="234" y="97">'s</text>
+<text class="word" x="284.5" y="97">practices</text>
+<text class="word" x="335" y="97">,</text>
+<text class="word" x="367" y="97">law</text>
+<text class="word" x="431.5" y="97">enforcement</text>
+<text class="word" x="510" y="97">officials</text>
+<text class="word" x="560.5" y="97">say</text>
+<text class="word" x="593" y="97">,</text>
+<text class="word" x="625" y="97">are</text>
+<text class="word" x="671" y="97">having</text>
+<text class="word" x="715" y="97">on</text>
+<text class="word" x="749" y="97">the</text>
+<text class="word" x="790.5" y="97">most</text>
+<text class="word" x="853.5" y="97">vulnerable</text>
+<text class="word" x="919" y="97">within</text>
+<text class="word" x="963" y="97">the</text>
+<text class="word" x="1002.5" y="97">sect</text>
+</svg></figure>
+<p><em>Changed:</em></p>
+<ul>
+<li>In earlier versions of SD/USD, complement clauses with nouns like <em>fact</em> or <em>report</em> were also analyzed as <code>ccomp</code>. However, we now analyze them as <a href="../dep/acl.html">acl</a>. Hence, <code>ccomp</code> does not appear in nominals. This makes sense, since nominals normally do not take core arguments.</li>
+<li>The policy for copular constructions with a full clause as predicate has been <a href="https://universaldependencies.org/changes.html#multiple-subjects">changed</a> to no longer use <code>ccomp</code> to nest the predicate clause under the copula.</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:27 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/ccomp.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

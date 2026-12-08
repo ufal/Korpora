@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Universal Dependencies: Short Introduction</title>
+<meta name="description" content="The general philosophy of UD is to propose a universal inventory of categories and guidelines to facilitate consistent annotation of similar constructions across languages, while allowing for…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1>Universal Dependencies: Short Introduction</h1>
+<h2 id="introduction">Introduction</h2>
+<p>The Universal Dependencies (UD) project develops treebanks, collections of sentences annotated for word morphology and sentence syntax, for many languages. It seeks to build cross-linguistically consistent treebanks, with the goal of facilitating multilingual parser development,
+language analysis, psycholinguistics, and language typology.
+After over a decade of development, UD provides treebanks and annotation guidelines (of varying size and quality) for nearly 200 human languages. While there is much more to do to improve the quality and typological distribution of resources available, UD provides by far the largest body of consistently annotated morphosyntactic data for a large range of human languages. UD is an open community effort and we encourage anyone interested to contribute to it!</p>
+<p>The general philosophy of UD is to propose a universal inventory of categories and guidelines to facilitate consistent annotation of similar constructions across languages, while allowing for typological differences and using language-specific extensions when necessary. This is illustrated in the following parallel examples from English, Bulgarian, Czech, Swedish, and Kʼicheʼ. The main grammatical relations shown in blue (involving a passive verb, a nominal subject and an oblique agent) are the same, but the concrete grammatical realization varies.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="354" height="158" viewBox="0 0 354 158" role="img" aria-label="The dog was chased by the cat .">
+<path class="arc" d="M58 100V82H18V96"/><path class="head" d="M14.5 94L21.5 94L18 100Z"/><path class="arc" d="M144.5 100V62H65V96"/><path class="head" d="M61.5 94L68.5 94L65 100Z"/><path class="arc" d="M151.5 100V82H105V96"/><path class="head" d="M101.5 94L108.5 94L105 100Z"/><path class="arc" d="M281.5 100V62H203.5V96"/><path class="head" d="M200 94L207 94L203.5 100Z"/><path class="arc" d="M288.5 100V82H240V96"/><path class="head" d="M236.5 94L243.5 94L240 100Z"/><path class="arc" d="M158.5 100V42H274.5V96"/><path class="head" d="M271 94L278 94L274.5 100Z"/><path class="arc" d="M165.5 100V22H330.5V96"/><path class="head" d="M327 94L334 94L330.5 100Z"/><path class="arc" d="M155 16V96"/><path class="head" d="M151.5 94L158.5 94L155 100Z"/>
+<rect class="labelbg" x="27" y="75" width="22" height="13"/><text class="label" x="38" y="85.5">det</text>
+<rect class="labelbg" x="75.8" y="55" width="58" height="13"/><text class="label" x="104.8" y="65.5">nsubj:pass</text>
+<rect class="labelbg" x="103.8" y="75" width="49" height="13"/><text class="label" x="128.3" y="85.5">aux:pass</text>
+<rect class="labelbg" x="228" y="55" width="29" height="13"/><text class="label" x="242.5" y="65.5">case</text>
+<rect class="labelbg" x="253.3" y="75" width="22" height="13"/><text class="label" x="264.3" y="85.5">det</text>
+<rect class="labelbg" x="206" y="35" width="21" height="13"/><text class="label" x="216.5" y="45.5">obl</text>
+<rect class="labelbg" x="231" y="15" width="34" height="13"/><text class="label" x="248" y="25.5">punct</text>
+<rect class="labelbg" x="137.5" y="10" width="35" height="13"/><text class="label" x="155" y="20.5">ROOT</text>
+<text class="word" x="18" y="117">The</text><text class="tag" x="18" y="131">DET</text>
+<text class="word" x="61.5" y="117">dog</text><text class="tag" x="61.5" y="131">NOUN</text>
+<text class="word" x="105" y="117">was</text><text class="tag" x="105" y="131">AUX</text>
+<text class="word" x="155" y="117">chased</text><text class="tag" x="155" y="131">VERB</text>
+<text class="word" x="203.5" y="117">by</text><text class="tag" x="203.5" y="131">ADP</text>
+<text class="word" x="240" y="117">the</text><text class="tag" x="240" y="131">DET</text>
+<text class="word" x="281.5" y="117">cat</text><text class="tag" x="281.5" y="131">NOUN</text>
+<text class="word" x="330.5" y="117">.</text><text class="tag" x="330.5" y="131">PUNCT</text>
+<text class="gloss" x="6" y="152">visual-style 4 2 nsubj:pass	color:blue</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># visual-style 4 2 nsubj:pass	color:blue
+# visual-style 4 7 obl	color:blue
+1	The	the	DET	_	Definite=Def|PronType=Art	2	det	_	_
+2	dog	dog	NOUN	_	Gender=Neut|Number=Sing	4	nsubj:pass	_	_
+3	was	be	AUX	_	Mood=Ind|Number=Sing|Tense=Past|VerbForm=Fin	4	aux:pass	_	_
+4	chased	chase	VERB	_	Tense=Past|VerbForm=Part	0	ROOT	_	_
+5	by	by	ADP	_	_	7	case	_	_
+6	the	the	DET	_	Definite=Def|PronType=Art	7	det	_	_
+7	cat	cat	NOUN	_	Gender=Neut|Number=Sing	4	obl	_	_
+8	.	.	PUNCT	_	_	4	punct	_	_
+
+</code></pre></details>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="356" height="138" viewBox="0 0 356 138" role="img" aria-label="Кучето се преследваше от котката .">
+<path class="arc" d="M143.5 80V42H28V76"/><path class="head" d="M24.5 74L31.5 74L28 80Z"/><path class="arc" d="M150.5 80V62H80.5V76"/><path class="head" d="M77 74L84 74L80.5 80Z"/><path class="arc" d="M278 80V62H223.5V76"/><path class="head" d="M220 74L227 74L223.5 80Z"/><path class="arc" d="M157.5 80V42H271V76"/><path class="head" d="M267.5 74L274.5 74L271 80Z"/><path class="arc" d="M164.5 80V22H332.5V76"/><path class="head" d="M329 74L336 74L332.5 80Z"/><path class="arc" d="M154 16V76"/><path class="head" d="M150.5 74L157.5 74L154 80Z"/>
+<rect class="labelbg" x="56.8" y="35" width="58" height="13"/><text class="label" x="85.8" y="45.5">nsubj:pass</text>
+<rect class="labelbg" x="89.5" y="55" width="52" height="13"/><text class="label" x="115.5" y="65.5">expl:pass</text>
+<rect class="labelbg" x="236.3" y="55" width="29" height="13"/><text class="label" x="250.8" y="65.5">case</text>
+<rect class="labelbg" x="203.8" y="35" width="21" height="13"/><text class="label" x="214.3" y="45.5">obl</text>
+<rect class="labelbg" x="231.5" y="15" width="34" height="13"/><text class="label" x="248.5" y="25.5">punct</text>
+<rect class="labelbg" x="141" y="10" width="26" height="13"/><text class="label" x="154" y="20.5">root</text>
+<text class="word" x="28" y="97">Кучето</text><text class="tag" x="28" y="111">NOUN</text>
+<text class="word" x="80.5" y="97">се</text><text class="tag" x="80.5" y="111">PRON</text>
+<text class="word" x="154" y="97">преследваше</text><text class="tag" x="154" y="111">VERB</text>
+<text class="word" x="223.5" y="97">от</text><text class="tag" x="223.5" y="111">ADP</text>
+<text class="word" x="274.5" y="97">котката</text><text class="tag" x="274.5" y="111">NOUN</text>
+<text class="word" x="332.5" y="97">.</text><text class="tag" x="332.5" y="111">PUNCT</text>
+<text class="gloss" x="6" y="132">visual-style 3 1 nsubj:pass	color:blue</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># visual-style 3 1 nsubj:pass	color:blue
+# visual-style 3 5 obl	color:blue
+1	Кучето	куче	NOUN	_	Definite=Def|Gender=Neut|Number=Sing	3	nsubj:pass	_	_
+2	се	се	PRON	_	Case=Acc|PronType=Prs|Reflex=Yes	3	expl:pass	_	_
+3	преследваше	преследвам	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	0	root	_	_
+4	от	от	ADP	_	_	5	case	_	_
+5	котката	котка	NOUN	_	Definite=Def|Gender=Fem|Number=Sing	3	obl	_	_
+6	.	.	PUNCT	_	_	3	punct	_	_
+
+</code></pre></details>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="246" height="118" viewBox="0 0 246 118" role="img" aria-label="Pes byl honěn kočkou .">
+<path class="arc" d="M99.5 60V22H21.5V56"/><path class="head" d="M18 54L25 54L21.5 60Z"/><path class="arc" d="M106.5 60V42H64V56"/><path class="head" d="M60.5 54L67.5 54L64 60Z"/><path class="arc" d="M113.5 60V42H167V56"/><path class="head" d="M163.5 54L170.5 54L167 60Z"/><path class="arc" d="M120.5 60V22H222.5V56"/><path class="head" d="M219 54L226 54L222.5 60Z"/><path class="arc" d="M110 16V56"/><path class="head" d="M106.5 54L113.5 54L110 60Z"/>
+<rect class="labelbg" x="31.5" y="15" width="58" height="13"/><text class="label" x="60.5" y="25.5">nsubj:pass</text>
+<rect class="labelbg" x="60.8" y="35" width="49" height="13"/><text class="label" x="85.3" y="45.5">aux:pass</text>
+<rect class="labelbg" x="129.8" y="35" width="21" height="13"/><text class="label" x="140.3" y="45.5">obl</text>
+<rect class="labelbg" x="154.5" y="15" width="34" height="13"/><text class="label" x="171.5" y="25.5">punct</text>
+<rect class="labelbg" x="97" y="10" width="26" height="13"/><text class="label" x="110" y="20.5">root</text>
+<text class="word" x="21.5" y="77">Pes</text><text class="tag" x="21.5" y="91">NOUN</text>
+<text class="word" x="64" y="77">byl</text><text class="tag" x="64" y="91">AUX</text>
+<text class="word" x="110" y="77">honěn</text><text class="tag" x="110" y="91">VERB</text>
+<text class="word" x="167" y="77">kočkou</text><text class="tag" x="167" y="91">NOUN</text>
+<text class="word" x="222.5" y="77">.</text><text class="tag" x="222.5" y="91">PUNCT</text>
+<text class="gloss" x="6" y="112">visual-style 3 1 nsubj:pass	color:blue</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># visual-style 3 1 nsubj:pass	color:blue
+# visual-style 3 4 obl	color:blue
+1	Pes	pes	NOUN	_	Animacy=Anim|Case=Nom|Gender=Masc|Number=Sing	3	nsubj:pass	_	_
+2	byl	být	AUX	_	Aspect=Imp|Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part|Voice=Act	3	aux:pass	_	_
+3	honěn	honit	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	0	root	_	_
+4	kočkou	kočka	NOUN	_	Case=Ins|Gender=Fem|Number=Sing	3	obl	_	_
+5	.	.	PUNCT	_	_	3	punct	_	_
+
+</code></pre></details>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="266" height="138" viewBox="0 0 266 138" role="img" aria-label="Hunden jagades av katten .">
+<path class="arc" d="M87 80V62H30V76"/><path class="head" d="M26.5 74L33.5 74L30 80Z"/><path class="arc" d="M193.5 80V62H144.5V76"/><path class="head" d="M141 74L148 74L144.5 80Z"/><path class="arc" d="M94 80V42H186.5V76"/><path class="head" d="M183 74L190 74L186.5 80Z"/><path class="arc" d="M101 80V22H242.5V76"/><path class="head" d="M239 74L246 74L242.5 80Z"/><path class="arc" d="M94 16V76"/><path class="head" d="M90.5 74L97.5 74L94 80Z"/>
+<rect class="labelbg" x="29.5" y="55" width="58" height="13"/><text class="label" x="58.5" y="65.5">nsubj:pass</text>
+<rect class="labelbg" x="154.5" y="55" width="29" height="13"/><text class="label" x="169" y="65.5">case</text>
+<rect class="labelbg" x="129.8" y="35" width="21" height="13"/><text class="label" x="140.3" y="45.5">obl</text>
+<rect class="labelbg" x="154.8" y="15" width="34" height="13"/><text class="label" x="171.8" y="25.5">punct</text>
+<rect class="labelbg" x="81" y="10" width="26" height="13"/><text class="label" x="94" y="20.5">root</text>
+<text class="word" x="30" y="97">Hunden</text><text class="tag" x="30" y="111">NOUN</text>
+<text class="word" x="94" y="97">jagades</text><text class="tag" x="94" y="111">VERB</text>
+<text class="word" x="144.5" y="97">av</text><text class="tag" x="144.5" y="111">ADP</text>
+<text class="word" x="190" y="97">katten</text><text class="tag" x="190" y="111">NOUN</text>
+<text class="word" x="242.5" y="97">.</text><text class="tag" x="242.5" y="111">PUNCT</text>
+<text class="gloss" x="6" y="132">visual-style 2 1 nsubj:pass	color:blue</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># visual-style 2 1 nsubj:pass	color:blue
+# visual-style 2 4 obl	color:blue
+1	Hunden	hund	NOUN	_	Definite=Def	2	nsubj:pass	_	_
+2	jagades	jaga	VERB	_	Tense=Past|Voice=Pass	0	root	_	_
+3	av	av	ADP	_	_	4	case	_	_
+4	katten	katt	NOUN	_	Definite=Def	2	obl	_	_
+5	.	.	PUNCT	_	_	2	punct	_	_
+
+</code></pre></details>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="332" height="158" viewBox="0 0 332 158" role="img" aria-label="Koqatax ri tz'i' kumal ri me's .">
+<path class="arc" d="M127 100V82H82V96"/><path class="head" d="M78.5 94L85.5 94L82 100Z"/><path class="arc" d="M24 100V62H120V96"/><path class="head" d="M116.5 94L123.5 94L120 100Z"/><path class="arc" d="M259.5 100V62H173.5V96"/><path class="head" d="M170 94L177 94L173.5 100Z"/><path class="arc" d="M266.5 100V82H218V96"/><path class="head" d="M214.5 94L221.5 94L218 100Z"/><path class="arc" d="M31 100V42H252.5V96"/><path class="head" d="M249 94L256 94L252.5 100Z"/><path class="arc" d="M38 100V22H308.5V96"/><path class="head" d="M305 94L312 94L308.5 100Z"/><path class="arc" d="M31 16V96"/><path class="head" d="M27.5 94L34.5 94L31 100Z"/>
+<rect class="labelbg" x="93.5" y="75" width="22" height="13"/><text class="label" x="104.5" y="85.5">det</text>
+<rect class="labelbg" x="43" y="55" width="58" height="13"/><text class="label" x="72" y="65.5">nsubj:pass</text>
+<rect class="labelbg" x="202" y="55" width="29" height="13"/><text class="label" x="216.5" y="65.5">case</text>
+<rect class="labelbg" x="231.3" y="75" width="22" height="13"/><text class="label" x="242.3" y="85.5">det</text>
+<rect class="labelbg" x="131.3" y="35" width="21" height="13"/><text class="label" x="141.8" y="45.5">obl</text>
+<rect class="labelbg" x="156.3" y="15" width="34" height="13"/><text class="label" x="173.3" y="25.5">punct</text>
+<rect class="labelbg" x="18" y="10" width="26" height="13"/><text class="label" x="31" y="20.5">root</text>
+<text class="word" x="31" y="117">Koqatax</text><text class="tag" x="31" y="131">VERB</text>
+<text class="word" x="82" y="117">ri</text><text class="tag" x="82" y="131">DET</text>
+<text class="word" x="123.5" y="117">tz'i'</text><text class="tag" x="123.5" y="131">NOUN</text>
+<text class="word" x="173.5" y="117">kumal</text><text class="tag" x="173.5" y="131">NOUN</text>
+<text class="word" x="218" y="117">ri</text><text class="tag" x="218" y="131">DET</text>
+<text class="word" x="259.5" y="117">me's</text><text class="tag" x="259.5" y="131">NOUN</text>
+<text class="word" x="308.5" y="117">.</text><text class="tag" x="308.5" y="131">PUNCT</text>
+<text class="gloss" x="6" y="152">visual-style 1 3 nsubj:pass	color:blue</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># visual-style 1 3 nsubj:pass	color:blue
+# visual-style 1 6 obl	color:blue
+1	Koqatax	_	VERB	_	_	0	root	_	_
+2	ri	_	DET	_	Definite=Def	3	det	_	_
+3	tz'i'	_	NOUN	_	_	1	nsubj:pass	_	_
+4	kumal	_	NOUN	_	_	6	case	_	_
+5	ri	_	DET	_	Definite=Def	6	det	_	_
+6	me's	_	NOUN	_	_	1	obl	_	_
+7	.	.	PUNCT	_	_	1	punct	_	_
+
+</code></pre></details>
+<p>UD adopts a dependency representation of syntax, marking dependents of head words, and organizes sentence analysis around identifying clauses, nominals, and modifiers of these. It is a lexicalist framework that differentiates morphology from syntax, and it emphasizes dependencies between content words to increase crosslinguistic parallelism.</p>
+<p>The best introduction to the design of UD as a linguistic framework is <a href="https://direct.mit.edu/coli/article/47/2/255/98516/Universal-Dependencies">de Marneffe et al. (2021)</a>. UD has been crafted to strike a delicate balance between approximately 6 dimensions:</p>
+<ol>
+<li>UD needs to be satisfactory on linguistic analysis grounds for <em>individual languages</em>.</li>
+<li>UD needs to be good for linguistic typology, i.e., providing a suitable basis for bringing out <em>cross-linguistic parallelism</em> across languages and language families.</li>
+<li>UD must be suitable for rapid, consistent <em>annotation</em> by a human annotator.</li>
+<li>UD must be <em>easily comprehended and used</em> by a non-linguist, whether a language learner or an engineer with prosaic needs for language processing. We refer to this as seeking a <em>habitable</em> design, and it leads us to favor traditional grammar notions and terminology.</li>
+<li>UD must be suitable for computer <em>parsing</em> with high accuracy.</li>
+<li>UD must support <em>downstream language understanding</em> tasks (relation extraction, reading comprehension, machine translation, …).</li>
+</ol>
+<p>It's easy to come up with a proposal that improves UD on one of these dimensions. The interesting and difficult part is to improve UD while remaining sensitive to all these dimensions.</p>
+<h2 id="getting-started-using-ud">Getting started using UD</h2>
+<p>On a practical level, the UD project specifies common data formats and maintains infrastructure for treebanks:</p>
+<ul>
+<li>The <a href="https://universaldependencies.org/guidelines.html">UD annotation guidelines</a> specify inventories of part-of-speech tags, morphological features, and syntactic dependency relations. Each of these labels has a project-wide (“universal”, or “u” for short) documentation page, as well as some documentation pages customized for individual languages, e.g., <a href="https://universaldependencies.org/u//">u-dep/nsubj</a> for nominal subjects.  Links to switch between language-specific and universal pages appear at the bottom. UD data is stored in the <a href="../overview/format.html">CoNLL-U format</a>, a text-based format conducive to computational processing.</li>
+<li>The <a href="https://universaldependencies.org/index.html">homepage</a> lists languages and treebanks that have been contributed to the project. Many treebanks have been converted (with some level of noise) from other frameworks; some have been annotated in UD directly. Treebanks are minimally required to conform to the UD technical standard as enforced by <a href="https://universaldependencies.org/contributing/validation.html">the validator script</a>, and to specify an open license (most data has a Creative Commons license). The data for each treebank lives in its own GitHub repository. Twice a year, a bundle of all the conformant treebanks is <a href="https://universaldependencies.org/download.html">released</a>.</li>
+<li>UD welcomes <a href="https://universaldependencies.org/contribute.html">contributions</a> of new treebanks/languages as well as improvements to the existing data and guidelines/documentation.</li>
+<li>Most people start either by downloading some treebanks or by using some of the various <a href="https://universaldependencies.org/tools.html">tools</a> that have been developed, for visualizing, searching, and processing treebanks or for annotating (“parsing”) human language text with UD analyses. Recommended starting tools are <a href="https://arborator.grew.fr/">ArboratorGrew</a> for querying existing treebanks and hand-annotating new data, <a href="https://stanfordnlp.github.io/stanza/">Stanza</a> or <a href="http://ufal.mff.cuni.cz/udpipe">UDPipe</a> for automatically parsing plain text into UD format, and <a href="https://pypi.org/project/conllu/">conllu</a> for simple Python code for reading and writing CoNLL-U format.</li>
+<li>There are regular <a href="https://universaldependencies.org/events.html">events</a> where the community gathers and UD-related work is discussed.</li>
+</ul>
+<h2 id="project-organization">Project organization</h2>
+<p>UD is an open collaboration with many project members. The administrative structure is kept to a minimum and currently consists of the following:</p>
+<ul>
+<li>The project is coordinated by Joakim Nivre (aka chief cat herder).</li>
+<li>Releases (including validation and documentation) are managed by Dan Zeman.</li>
+<li>Universal guidelines are managed by a small group of core members, currently (since 2022) consisting of Marie-Catherine de Marneffe, Chris Manning, Lori Levin, Joakim Nivre, Nathan Schneider, Francis Tyers, Amir Zeldes and Dan Zeman.</li>
+<li>Language-specific guidelines and treebanks are maintained by each specific language team.</li>
+<li>Issues are raised on GitHub and resolved through discussion and voting among the core members.</li>
+</ul>
+<p><a href="https://universaldependencies.org/contributors.html">List of contributors</a></p>
+<h2 id="history-and-publications">History and publications</h2>
+<ul>
+<li><a href="https://universaldependencies.org/history.html">History of the UD project</a></li>
+</ul>
+</main>
+<footer>From the <a href="https://universaldependencies.org/introduction.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

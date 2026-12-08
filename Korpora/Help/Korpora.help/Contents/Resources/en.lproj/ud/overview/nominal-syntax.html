@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Nominals</title>
+<meta name="description" content="This section of the syntax overview is devoted to nominals. The UD annotation assumes the nominal, or noun phrase, as one of the basic structures that we expect to find in all languages. A nominal…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1 id="nominals">Nominals</h1>
+<p>This section of the <a href="../overview/syntax.html">syntax overview</a> is devoted to nominals. The UD annotation assumes the nominal, or noun phrase, as one of the basic structures that we expect to find in all languages. A nominal minimally consists of a noun, proper noun or pronoun.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="155" height="84" viewBox="0 0 155 84" role="img" aria-label="hon såg filmen .">
+<path class="arc" d="M56 40V22H102V36"/><path class="head" d="M98.5 34L105.5 34L102 40Z"/>
+<rect class="labelbg" x="68.5" y="15" width="21" height="13"/><text class="label" x="79" y="25.5">obj</text>
+<text class="word" x="17.5" y="57">hon</text>
+<text class="word" x="56" y="57">såg</text>
+<text class="word" x="102" y="57">filmen</text>
+<text class="word" x="143" y="57">.</text>
+<text class="gloss" x="6" y="78">she saw the-film</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="136" height="79" viewBox="0 0 136 79" role="img" aria-label="hon såg Batman">
+<path class="arc" d="M56 40V22H106.5V36"/><path class="head" d="M103 34L110 34L106.5 40Z"/>
+<rect class="labelbg" x="70.8" y="15" width="21" height="13"/><text class="label" x="81.3" y="25.5">obj</text>
+<text class="word" x="17.5" y="57">hon</text><text class="wordgloss" x="17.5" y="71">she</text>
+<text class="word" x="56" y="57">såg</text><text class="wordgloss" x="56" y="71">saw</text>
+<text class="word" x="106.5" y="57">Batman</text><text class="wordgloss" x="106.5" y="71">Batman</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="112" height="79" viewBox="0 0 112 79" role="img" aria-label="hon såg den">
+<path class="arc" d="M56 40V22H94.5V36"/><path class="head" d="M91 34L98 34L94.5 40Z"/>
+<rect class="labelbg" x="64.8" y="15" width="21" height="13"/><text class="label" x="75.3" y="25.5">obj</text>
+<text class="word" x="17.5" y="57">hon</text><text class="wordgloss" x="17.5" y="71">she</text>
+<text class="word" x="56" y="57">såg</text><text class="wordgloss" x="56" y="71">saw</text>
+<text class="word" x="94.5" y="57">den</text><text class="wordgloss" x="94.5" y="71">it</text>
+</svg></figure>
+<h2 id="modifier-dependents">Modifier Dependents</h2>
+<p>A nominal head does not take any core arguments but may be associated with different types of modifiers:</p>
+<ol>
+<li>An <code>nmod</code> is a nominal phrase modifying the head of another nominal phrase, with or without a special case marker. Treebanks may optionally use <code>nmod:poss</code> to distinguish non-adpositional possessives.</li>
+<li>An <code>appos</code> is a nominal phrase that follows the head of another nominal phrase and stands in a co-reference or other equivalence relation to it.</li>
+<li>An <code>amod</code> is an adjective modifying the head of a nominal phrase.</li>
+<li>A <code>nummod</code> is a numeral modifying the head of a nominal phrase.</li>
+<li>An <code>acl</code> is a clause modifying the head of a nominal phrase, with the relative clause <code>acl:relcl</code> as an important subtype.</li>
+</ol>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="196" height="65" viewBox="0 0 196 65" role="img" aria-label="the office of the Chair">
+<path class="arc" d="M59.5 40V22H174V36"/><path class="head" d="M170.5 34L177.5 34L174 40Z"/>
+<rect class="labelbg" x="99.8" y="15" width="34" height="13"/><text class="label" x="116.8" y="25.5">nmod</text>
+<text class="word" x="16" y="57">the</text>
+<text class="word" x="59.5" y="57">office</text>
+<text class="word" x="99.5" y="57">of</text>
+<text class="word" x="132" y="57">the</text>
+<text class="word" x="174" y="57">Chair</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="159" height="65" viewBox="0 0 159 65" role="img" aria-label="the Chair 's office">
+<path class="arc" d="M135.5 40V22H58V36"/><path class="head" d="M54.5 34L61.5 34L58 40Z"/>
+<rect class="labelbg" x="67.3" y="15" width="59" height="13"/><text class="label" x="96.8" y="25.5">nmod:poss</text>
+<text class="word" x="16" y="57">the</text>
+<text class="word" x="58" y="57">Chair</text>
+<text class="word" x="96" y="57">'s</text>
+<text class="word" x="135.5" y="57">office</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="173" height="65" viewBox="0 0 173 65" role="img" aria-label="Sam , the manager">
+<path class="arc" d="M19.5 40V22H140V36"/><path class="head" d="M136.5 34L143.5 34L140 40Z"/>
+<rect class="labelbg" x="61.8" y="15" width="36" height="13"/><text class="label" x="79.8" y="25.5">appos</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="55" y="57">,</text>
+<text class="word" x="87" y="57">the</text>
+<text class="word" x="140" y="57">manager</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="164" height="65" viewBox="0 0 164 65" role="img" aria-label="Sam eats red meat">
+<path class="arc" d="M142.5 40V22H101V36"/><path class="head" d="M97.5 34L104.5 34L101 40Z"/>
+<rect class="labelbg" x="105.3" y="15" width="33" height="13"/><text class="label" x="121.8" y="25.5">amod</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="62" y="57">eats</text>
+<text class="word" x="101" y="57">red</text>
+<text class="word" x="142.5" y="57">meat</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="192" height="65" viewBox="0 0 192 65" role="img" aria-label="Sam spent forty dollars">
+<path class="arc" d="M165.5 40V22H114.5V36"/><path class="head" d="M111 34L118 34L114.5 40Z"/>
+<rect class="labelbg" x="116" y="15" width="48" height="13"/><text class="label" x="140" y="25.5">nummod</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="66.5" y="57">spent</text>
+<text class="word" x="114.5" y="57">forty</text>
+<text class="word" x="165.5" y="57">dollars</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="240" height="65" viewBox="0 0 240 65" role="img" aria-label="Sam spent everything he had">
+<path class="arc" d="M132 40V22H222.5V36"/><path class="head" d="M219 34L226 34L222.5 40Z"/>
+<rect class="labelbg" x="155.3" y="15" width="44" height="13"/><text class="label" x="177.3" y="25.5">acl:relcl</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="66.5" y="57">spent</text>
+<text class="word" x="132" y="57">everything</text>
+<text class="word" x="187.5" y="57">he</text>
+<text class="word" x="222.5" y="57">had</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="280" height="85" viewBox="0 0 280 85" role="img" aria-label="Sam spent everything that he had">
+<path class="arc" d="M132 60V22H259V56"/><path class="head" d="M255.5 54L262.5 54L259 60Z"/><path class="arc" d="M266 60V42H192V56"/><path class="head" d="M188.5 54L195.5 54L192 60Z"/>
+<rect class="labelbg" x="173.5" y="15" width="44" height="13"/><text class="label" x="195.5" y="25.5">acl:relcl</text>
+<rect class="labelbg" x="218.5" y="35" width="21" height="13"/><text class="label" x="229" y="45.5">obj</text>
+<text class="word" x="19.5" y="77">Sam</text>
+<text class="word" x="66.5" y="77">spent</text>
+<text class="word" x="132" y="77">everything</text>
+<text class="word" x="192" y="77">that</text>
+<text class="word" x="227.5" y="77">he</text>
+<text class="word" x="262.5" y="77">had</text>
+</svg></figure>
+<h2 id="function-word-dependents">Function Word Dependents</h2>
+<p>Nominals may also contain the following typical function word dependents:</p>
+<ul>
+<li>Determiners attach to the head of the nominal with the <code>det</code> relation.</li>
+<li>Adpositions attach to the head of the nominal with the <code>case</code> relation.</li>
+<li>Classifiers attach to a numeral or possessive with the <code>clf</code> relation.</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="159" height="85" viewBox="0 0 159 85" role="img" aria-label="the Chair 's office">
+<path class="arc" d="M51 60V42H16V56"/><path class="head" d="M12.5 54L19.5 54L16 60Z"/><path class="arc" d="M135.5 60V22H65V56"/><path class="head" d="M61.5 54L68.5 54L65 60Z"/><path class="arc" d="M58 60V42H96V56"/><path class="head" d="M92.5 54L99.5 54L96 60Z"/>
+<rect class="labelbg" x="22.5" y="35" width="22" height="13"/><text class="label" x="33.5" y="45.5">det</text>
+<rect class="labelbg" x="83.3" y="15" width="34" height="13"/><text class="label" x="100.3" y="25.5">nmod</text>
+<rect class="labelbg" x="62.5" y="35" width="29" height="13"/><text class="label" x="77" y="45.5">case</text>
+<text class="word" x="16" y="77">the</text>
+<text class="word" x="58" y="77">Chair</text>
+<text class="word" x="96" y="77">'s</text>
+<text class="word" x="135.5" y="77">office</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="196" height="105" viewBox="0 0 196 105" role="img" aria-label="the office of the Chair">
+<path class="arc" d="M56 80V62H16V76"/><path class="head" d="M12.5 74L19.5 74L16 80Z"/><path class="arc" d="M63 80V22H167V76"/><path class="head" d="M163.5 74L170.5 74L167 80Z"/><path class="arc" d="M174 80V42H99.5V76"/><path class="head" d="M96 74L103 74L99.5 80Z"/><path class="arc" d="M181 80V62H132V76"/><path class="head" d="M128.5 74L135.5 74L132 80Z"/>
+<rect class="labelbg" x="25" y="55" width="22" height="13"/><text class="label" x="36" y="65.5">det</text>
+<rect class="labelbg" x="98" y="15" width="34" height="13"/><text class="label" x="115" y="25.5">nmod</text>
+<rect class="labelbg" x="122.3" y="35" width="29" height="13"/><text class="label" x="136.8" y="45.5">case</text>
+<rect class="labelbg" x="145.5" y="55" width="22" height="13"/><text class="label" x="156.5" y="65.5">det</text>
+<text class="word" x="16" y="97">the</text>
+<text class="word" x="59.5" y="97">office</text>
+<text class="word" x="99.5" y="97">of</text>
+<text class="word" x="132" y="97">the</text>
+<text class="word" x="174" y="97">Chair</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="145" height="99" viewBox="0 0 145 99" role="img" aria-label="sān gè xuéshēng">
+<path class="arc" d="M109.5 60V22H22.5V56"/><path class="head" d="M19 54L26 54L22.5 60Z"/><path class="arc" d="M15.5 60V42H56V56"/><path class="head" d="M52.5 54L59.5 54L56 60Z"/>
+<rect class="labelbg" x="42" y="15" width="48" height="13"/><text class="label" x="66" y="25.5">nummod</text>
+<rect class="labelbg" x="26.3" y="35" width="19" height="13"/><text class="label" x="35.8" y="45.5">clf</text>
+<text class="word" x="19" y="77">sān</text><text class="wordgloss" x="19" y="91">three</text>
+<text class="word" x="56" y="77">gè</text><text class="wordgloss" x="56" y="91">clf</text>
+<text class="word" x="109.5" y="77">xuéshēng</text><text class="wordgloss" x="109.5" y="91">student</text>
+</svg></figure>
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/overview/nominal-syntax.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

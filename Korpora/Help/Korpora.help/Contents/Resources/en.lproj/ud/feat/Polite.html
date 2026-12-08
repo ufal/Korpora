@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Polite: politeness</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Polite</code>: politeness</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Elev">Elev</a></td>
+  <td><a href="#Form">Form</a></td>
+  <td><a href="#Humb">Humb</a></td>
+  <td><a href="#Infm">Infm</a></td>
+</tr>
+</table>
+<p>Various languages have various means to express politeness or respect; some
+of the means are morphological. Three to four dimensions of politeness are
+distinguished in linguistic literature. The <code>Polite</code> feature currently covers
+(and mixes) two of them; a more elaborate system of feature values may be
+devised in future versions of UD if needed. The two axes covered are:</p>
+<ul>
+<li>speaker-referent axis (meant to include the addressee when he happens to be the referent)</li>
+<li>speaker-addressee axis (word forms depend on who is the addressee, although the addressee is not referred to)</li>
+</ul>
+<p>Changing pronouns and/or person and/or number of the verb forms when respectable
+persons are addressed in Indo-European languages belongs to the speaker-referent
+axis because the honorific pronouns are used to refer to the addressee.</p>
+<p>In Czech, formal second person has the same form for singular and plural, and
+is identical to informal second person plural. This involves both the pronoun
+and the finite verb but not a participle, which has no special formal form
+(that is, formal singular is identical to informal singular, not to informal plural).</p>
+<p>In German, Spanish or Hindi, both number and person are changed (informal third
+person is used as formal second person) and in addition, special pronouns are used
+that only occur in the formal register ([de] <em>Sie;</em> [es] <em>usted, ustedes;</em>
+[hi] आप <em>āpa</em>).</p>
+<p>In Japanese, verbs and other words have polite and informal forms but the polite
+forms are not referring to the addressee (they are not in second person). They
+are just used because of who the addressee is, even if the topic does not
+involve the addressee at all. This kind of polite language is called teineigo (丁寧語)
+and belongs to the speaker-addressee axis. Nevertheless, we currently use the
+same values for both axes, i.e. <code>Polite=Form</code> can be used for teineigo too.
+This approach may be refined in future.</p>
+<h3 id="infm-informal-register"><a name="Infm"><code>Infm</code></a>: informal register</h3>
+<p>Usage varies but if the language distinguishes levels of politeness, then
+the informal register is usually meant for communication with family
+members and close friends.</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[cs] <em><b>ty jdeš / vy jdete</b></em> (you go.Sing/Plur)</li>
+<li>[de] <em><b>du gehst / ihr geht</b></em> (you go.Sing/Plur)</li>
+<li>[es] <em><b>tú vas / vosotros vais</b></em> (you go.Sing/Plur)</li>
+<li>[ja] <b>行かない <em>ikanai</em></b> (will not go)</li>
+</ul>
+<h3 id="form-formal-register"><a name="Form"><code>Form</code></a>: formal register</h3>
+<p>Usage varies but if the language distinguishes levels of politeness, then
+the polite register is usually meant for communication with strangers
+and people of higher social status than the one of the speaker.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[cs] <em><b>vy jdete</b></em> (you go.Sing/Plur)</li>
+<li>[de] <em><b>Sie gehen</b></em> (you go.Sing/Plur)</li>
+<li>[es] <em><b>usted va / ustedes van</b></em> (you go.Sing/Plur)</li>
+<li>[ja] <b>行きません <em>ikimasen</em></b> (will not go)</li>
+</ul>
+<h3 id="elev-referent-elevating"><a name="Elev"><code>Elev</code></a>: referent elevating</h3>
+<p>This register belongs to the speaker-referent axis and can be seen as a subtype
+of the formal register there. As an example, Japanese sonkeigo (尊敬語) is a set
+of honorific forms that elevate the status of the referent.</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[ja] <b>なさる <em>nasaru,</em></b> なさいます <em>nasaimasu</em> (to do; when talking about a customer or a superior)</li>
+</ul>
+<h3 id="humb-speaker-humbling"><a name="Humb"><code>Humb</code></a>: speaker humbling</h3>
+<p>This register belongs to the speaker-referent axis and can be seen as a subtype
+of the formal register there. As an example, Japanese kenjōgo (謙譲語) is a set
+of honorific forms that lower the speaker's status, thereby raising the referent's
+status by comparison.</p>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[ja] <b>いたす <em>itasu,</em></b> いたします <em>itashimasu</em> (to do; when referring to one's own actions or the actions of a group member)</li>
+</ul>
+<h3 id="references">References</h3>
+<ul>
+<li>Brown, Penelope and Stephen C. Levinson. 1987. Politeness: Some Universals in Language Usage. Studies in Interactional Sociolinguistics, Cambridge, UK: Cambridge University Press.</li>
+<li>Comrie, Bernard. 1976. Linguistic politeness axes: Speaker-addressee, speaker-referent, speaker-bystander. Pragmatics Microfiche 1.7(A3). Department of Linguistics, University of
+Cambridge.</li>
+<li>Wenger, James R. 1982. Some Universals of Honorific Language with Special Reference to Japanese. Ph.D. thesis, University of Arizona, Tucson, AZ.</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:58 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Polite.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

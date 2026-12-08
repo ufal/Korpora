@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>PROPN: proper noun</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>PROPN</code>: proper noun</h1>
+<h3 id="definition">Definition</h3>
+<p>A proper noun is a noun (or nominal content word) that is the name (or
+part of the name) of a specific individual, place, or object.</p>
+<p>Note that <code>PROPN</code> is only used for the subclass of nouns that are used
+as names and that often exhibit special syntactic properties (such as
+occurring without an article in the singular in English). When other
+phrases or sentences are used as names, the component words retain
+their original tags. For example, in <em>Cat on a Hot Tin Roof</em>, <em>Cat</em> is
+<a href="../pos/NOUN.html">NOUN</a>, <em>on</em> is <a href="../pos/ADP.html">ADP</a>, <em>a</em> is <a href="../pos/DET.html">DET</a>, etc.</p>
+<p>A fine point is that it is not uncommon to regard words that are
+etymologically adjectives or participles as proper nouns when they
+appear as part of a multiword name that overall functions like a
+proper noun, for example in <em>the Yellow Pages</em>, <em>United Airlines</em> or
+<em>Thrall Manufacturing Company</em>.  This is certainly the practice for
+the English Penn Treebank tag set. However, the practice should not
+be copied from English to other languages if it is not linguistically
+justified there. For example, in Czech, <em>Spojené státy</em> “United States”
+is an adjective followed by a common noun; their tags in UD are <a href="../pos/ADJ.html">ADJ</a> <a href="../pos/NOUN.html">NOUN</a>
+and the adjective modifies the noun via the <a href="../dep/amod.html">amod</a> relation.</p>
+<p>Acronyms of proper nouns, such as <em>UN</em> and <em>NATO</em>, should be tagged <code>PROPN</code>.
+Even if they contain numbers (as in various product names), they are tagged <code>PROPN</code> and not <a href="../pos/SYM.html">SYM</a>:
+<em>130XE</em>, <em>DC10</em>, <em>DC-10</em>.
+However, if the token consists entirely of digits (like <em>7</em> in <em>Windows 7</em>), it is tagged <a href="../pos/NUM.html">NUM</a>.</p>
+<h3 id="examples">Examples</h3>
+<ul>
+<li><em>Mary</em>, <em>John</em></li>
+<li><em>London</em></li>
+<li><em>NATO</em>, <em>HBO</em></li>
+<li><em><a href="mailto:john.doe@universal.org">john.doe@universal.org</a>, <a href="http://universaldependencies.org/">http://universaldependencies.org/</a>, 1-800-COMPANY</em></li>
+</ul>
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://glossary.sil.org/term/proper-noun">Loos, Eugene E., et al. 2003. Glossary of linguistic terms: What is a proper noun?</a></li>
+<li><a href="http://en.wikipedia.org/wiki/Proper_noun">Wikipedia</a></li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:29 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/pos/PROPN.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

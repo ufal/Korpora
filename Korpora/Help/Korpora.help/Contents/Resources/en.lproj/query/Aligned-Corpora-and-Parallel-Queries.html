@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Aligned corpora and parallel queries</title>
+<meta name="description" content="This page explains how to model parallel / bitext data in Pando, how translation unit ids (tuid) work, and how n:n (many-to-many) alignment is represented. It complements TEITOK integration (CoNLL-U…">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+
+<main>
+<h1 id="aligned-corpora-and-parallel-queries">Aligned corpora and parallel queries</h1>
+<p>This page explains <strong>how to model parallel / bitext data</strong> in Pando, how <strong>translation unit ids (<code>tuid</code>)</strong> work, and how <strong>n:n (many-to-many) alignment</strong> is represented. It complements <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/TEITOK-Integration.md">TEITOK integration</a> (CoNLL-U comments, MISC) and the CQL tutorial in <a href="PANDO-CQL.html#parallel-corpora">PANDO-CQL.md</a> and the <a href="PANDO-CQL-Reference.html#aligned-corpora">reference</a>.</p>
+<hr />
+<h2 id="1-concepts">1. Concepts</h2>
+<h3 id="translation-units">Translation units</h3>
+<p>A <strong>translation unit</strong> is whatever you treat as the minimal link between two sides of a corpus (sentence, clause, paragraph, token, …). Pando does not invent ids: <strong>you</strong> assign stable strings (or numbers as strings) that identify “this bit of L1 corresponds to this bit of L2”.</p>
+<p>Typical <strong>levels</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Typical use</th>
+<th>Region / attribute names (examples)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sentence</strong></td>
+<td>Bitext at <code>s</code></td>
+<td><code>s</code> region attribute <code>tuid</code> → CQL <code>s_tuid</code> (e.g. <code>eng.s_tuid</code>)</td>
+</tr>
+<tr>
+<td><strong>Paragraph / document</strong></td>
+<td>Higher alignment</td>
+<td>e.g. <code>p_tuid</code>, <code>doc</code>-level attrs (if indexed)</td>
+</tr>
+<tr>
+<td><strong>Token</strong></td>
+<td>Word alignment</td>
+<td>Positional attribute <code>tuid</code> on each token</td>
+</tr>
+</tbody>
+</table>
+<p>Indexing from CoNLL-U is described in <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/TEITOK-Integration.md">TEITOK integration</a>: sentence-level <code># tuid = …</code>, optional per-token override in <strong>MISC</strong> <code>tuid=…</code>.</p>
+<h3 id="11-vs-1n-vs-n1-vs-nn">1:1 vs 1:n vs n:1 vs n:n</h3>
+<ul>
+<li><strong>1:1</strong> — One sentence on the left matches exactly one sentence on the right; a <strong>single</strong> shared id is enough.</li>
+<li><strong>1:n</strong> or <strong>n:1</strong> — One sentence on one side corresponds to <strong>several</strong> on the other (merge/split). The same <strong>logical</strong> translation unit should still be identifiable: either one id repeated on all participating sentences, or <strong>multiple ids</strong> on one side and one on the other (see below).</li>
+<li><strong>n:n</strong> — <strong>Many-to-many</strong>: one L1 sentence relates to several L2 sentences <em>and</em> one L2 sentence relates to several L1 sentences. This is common in <strong>resegmented</strong> or <strong>multi-reference</strong> bitexts.</li>
+</ul>
+<p><strong>Guideline:</strong> treat alignment as a <strong>relation between translation units</strong>, not only between sentences. If the relation is many-to-many, <strong>ids are naturally multi-valued</strong>: one segment may carry <strong>several</strong> partner identifiers.</p>
+<hr />
+<h2 id="2-multi-valued-tuid-pipe-separated">2. Multi-valued <code>tuid</code> (pipe-separated)</h2>
+<h3 id="encoding">Encoding</h3>
+<p>Store <strong>multiple</strong> translation unit ids in one attribute as a <strong>pipe-separated</strong> list, same convention as other multivalue fields:</p>
+<pre><code class="language-text">s001|s002|s007
+</code></pre>
+<ul>
+<li>Component order inside a pipe list does not affect <strong>set-style</strong> matching; for reporting or exports that compare whole stored strings, use a <strong>canonical ordering</strong> (e.g. sorted ids) if you need deterministic string equality outside the query engine.</li>
+<li>In the JSONL / index header, list <code>tuid</code> (and <code>s_tuid</code> / region attrs as needed) in <strong><code>multivalue</code></strong> so the index builds multivalue sidecars and queries use <strong>component / set</strong> semantics (see <a href="Multivalue-Attributes.html">Multivalue attributes</a>).</li>
+</ul>
+<h3 id="semantics-query-side">Semantics (query side)</h3>
+<p>For attributes declared <strong>multivalue</strong>, Pando-CQL uses <strong>set-style</strong> interpretation for many constructs (see the <a href="PANDO-CQL-Reference.html#multivalue-attributes-and-overlapping-regions">reference</a>):</p>
+<ul>
+<li><code>[s_tuid=&quot;s001&quot;]</code> — the sentence’s <code>tuid</code> <strong>set</strong> contains <code>s001</code>.</li>
+<li>For comparisons <strong>between</strong> two bindings <code>a.X</code> and <code>b.Y</code> on multivalue fields, the engine uses <strong>non-empty intersection</strong> of component sets. So <code>a.s_tuid = b.s_tuid</code> holds when the two sides share at least one translation-unit id.</li>
+</ul>
+<p><strong>Scalar</strong> attributes remain single-valued. For attributes declared <strong><code>multivalue</code></strong>, leaf conditions, <code>::</code> filters, aggregates, and parallel / <code>with</code> alignment all follow the same <strong>multivalue table</strong> in the <a href="PANDO-CQL-Reference.html#multivalue-attributes-and-overlapping-regions">reference</a> (set / component semantics).</p>
+<hr />
+<h2 id="3-modeling-patterns-examples">3. Modeling patterns (examples)</h2>
+<h3 id="31-simple-11-sentence-alignment">3.1 Simple 1:1 sentence alignment</h3>
+<p>Every aligned pair shares one id:</p>
+<table>
+<thead>
+<tr>
+<th>Side</th>
+<th><code>s</code> region <code>tuid</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English sentence</td>
+<td><code>tu-00042</code></td>
+</tr>
+<tr>
+<td>Dutch sentence</td>
+<td><code>tu-00042</code></td>
+</tr>
+</tbody>
+</table>
+<p>CQL (illustrative; language attrs depend on your index). Often you run a <strong>first</strong> query that names <code>eng</code>, then a <strong>second</strong> query in the same session that names <code>nld</code> and ties alignment (persistent names — see CQL doc):</p>
+<pre><code class="language-text">eng:[lemma=&quot;property&quot;] :: eng.text_lang = &quot;English&quot;
+</code></pre>
+<pre><code class="language-text">nld:[upos=&quot;NOUN&quot;] :: match.text_lang = &quot;Dutch&quot; &amp; eng.s_tuid = nld.s_tuid
+</code></pre>
+<p>Here <code>eng</code> / <code>nld</code> are <strong>named tokens</strong>; <code>s_tuid</code> is the sentence-level attribute (region naming: struct <code>s</code>, attribute <code>tuid</code> → <code>s_tuid</code> in queries).</p>
+<p>The two statements can also be one program: <code>eng:[lemma=&quot;property&quot;] :: eng.text_lang = &quot;English&quot;; nld:[upos=&quot;NOUN&quot;] :: match.text_lang = &quot;Dutch&quot; &amp; eng.s_tuid = nld.s_tuid; count by nld.lemma</code>. How a name from an earlier statement is used:</p>
+<ul>
+<li>the values of <code>eng.s_tuid</code> are collected over <strong>all</strong> of the earlier statement's hits (not only the page it showed), and <code>nld</code> must carry one of them; with multivalues, sharing one component is enough, and <code>_</code> / empty values never align (unless <code>--allow-empty-alignment</code>);</li>
+<li>the latest statement that binds a name is the one used; a chain works too (<code>…; nld:[…] :: eng.s_tuid = nld.s_tuid; back:[…] :: nld.s_tuid = back.s_tuid</code>);</li>
+<li>this holds in CLI programs and the interactive session, and in pando-server <code>/run</code> programs, where a session (<code>session_id</code>) keeps the names of earlier requests too (including a <code>/query</code> stored with <code>name</code>). A single <code>/query</code> cannot refer to another request's names: send such a query as <code>/run</code>.</li>
+</ul>
+<h3 id="32-word-level-alignment-token-tuid">3.2 Word-level alignment (token <code>tuid</code>)</h3>
+<p>MISC / indexer copies <strong>token</strong> <code>tuid</code> (possibly overriding sentence default). Use when you need <strong>word-aligned</strong> bitext:</p>
+<pre><code class="language-text">nld:[] :: match.text_lang = &quot;Dutch&quot; &amp; eng.tuid = nld.tuid
+</code></pre>
+<p>(With appropriate <code>eng</code> defined in a previous named query or the same query, depending on session usage.)</p>
+<h3 id="33-one-to-many-one-l1-sentence--two-l2-sentences">3.3 One-to-many (one L1 sentence → two L2 sentences)</h3>
+<p><strong>Option A — Repeat the same canonical id</strong> on both L2 sentences:</p>
+<ul>
+<li>L2a: <code>s_tuid = tu-100</code></li>
+<li>L2b: <code>s_tuid = tu-100</code></li>
+</ul>
+<p><strong>Option B — Multivalue on one side:</strong></p>
+<ul>
+<li>L1: <code>s_tuid = tu-L2a|tu-L2b</code></li>
+<li>L2a: <code>s_tuid = tu-L2a</code></li>
+<li>L2b: <code>s_tuid = tu-L2b</code></li>
+</ul>
+<p>Option B is closer to “explicit partners”; intersection-based joins match <strong>any</strong> shared id.</p>
+<h3 id="34-nn-many-to-many">3.4 n:n (many-to-many)</h3>
+<p>Example: L1 sentence <strong>S</strong> aligns to L2 sentences <strong>A</strong> and <strong>B</strong>; L2 sentence <strong>A</strong> also aligns to L1 sentences <strong>S</strong> and <strong>T</strong>.</p>
+<p>A workable encoding is:</p>
+<ul>
+<li><strong>S</strong>: <code>s_tuid = id-S|id-A|id-B</code> (or only the minimal set that encodes your graph)</li>
+<li><strong>T</strong>: <code>s_tuid = id-T|id-A</code></li>
+<li><strong>A</strong>: <code>s_tuid = id-S|id-T|id-A</code> …</li>
+</ul>
+<p>The <strong>guideline</strong> is: <strong>every id that participates in a link appears on every segment that belongs to that link’s clique</strong>, so that <strong>intersection</strong> tests recover “these two segments co-occur in the alignment graph”. When you want one shared key for every segment in a clique, a <strong>synthetic bundle id</strong> (repeated on all those segments) is a common modeling choice.</p>
+<hr />
+<h2 id="4-query1-with-query2-sentence-aligned-shortcut">4. <code>query1 with query2</code> (sentence-aligned shortcut)</h2>
+<p>For <strong>sentence-aligned</strong> search without naming tokens, you can write:</p>
+<pre><code class="language-text">[form=&quot;property&quot;] with [form=&quot;bezit&quot;]
+</code></pre>
+<p>The parser builds a <strong>parallel</strong> query; the engine runs <strong>source</strong> and <strong>target</strong> subqueries and <strong>pairs</strong> matches subject to <strong><code>::</code></strong> alignment constraints (typically equality on <code>tuid</code> / <code>s_tuid</code> or other attrs — see <a href="PANDO-CQL.html">PANDO-CQL.md</a> and <code>pando --help</code>).</p>
+<p>Use <strong><code>with</code></strong> for straightforward sentence-aligned search. For <strong>n:n</strong> graphs, <strong>named tokens</strong> and explicit <code>::</code> conditions over <code>s_tuid</code> / <code>tuid</code> (multivalue intersection as usual) express the alignment you need.</p>
+<pre><code class="language-text">a:[form=&quot;property&quot;] &gt; [deprel=&quot;amod&quot;] with b:[form=&quot;bezit&quot;] :: a.tuid = b.tuid
+</code></pre>
+<p>When selecting for aligned sentences only, we do not want to select any token. Therefore, the following syntax is allowed as well, selecting the entire sentence:</p>
+<pre><code class="language-text">a:[form=&quot;property&quot;] with b:&lt;s text_lang=&quot;Dutch&quot;&gt; :: a.s_tuid = b.s_tuid
+</code></pre>
+<p><code>with</code> never pairs a unit with itself: a target token that is the source match's own token, or a target region
+(<code>b:&lt;s …&gt;</code>) that contains the source match, is left out. So the query above lists the Dutch sentences aligned with
+the hit's sentence, not that sentence itself, and <code>a:[…] with b:[…] :: a.s_tuid = b.s_tuid</code> gives the same pairs
+as <code>a:[…] =:s_tuid b:[…]</code>. A <code>with</code> whose two sides nothing links (no <code>::</code> condition between them) gives every
+combination of them, with a warning.</p>
+<p><code>a:[…] =:X b:[…]</code> over an alignment layer X (an equivalence layer whose classes cross texts, scope <code>corpus</code>: <code>tuid</code>,
+<code>s_tuid</code>) is shown as pairs too, source <code>a</code> and target <code>b</code>, exactly as <code>a:[…] with b:[…] :: a.X = b.X</code>: the two
+tokens lie in different documents, so one hit spanning from one to the other would mean nothing. A layer kept within
+a text (coreference) keeps the two tokens one hit, and so does <code>=:X</code> followed by a command (<code>; count by a.lemma b.lemma</code>, <code>; tabulate …</code>), which reads the two-token hits.</p>
+<p><strong>JSON:</strong> parallel results use <strong>source/target</strong> spans (<code>parallel</code> in JSON output) alongside or instead of a single KWIC row.</p>
+<ul>
+<li><code>pando --json</code> / <code>--api</code> pages by <strong>source hit</strong> (<code>page.total</code> = source hits, <code>total_pairs</code> = pairs).</li>
+<li>pando-server <code>/query</code> (and the warm library behind FQS) returns <code>&quot;parallel&quot;: true</code> and <code>pairs: [{source, target, …}]</code>, each side shaped like a <code>/query</code> hit (with <code>fragment</code> / <code>highlight_map</code> when <code>&quot;fragment&quot;: true</code>; the target's query tokens are numbered after the source's there). Every token of a <code>/query</code> hit carries <code>group</code>: the query token it matched, counted within its own side. It pages by <strong>pair</strong>: <code>offset</code> / <code>limit</code> count pairs, <code>page.total</code> = pairs, <code>page.total_sources</code> = distinct source hits. The total is exact at once (no background count), and all pairs are kept in the result cache, so later pages do not run the query again.</li>
+<li>Pairs come in corpus order of the source hit, then of the target.</li>
+</ul>
+<p><strong>Speed.</strong> With one <code>::</code> alignment condition the two sides are joined on the aligned value (a hash join). When the target is a single token, its candidates are either pulled by the values the source side found or, when that would visit more positions than the target query has hits (sentence-level <code>tuid</code> copied onto every token of every language, say), the target query is counted and run on its own first. Region targets (<code>b:&lt;s …&gt;</code>) and region attributes (<code>s_tuid</code>) are hash-joined too.</p>
+<hr />
+<h2 id="5-aggregations-count-freq-and-translation-equivalents">5. Aggregations: <code>count</code>, <code>freq</code>, and translation equivalents</h2>
+<p>As in <a href="PANDO-CQL-Reference.html#named-queries-and-sessions">Named queries and sessions</a>, <strong>query names persist</strong> across statements in a session, so you can anchor an <strong>English (source) slice</strong> and then <strong>aggregate over aligned Dutch (target) tokens</strong>—the same idea as <code>Matches = …; count Matches by a.form;</code>, but with <code>eng</code> / <code>nld</code> and <code>s_tuid</code> / <code>tuid</code> alignment.</p>
+<p><strong>Sentence alignment</strong> — after you have run a query that binds the name <code>eng</code> to English hits for <em>property</em>, count <strong>how often each Dutch form</strong> appears in sentences that share a <code>tuid</code> with those English sentences:</p>
+<pre><code class="language-text">eng:[lemma=&quot;property&quot;] :: eng.text_lang = &quot;English&quot;
+</code></pre>
+<pre><code class="language-text">DutchWords = nld:[] :: match.text_lang = &quot;Dutch&quot; &amp; eng.s_tuid = nld.s_tuid; count DutchWords by nld.form;
+</code></pre>
+<p>The most frequent row in that table answers “most common Dutch <strong>surface</strong> form in the aligned sentences” (e.g. <em>bezit</em>, <em>eigendom</em>, … depending on the corpus). Use <strong><code>nld.lemma</code></strong> instead of <strong><code>nld.form</code></strong> for lemma frequencies.</p>
+<p><strong>Token alignment</strong> — when word-level <code>tuid</code> links translation units, restrict to Dutch tokens aligned to the same unit as the English <em>property</em> token:</p>
+<pre><code class="language-text">eng:[lemma=&quot;property&quot;] :: eng.text_lang = &quot;English&quot;
+</code></pre>
+<pre><code class="language-text">DutchAligned = nld:[] :: match.text_lang = &quot;Dutch&quot; &amp; eng.tuid = nld.tuid; count DutchAligned by nld.form;
+</code></pre>
+<p><strong>Multi-attribute breakdowns</strong> work the same as elsewhere: e.g. <code>count DutchWords by nld.lemma, nld.upos</code> for a cross-tab of lemma and part of speech. Use <strong><code>freq</code></strong> instead of <strong><code>count</code></strong> when you want normalized frequencies. Output sorting and limits are controlled from the CLI (see <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/CLI-Reference.md">CLI reference</a>).</p>
+<hr />
+<h2 id="6-checklist-for-indexers">6. Checklist for indexers</h2>
+<ol>
+<li><strong>Decide levels</strong> — sentence-only, token-only, or both.</li>
+<li><strong>Choose id scheme</strong> — stable, unique per translation unit you care about.</li>
+<li><strong>n:n</strong> — use <strong>pipe-separated</strong> lists; add <code>tuid</code> / <code>s_tuid</code> (and similar) to <strong><code>multivalue</code></strong> in the corpus header / <code>corpus.info</code>.</li>
+<li><strong>CoNLL-U</strong> — sentence <code># tuid = …</code>; token overrides <code>tuid=a|b</code> in MISC (see <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/TEITOK-Integration.md">TEITOK integration</a>).</li>
+<li><strong>Validate</strong> — <code>pando-check</code>, spot-check a few ids in <code>pando</code> / <code>--json</code> output.</li>
+</ol>
+<hr />
+<h2 id="7-see-also">7. See also</h2>
+<ul>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/TEITOK-Integration.md">TEITOK integration</a> — TEITOK layout, flexicorp, CoNLL-U ingestion</li>
+<li><a href="Multivalue-Attributes.html">Multivalue attributes</a> — pipe semantics, indexes, <code>count</code> / <code>freq</code></li>
+<li><a href="PANDO-CQL.html">PANDO-CQL.md</a> — tutorial; <a href="PANDO-CQL-Reference.html">reference</a> — multivalue table, <a href="PANDO-CQL-Reference.html#named-queries-and-sessions">named queries and sessions</a></li>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Index-and-Corpus-Layout.md">Index and corpus layout</a> — <code>corpus.info</code>, region attrs</li>
+</ul>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Aligned-Corpora-and-Parallel-Queries.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

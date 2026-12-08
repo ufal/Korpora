@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>flat: flat expression</title>
+<meta name="description" content="A person’s name (or parts thereof) may lack the hallmarks of general constructions in the language, such that no single word can be identified as the head, in which case a flat structure applies.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>flat</code>: flat expression</h1>
+<p>The <code>flat</code> relation is used to combine the elements of an expression where none of the immediate components can be identified as the sole head using standard substitution tests.
+This includes both cases where more than one component passes the head test – as in the name <em><b>John Smith</b></em>, where either <em>John</em> or <em>Smith</em> can replace the whole in most contexts – and cases where no component does – as in <em><b>San Francisco</b></em> (in English).
+Note also that the <code>flat</code> relation is appropriate in such cases only when no more specific relation applies.
+For example, in coordination structures annotated with the <a href="../dep/conj.html">conj</a> relation, any of the conjuncts can usually replace the whole.</p>
+<p>Flat expressions are annotated with a flat structure, where all subsequent components in the expression are attached to the
+first one using the <code>flat</code> label. The assumption is that in these expressions, the <code>flat</code> relations
+are not syntactic head-modifier relations, and that the structural annotation is in principle arbitrary.
+The components of a flat expression may have their own dependents, including nested flat structures.
+For example, in the name <em><b>Mary Jane Tyler Smith</b></em>, both the first name (<em><b>Mary Jane</b></em>) and the last name
+(<em><b>Tyler Smith</b></em>) are flat expressions, which are combined into a larger flat name (the tree appears <a href="#names">below</a>).</p>
+<p>The prototypes for flat are: (i) <a href="#names">personal names</a>, (ii) <a href="#foreign-expressions">foreign expressions</a>, (iii) <a href="#iconic-sequences">iconic sequences</a>, and (iv) <a href="#items-separated-for-readability">items separated for readability</a>.
+These are illustrated in the sections below.
+The application of <code>flat</code> may extend beyond these prototypes to, e.g., various kinds of name and number expressions.
+However, even if an expression is idiosyncratic or follows a specialized pattern, every effort should be made to find a head rather than employing <code>flat</code>.
+If a head can be found but no substantive dependency relation is appropriate, <a href="../dep/dep.html">dep</a> can be used.</p>
+<p>Note that what is considered to be transparent linguistic syntax (as opposed to flat structure) is subject to treebank-specific policies.
+(E.g., some treebanks might provide proper grammatical analyses in the presence of code-switching,
+or treat mathematical notation as following linguistic strategies like predication.)</p>
+<p>Some languages opt to subcategorize usages of <code>flat</code> <a href="https://universaldependencies.org/survey-deprel.html#flat">via subtypes</a>.
+In particular, many treebanks use the <code>flat:name</code> and <code>flat:foreign</code> subtypes converted from the v1 relations <code>name</code> and <code>foreign</code>.
+The examples on this page simply use plain <code>flat</code>.</p>
+<h2 id="names">Names</h2>
+<p>A person’s name (or parts thereof) may lack the hallmarks of general constructions in the language, such that no single word can be identified as the head, in which case a flat structure applies.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="176" height="85" viewBox="0 0 176 85" role="img" aria-label="Hillary Rodham Clinton">
+<path class="arc" d="M22 60V42H86V56"/><path class="head" d="M82.5 54L89.5 54L86 60Z"/><path class="arc" d="M29 60V22H148.5V56"/><path class="head" d="M145 54L152 54L148.5 60Z"/>
+<rect class="labelbg" x="43" y="35" width="22" height="13"/><text class="label" x="54" y="45.5">flat</text>
+<rect class="labelbg" x="77.8" y="15" width="22" height="13"/><text class="label" x="88.8" y="25.5">flat</text>
+<text class="word" x="25.5" y="77">Hillary</text>
+<text class="word" x="86" y="77">Rodham</text>
+<text class="word" x="148.5" y="77">Clinton</text>
+</svg></figure>
+<p>Nesting is possible:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="185" height="85" viewBox="0 0 185 85" role="img" aria-label="Mary Jane Tyler Smith">
+<path class="arc" d="M18 60V42H67.5V56"/><path class="head" d="M64 54L71 54L67.5 60Z"/><path class="arc" d="M116.5 60V42H161.5V56"/><path class="head" d="M158 54L165 54L161.5 60Z"/><path class="arc" d="M25 60V22H109.5V56"/><path class="head" d="M106 54L113 54L109.5 60Z"/>
+<rect class="labelbg" x="31.8" y="35" width="22" height="13"/><text class="label" x="42.8" y="45.5">flat</text>
+<rect class="labelbg" x="128" y="35" width="22" height="13"/><text class="label" x="139" y="45.5">flat</text>
+<rect class="labelbg" x="56.3" y="15" width="22" height="13"/><text class="label" x="67.3" y="25.5">flat</text>
+<text class="word" x="21.5" y="77">Mary</text>
+<text class="word" x="67.5" y="77">Jane</text>
+<text class="word" x="113" y="77">Tyler</text>
+<text class="word" x="161.5" y="77">Smith</text>
+</svg></figure>
+<p>On occasion, an expression with no clear head at the top level will have internal syntactic modifiers or punctuation:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="271" height="125" viewBox="0 0 271 125" role="img" aria-label="Dwayne &quot; The Rock &quot; Johnson">
+<path class="arc" d="M26.5 100V42H143V96"/><path class="head" d="M139.5 94L146.5 94L143 100Z"/><path class="arc" d="M33.5 100V22H239V96"/><path class="head" d="M235.5 94L242.5 94L239 100Z"/><path class="arc" d="M157 100V82H110V96"/><path class="head" d="M106.5 94L113.5 94L110 100Z"/><path class="arc" d="M150 100V62H76V96"/><path class="head" d="M72.5 94L79.5 94L76 100Z"/><path class="arc" d="M164 100V82H191V96"/><path class="head" d="M187.5 94L194.5 94L191 100Z"/>
+<rect class="labelbg" x="73.8" y="35" width="22" height="13"/><text class="label" x="84.8" y="45.5">flat</text>
+<rect class="labelbg" x="125.3" y="15" width="22" height="13"/><text class="label" x="136.3" y="25.5">flat</text>
+<rect class="labelbg" x="122.5" y="75" width="22" height="13"/><text class="label" x="133.5" y="85.5">det</text>
+<rect class="labelbg" x="96" y="55" width="34" height="13"/><text class="label" x="113" y="65.5">punct</text>
+<rect class="labelbg" x="160.5" y="75" width="34" height="13"/><text class="label" x="177.5" y="85.5">punct</text>
+<text class="word" x="30" y="117">Dwayne</text>
+<text class="word" x="76" y="117">&quot;</text>
+<text class="word" x="110" y="117">The</text>
+<text class="word" x="153.5" y="117">Rock</text>
+<text class="word" x="191" y="117">&quot;</text>
+<text class="word" x="239" y="117">Johnson</text>
+</svg></figure>
+<p>The scope of <code>flat</code> may extend beyond names of persons to names of other kinds of entities that depart from general headed structure.
+The expressions under this category must be established by language-specific criteria.</p>
+<p>The <a href="../feat/ExtPos.html">ExtPos</a> feature may be used to signal the external syntactic distribution of the flat expression—e.g., <code>ExtPos=PROPN</code> for <em>17</em> in:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="433" height="79" viewBox="0 0 433 79" role="img" aria-label="17 Across is wrong in this crossword .">
+<path class="arc" d="M59.5 40V22H150V36"/><path class="head" d="M146.5 34L153.5 34L150 40Z"/>
+<rect class="labelbg" x="93.8" y="15" width="22" height="13"/><text class="label" x="104.8" y="25.5">flat</text>
+<text class="word" x="59.5" y="57">17</text><text class="tag" x="59.5" y="71">NUM[ExtPos=PROPN]</text>
+<text class="word" x="150" y="57">Across</text><text class="tag" x="150" y="71">ADV</text>
+<text class="word" x="193" y="57">is</text>
+<text class="word" x="234" y="57">wrong</text>
+<text class="word" x="275" y="57">in</text>
+<text class="word" x="308.5" y="57">this</text>
+<text class="word" x="367.5" y="57">crossword</text>
+<text class="word" x="421" y="57">.</text>
+</svg></figure>
+<h3 id="flat-vs-non-flat-names">Flat vs. non-flat names</h3>
+<!-- NO LONGER (NECESSARILY) FLAT - MISCHIEVOUS NOMINALS:
+~~~ sdparse
+Carl XVI Gustaf
+flat(Carl-1, Gustaf-3)
+flat(Carl-1, XVI-2)
+~~~
+
+~~~ sdparse
+New York
+flat(New, York)
+~~~
+
+Titles/honorifics are also analyzed using the `flat` relation. Note that some titles are complex
+and have their own internal syntactic structure. Such structure is shown with regular relations embedded under `flat`:
+
+~~~ sdparse
+Mr. Smith
+flat(Mr., Smith)
+~~~
+
+~~~ sdparse
+President Obama
+flat(President, Obama)
+~~~
+
+~~~ sdparse
+French actor Gaspard Ulliel
+amod(actor-2, French-1)
+flat(actor-2, Gaspard-3)
+flat(actor-2, Ulliel-4)
+~~~
+
+~~~ sdparse
+Milliardär Ross Perot \n billionaire Ross Perot
+flat(Milliardär-1, Ross-2)
+flat(Milliardär-1, Perot-3)
+~~~
+
+However if the two halves of a descriptive title and a name appear to be two separate nominals, 
+then analysis with `flat` is not appropriate, and [u-dep/appos]() is appropriate. These cases are often set off by
+punctuation, such as a comma, but no punctuation may appear in more informal text. 
+You can generally test for such examples by asking if the two halves can be reversed; if they can, it is probably an `appos`; 
+see the examples there.
+-->
+<p>Names that have a regular syntactic structure, like <em>The Lord of the Rings</em> and <em>Captured By
+Aliens</em>, should be annotated with regular syntactic relations rather than flat structures:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="195" height="105" viewBox="0 0 195 105" role="img" aria-label="The Lord of the Rings">
+<path class="arc" d="M56.5 80V62H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M63.5 80V22H165V76"/><path class="head" d="M161.5 74L168.5 74L165 80Z"/><path class="arc" d="M172 80V42H96.5V76"/><path class="head" d="M93 74L100 74L96.5 80Z"/><path class="arc" d="M179 80V62H129V76"/><path class="head" d="M125.5 74L132.5 74L129 80Z"/>
+<rect class="labelbg" x="26.3" y="55" width="22" height="13"/><text class="label" x="37.3" y="65.5">det</text>
+<rect class="labelbg" x="97.3" y="15" width="34" height="13"/><text class="label" x="114.3" y="25.5">nmod</text>
+<rect class="labelbg" x="119.8" y="35" width="29" height="13"/><text class="label" x="134.3" y="45.5">case</text>
+<rect class="labelbg" x="143" y="55" width="22" height="13"/><text class="label" x="154" y="65.5">det</text>
+<text class="word" x="18" y="97">The</text>
+<text class="word" x="60" y="97">Lord</text>
+<text class="word" x="96.5" y="97">of</text>
+<text class="word" x="129" y="97">the</text>
+<text class="word" x="172" y="97">Rings</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="172" height="85" viewBox="0 0 172 85" role="img" aria-label="The king of Sweden">
+<path class="arc" d="M55.5 60V42H18V56"/><path class="head" d="M14.5 54L21.5 54L18 60Z"/><path class="arc" d="M62.5 60V22H138V56"/><path class="head" d="M134.5 54L141.5 54L138 60Z"/><path class="arc" d="M145 60V42H94.5V56"/><path class="head" d="M91 54L98 54L94.5 60Z"/>
+<rect class="labelbg" x="25.8" y="35" width="22" height="13"/><text class="label" x="36.8" y="45.5">det</text>
+<rect class="labelbg" x="83.3" y="15" width="34" height="13"/><text class="label" x="100.3" y="25.5">nmod</text>
+<rect class="labelbg" x="105.3" y="35" width="29" height="13"/><text class="label" x="119.8" y="45.5">case</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="59" y="77">king</text>
+<text class="word" x="94.5" y="77">of</text>
+<text class="word" x="141.5" y="77">Sweden</text>
+</svg></figure>
+<p>For organization names with clear syntactic modification structure, the dependencies should
+also reflect the syntactic modification structure using regular syntactic relations, as in:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="296" height="65" viewBox="0 0 296 65" role="img" aria-label="Natural Resources Conservation Service">
+<path class="arc" d="M95.5 40V22H28.5V36"/><path class="head" d="M25 34L32 34L28.5 40Z"/><path class="arc" d="M184 40V22H102.5V36"/><path class="head" d="M99 34L106 34L102.5 40Z"/><path class="arc" d="M267 40V22H191V36"/><path class="head" d="M187.5 34L194.5 34L191 40Z"/>
+<rect class="labelbg" x="45.5" y="15" width="33" height="13"/><text class="label" x="62" y="25.5">amod</text>
+<rect class="labelbg" x="114.8" y="15" width="57" height="13"/><text class="label" x="143.3" y="25.5">compound</text>
+<rect class="labelbg" x="200.5" y="15" width="57" height="13"/><text class="label" x="229" y="25.5">compound</text>
+<text class="word" x="28.5" y="57">Natural</text>
+<text class="word" x="99" y="57">Resources</text>
+<text class="word" x="187.5" y="57">Conservation</text>
+<text class="word" x="267" y="57">Service</text>
+</svg></figure>
+<p>In addition, regular syntactic relations are used: (i) for a modifying determiner or similar function word and (ii) to connect
+together the words of a description or name which involve embedded prepositional phrases, sentences, etc.,
+when these relations are (i) recognized in the language being annotated (i.e., the analyses below are for
+French, German, and Spanish, not English) and (ii) deemed not to be grammaticalized to the extent that the original role
+of the function words has been lost.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="80" height="65" viewBox="0 0 80 65" role="img" aria-label="Le Japon">
+<path class="arc" d="M55.5 40V22H13.5V36"/><path class="head" d="M10 34L17 34L13.5 40Z"/>
+<rect class="labelbg" x="23.5" y="15" width="22" height="13"/><text class="label" x="34.5" y="25.5">det</text>
+<text class="word" x="13.5" y="57">Le</text>
+<text class="word" x="55.5" y="57">Japon</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="175" height="85" viewBox="0 0 175 85" role="img" aria-label="Ludwig van Beethoven">
+<path class="arc" d="M140 60V42H77V56"/><path class="head" d="M73.5 54L80.5 54L77 60Z"/><path class="arc" d="M28 60V22H133V56"/><path class="head" d="M129.5 54L136.5 54L133 60Z"/>
+<rect class="labelbg" x="94" y="35" width="29" height="13"/><text class="label" x="108.5" y="45.5">case</text>
+<rect class="labelbg" x="63.5" y="15" width="34" height="13"/><text class="label" x="80.5" y="25.5">nmod</text>
+<text class="word" x="28" y="77">Ludwig</text>
+<text class="word" x="77" y="77">van</text>
+<text class="word" x="136.5" y="77">Beethoven</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="264" height="85" viewBox="0 0 264 85" role="img" aria-label="Miguel de Cervantes y Saavedra">
+<path class="arc" d="M133 60V22H226V56"/><path class="head" d="M222.5 54L229.5 54L226 60Z"/><path class="arc" d="M233 60V42H179V56"/><path class="head" d="M175.5 54L182.5 54L179 60Z"/><path class="arc" d="M126 60V42H71V56"/><path class="head" d="M67.5 54L74.5 54L71 60Z"/><path class="arc" d="M26.5 60V22H119V56"/><path class="head" d="M115.5 54L122.5 54L119 60Z"/>
+<rect class="labelbg" x="166" y="15" width="27" height="13"/><text class="label" x="179.5" y="25.5">conj</text>
+<rect class="labelbg" x="197" y="35" width="18" height="13"/><text class="label" x="206" y="45.5">cc</text>
+<rect class="labelbg" x="84" y="35" width="29" height="13"/><text class="label" x="98.5" y="45.5">case</text>
+<rect class="labelbg" x="55.8" y="15" width="34" height="13"/><text class="label" x="72.8" y="25.5">nmod</text>
+<text class="word" x="26.5" y="77">Miguel</text>
+<text class="word" x="71" y="77">de</text>
+<text class="word" x="126" y="77">Cervantes</text>
+<text class="word" x="179" y="77">y</text>
+<text class="word" x="229.5" y="77">Saavedra</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="139" height="105" viewBox="0 0 139 105" role="img" aria-label="Río de la Plata">
+<path class="arc" d="M117.5 80V42H50V76"/><path class="head" d="M46.5 74L53.5 74L50 80Z"/><path class="arc" d="M124.5 80V62H80V76"/><path class="head" d="M76.5 74L83.5 74L80 80Z"/><path class="arc" d="M16 80V22H110.5V76"/><path class="head" d="M107 74L114 74L110.5 80Z"/>
+<rect class="labelbg" x="69.3" y="35" width="29" height="13"/><text class="label" x="83.8" y="45.5">case</text>
+<rect class="labelbg" x="91.3" y="55" width="22" height="13"/><text class="label" x="102.3" y="65.5">det</text>
+<rect class="labelbg" x="46.3" y="15" width="34" height="13"/><text class="label" x="63.3" y="25.5">nmod</text>
+<text class="word" x="16" y="97">Río</text>
+<text class="word" x="50" y="97">de</text>
+<text class="word" x="80" y="97">la</text>
+<text class="word" x="117.5" y="97">Plata</text>
+</svg></figure>
+<p>A name may combine flat and non-flat structure. In a Portuguese text, the surname <em>Paulo da Silva</em> would be analyzed as follows:</p>
+<!-- REMOVED Júnior -->
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="188" height="85" viewBox="0 0 188 85" role="img" aria-label="Roberto Paulo da Silva">
+<path class="arc" d="M30.5 60V42H84.5V56"/><path class="head" d="M81 54L88 54L84.5 60Z"/><path class="arc" d="M91.5 60V22H164V56"/><path class="head" d="M160.5 54L167.5 54L164 60Z"/><path class="arc" d="M171 60V42H129V56"/><path class="head" d="M125.5 54L132.5 54L129 60Z"/>
+<rect class="labelbg" x="46.5" y="35" width="22" height="13"/><text class="label" x="57.5" y="45.5">flat</text>
+<rect class="labelbg" x="110.8" y="15" width="34" height="13"/><text class="label" x="127.8" y="25.5">nmod</text>
+<rect class="labelbg" x="135.5" y="35" width="29" height="13"/><text class="label" x="150" y="45.5">case</text>
+<text class="word" x="30.5" y="77">Roberto</text>
+<text class="word" x="88" y="77">Paulo</text>
+<text class="word" x="129" y="77">da</text>
+<text class="word" x="167.5" y="77">Silva</text>
+</svg></figure>
+<p>The above analyses of <em>Ludwig van Beethoven</em> and <em>Miguel de Cervantes y Saavedra</em> assume that <em>van</em> resp. <em>de</em> are prepositions.
+This is true in the languages of the names' origin, but it can be expected to change when the name is used in foreign text
+or when sufficient grammaticalization has taken place. For example,
+when names like this are annotated in English, the appropriate analysis is as a <code>flat</code> name:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="473" height="145" viewBox="0 0 473 145" role="img" aria-label="Ludwig van Beethoven was a famous German composer .">
+<path class="arc" d="M21 120V102H77V116"/><path class="head" d="M73.5 114L80.5 114L77 120Z"/><path class="arc" d="M28 120V82H136.5V116"/><path class="head" d="M133 114L140 114L136.5 120Z"/><path class="arc" d="M405 120V62H231V116"/><path class="head" d="M227.5 114L234.5 114L231 120Z"/><path class="arc" d="M412 120V82H275.5V116"/><path class="head" d="M272 114L279 114L275.5 120Z"/><path class="arc" d="M419 120V102H338V116"/><path class="head" d="M334.5 114L341.5 114L338 120Z"/><path class="arc" d="M398 120V42H197V116"/><path class="head" d="M193.5 114L200.5 114L197 120Z"/><path class="arc" d="M391 120V22H35V116"/><path class="head" d="M31.5 114L38.5 114L35 120Z"/><path class="arc" d="M426 120V102H461V116"/><path class="head" d="M457.5 114L464.5 114L461 120Z"/>
+<rect class="labelbg" x="38" y="95" width="22" height="13"/><text class="label" x="49" y="105.5">flat</text>
+<rect class="labelbg" x="71.3" y="75" width="22" height="13"/><text class="label" x="82.3" y="85.5">flat</text>
+<rect class="labelbg" x="307" y="55" width="22" height="13"/><text class="label" x="318" y="65.5">det</text>
+<rect class="labelbg" x="327.3" y="75" width="33" height="13"/><text class="label" x="343.8" y="85.5">amod</text>
+<rect class="labelbg" x="362" y="95" width="33" height="13"/><text class="label" x="378.5" y="105.5">amod</text>
+<rect class="labelbg" x="285.5" y="35" width="24" height="13"/><text class="label" x="297.5" y="45.5">cop</text>
+<rect class="labelbg" x="196.5" y="15" width="33" height="13"/><text class="label" x="213" y="25.5">nsubj</text>
+<rect class="labelbg" x="426.5" y="95" width="34" height="13"/><text class="label" x="443.5" y="105.5">punct</text>
+<text class="word" x="28" y="137">Ludwig</text>
+<text class="word" x="77" y="137">van</text>
+<text class="word" x="136.5" y="137">Beethoven</text>
+<text class="word" x="197" y="137">was</text>
+<text class="word" x="231" y="137">a</text>
+<text class="word" x="275.5" y="137">famous</text>
+<text class="word" x="338" y="137">German</text>
+<text class="word" x="408.5" y="137">composer</text>
+<text class="word" x="461" y="137">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="139" height="105" viewBox="0 0 139 105" role="img" aria-label="Río de la Plata">
+<path class="arc" d="M9 80V62H50V76"/><path class="head" d="M46.5 74L53.5 74L50 80Z"/><path class="arc" d="M16 80V42H80V76"/><path class="head" d="M76.5 74L83.5 74L80 80Z"/><path class="arc" d="M23 80V22H117.5V76"/><path class="head" d="M114 74L121 74L117.5 80Z"/>
+<rect class="labelbg" x="18.5" y="55" width="22" height="13"/><text class="label" x="29.5" y="65.5">flat</text>
+<rect class="labelbg" x="37" y="35" width="22" height="13"/><text class="label" x="48" y="45.5">flat</text>
+<rect class="labelbg" x="59.3" y="15" width="22" height="13"/><text class="label" x="70.3" y="25.5">flat</text>
+<text class="word" x="16" y="97">Río</text>
+<text class="word" x="50" y="97">de</text>
+<text class="word" x="80" y="97">la</text>
+<text class="word" x="117.5" y="97">Plata</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="378" height="85" viewBox="0 0 378 85" role="img" aria-label="Al Arabiya is a Saudi-owned news organization">
+<path class="arc" d="M8.5 60V42H57V56"/><path class="head" d="M53.5 54L60.5 54L57 60Z"/><path class="arc" d="M334.5 60V22H15.5V56"/><path class="head" d="M12 54L19 54L15.5 60Z"/>
+<rect class="labelbg" x="21.8" y="35" width="22" height="13"/><text class="label" x="32.8" y="45.5">flat</text>
+<rect class="labelbg" x="158.5" y="15" width="33" height="13"/><text class="label" x="175" y="25.5">nsubj</text>
+<text class="word" x="12" y="77">Al</text>
+<text class="word" x="57" y="77">Arabiya</text>
+<text class="word" x="102" y="77">is</text>
+<text class="word" x="130" y="77">a</text>
+<text class="word" x="192.5" y="77">Saudi-owned</text>
+<text class="word" x="265" y="77">news</text>
+<text class="word" x="334.5" y="77">organization</text>
+</svg></figure>
+<p>And in Modern German or French, these prepositions have generally just become a fossilized part of a family name
+and regularly appear without the given name. Again, here, the flat analysis seems correct:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="310" height="99" viewBox="0 0 310 99" role="img" aria-label="Von Hohenlohe gewann das Rennen .">
+<path class="arc" d="M14.5 60V42H79V56"/><path class="head" d="M75.5 54L82.5 54L79 60Z"/><path class="arc" d="M152 60V22H21.5V56"/><path class="head" d="M18 54L25 54L21.5 60Z"/>
+<rect class="labelbg" x="35.8" y="35" width="22" height="13"/><text class="label" x="46.8" y="45.5">flat</text>
+<rect class="labelbg" x="70.3" y="15" width="33" height="13"/><text class="label" x="86.8" y="25.5">nsubj</text>
+<text class="word" x="18" y="77">Von</text><text class="wordgloss" x="18" y="91">Von</text>
+<text class="word" x="79" y="77">Hohenlohe</text><text class="wordgloss" x="79" y="91">Hohenlohe</text>
+<text class="word" x="152" y="77">gewann</text><text class="wordgloss" x="152" y="91">won</text>
+<text class="word" x="203" y="77">das</text><text class="wordgloss" x="203" y="91">the</text>
+<text class="word" x="253" y="77">Rennen</text><text class="wordgloss" x="253" y="91">race</text>
+<text class="word" x="298" y="77">.</text><text class="wordgloss" x="298" y="91">.</text>
+</svg></figure>
+<!-- TODO: attachment of Jr.
+In the case of proper entities named after people, e.g. _Leland Stanford Jr. University_, the `flat` relation 
+should only be used inside the person name, with the rest of the construction analyzed compositionally using 
+normal syntactic relations:
+
+~~~ sdparse
+Leland Stanford Jr. University
+compound(University-4, Leland-1)
+flat(Leland-1, Stanford-2)
+flat(Leland-1, Jr.-3)
+~~~
+-->
+<!-- ALREADY COVERED BY Mary Jane Tyler Smith
+A flat structure can even be nested under another flat structure. For example, the words of an embedded nickname would be treated as a nested flat expression:
+
+~~~ sdparse
+Denise " Dee Dee " Bridgewater
+flat(Denise, Dee-3)
+flat(Dee-3, Dee-4)
+flat(Denise, Bridgewater)
+punct(Dee-3, "-2)
+punct(Dee-3, "-5)
+~~~
+-->
+<!-- MISCHIEVOUS NOMINALS - let's not articulate a policy here, at least not yet
+### Some further notes on relations for names
+
+_This paragraph briefly records some of the arguments that have been made in the past on relations for name structure. It is an issue over which there has historically been variation and about which there is some continuing debate._ Examples like 
+_French actor Gaspard Ulliel:_ Some treebanks have used `nmod` for titles and honorifics like _Mr._ or _French actor_. Most people think this is inappropriate, since an `nmod` dependent should be a full phrase, which will typically take its own case as a modifier in a cased language. In contrast, these titles seem to be part of the same phrase as the name that follows them; they show case agreement concord in a cased language. Some grammatical traditions, descending from Latin, call _French actor_ in such cases a "fixed (or close) apposition" and take the name as the head. UD has restricted the `appos` relation to following appositives (corresponding to "loose (or wide) apposition" in the Latin tradition). The relation `appos` is only used when you have two full nominals, typically joined loosely, and often separated by a punctuation mark like a comma. So `appos` is not correct for these cases. Sometimes the relation `compound` has been used, but this does not seem right. It implies headedness, and titles do not usually behave like compounds: in German, they are not joined to the following words, as compounds are normally joined in German, and they appear at the beginning of names in both German and Hebrew, even though German compounds are head last and Hebrew compounds are head first. So `compound` does not seem appropriate either. Some UDv1 treebanks used `name` for honorifics like _Mr._, although some felt that was wrong and `name` should be restricted to joining the proper nouns of multi-word names. In UDv2, `name` was removed and replaced by `flat`, which allowed a broader notion of a chunk of unheaded material. In the UDv2 guidelines, cases of both titles and honorifics are joined to names with `flat`.
+
+
+## Dates and Complex Numerals
+
+Date expressions come in many shapes and forms across languages. In some cases, they have a very clear syntactic
+structure, as in _the 4th of July_, and should be annotated with regular dependency relations. In other cases, they
+have a flat structure with no clearly discernible head, as in _1 December 2016_, in which case the `flat` relation 
+should be used. 
+
+~~~ sdparse
+the 4th of July
+det(4th, the)
+nmod(4th, July)
+case(July, of)
+~~~
+
+~~~ sdparse
+1 December 2016
+flat(1, December)
+flat(1, 2016)
+~~~
+
+The `flat` relation can also be used for other numerals and other numerical expressions that lack phrasal structure.
+
+~~~ sdparse
+four thousand
+flat(four, thousand)
+~~~
+-->
+<h2 id="foreign-expressions">Foreign expressions</h2>
+<p>This encompasses expressions that may have been borrowed or quoted, but whose original grammatical structure is not necessarily accessible to speakers of the language(s) being annotated.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="344" height="85" viewBox="0 0 344 85" role="img" aria-label="And then she went : gjiko frac zen .">
+<path class="arc" d="M144 60V42H210.5V56"/><path class="head" d="M207 54L214 54L210.5 60Z"/><path class="arc" d="M217.5 60V42H260V56"/><path class="head" d="M256.5 54L263.5 54L260 60Z"/><path class="arc" d="M224.5 60V22H299V56"/><path class="head" d="M295.5 54L302.5 54L299 60Z"/>
+<rect class="labelbg" x="151.8" y="35" width="51" height="13"/><text class="label" x="177.3" y="45.5">parataxis</text>
+<rect class="labelbg" x="227.8" y="35" width="22" height="13"/><text class="label" x="238.8" y="45.5">flat</text>
+<rect class="labelbg" x="250.8" y="15" width="22" height="13"/><text class="label" x="261.8" y="25.5">flat</text>
+<text class="word" x="18.5" y="77">And</text>
+<text class="word" x="61" y="77">then</text>
+<text class="word" x="102" y="77">she</text>
+<text class="word" x="144" y="77">went</text>
+<text class="word" x="181" y="77">:</text>
+<text class="word" x="217.5" y="77">gjiko</text>
+<text class="word" x="260" y="77">frac</text>
+<text class="word" x="299" y="77">zen</text>
+<text class="word" x="332" y="77">.</text>
+</svg></figure>
+<p>&quot;Foreign&quot; includes not just natural languages but also notational systems that are considered external to natural language proper and are governed by separate rules (e.g., musical chord progressions, software code excerpts).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="461" height="125" viewBox="0 0 461 125" role="img" aria-label="The Vienna Game move order is 1. e4 e5 2. Nc3 .">
+<path class="arc" d="M283.2 100V62H221.5V96"/><path class="head" d="M218 94L225 94L221.5 100Z"/><path class="arc" d="M285.1 100V82H260V96"/><path class="head" d="M256.5 94L263.5 94L260 100Z"/><path class="arc" d="M287 100V82H318V96"/><path class="head" d="M314.5 94L321.5 94L318 100Z"/><path class="arc" d="M289 100V62H350V96"/><path class="head" d="M346.5 94L353.5 94L350 100Z"/><path class="arc" d="M290.9 100V42H380V96"/><path class="head" d="M376.5 94L383.5 94L380 100Z"/><path class="arc" d="M292.8 100V22H414.5V96"/><path class="head" d="M411 94L418 94L414.5 100Z"/>
+<rect class="labelbg" x="235.9" y="55" width="33" height="13"/><text class="label" x="252.4" y="65.5">nsubj</text>
+<rect class="labelbg" x="260.6" y="75" width="24" height="13"/><text class="label" x="272.6" y="85.5">cop</text>
+<rect class="labelbg" x="291.5" y="75" width="22" height="13"/><text class="label" x="302.5" y="85.5">flat</text>
+<rect class="labelbg" x="308.5" y="55" width="22" height="13"/><text class="label" x="319.5" y="65.5">flat</text>
+<rect class="labelbg" x="324.4" y="35" width="22" height="13"/><text class="label" x="335.4" y="45.5">flat</text>
+<rect class="labelbg" x="342.7" y="15" width="22" height="13"/><text class="label" x="353.7" y="25.5">flat</text>
+<text class="word" x="18" y="117">The</text>
+<text class="word" x="67" y="117">Vienna</text>
+<text class="word" x="122" y="117">Game</text>
+<text class="word" x="172.5" y="117">move</text>
+<text class="word" x="221.5" y="117">order</text>
+<text class="word" x="260" y="117">is</text>
+<text class="word" x="288" y="117">1.</text>
+<text class="word" x="318" y="117">e4</text>
+<text class="word" x="350" y="117">e5</text>
+<text class="word" x="380" y="117">2.</text>
+<text class="word" x="414.5" y="117">Nc3</text>
+<text class="word" x="449" y="117">.</text>
+</svg></figure>
+<p>See further discussion at <a href="https://universaldependencies.org/foreign.html">Foreign Expressions and Code-Switching</a>.</p>
+<p><strong>History:</strong> UD v1 had a <code>foreign</code> relation, but this is no longer part of the relation taxonomy and has been subsumed under <code>flat</code>.</p>
+<h2 id="iconic-sequences">Iconic sequences</h2>
+<p>Sequences for which neither head-dependent nor coordination relationships apply include onomatopoeia (<em><b>quack quack quack</b></em>), “filler” words (<em><b>do re mi</b></em>), and gibberish (<em><b>blargety blarg blarg</b></em>).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="282" height="85" viewBox="0 0 282 85" role="img" aria-label="The duck said quack quack quack">
+<path class="arc" d="M104.5 60V42H144.5V56"/><path class="head" d="M141 54L148 54L144.5 60Z"/><path class="arc" d="M151.5 60V42H204.5V56"/><path class="head" d="M201 54L208 54L204.5 60Z"/><path class="arc" d="M158.5 60V22H257.5V56"/><path class="head" d="M254 54L261 54L257.5 60Z"/>
+<rect class="labelbg" x="114" y="35" width="21" height="13"/><text class="label" x="124.5" y="45.5">obj</text>
+<rect class="labelbg" x="167" y="35" width="22" height="13"/><text class="label" x="178" y="45.5">flat</text>
+<rect class="labelbg" x="197" y="15" width="22" height="13"/><text class="label" x="208" y="25.5">flat</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="61" y="77">duck</text>
+<text class="word" x="104.5" y="77">said</text>
+<text class="word" x="151.5" y="77">quack</text>
+<text class="word" x="204.5" y="77">quack</text>
+<text class="word" x="257.5" y="77">quack</text>
+</svg></figure>
+<h2 id="items-separated-for-readability">Items separated for readability</h2>
+<p>Here the units separated by spaces or punctuation cannot really be construed as separate lexemes. A common case is <strong>telephone numbers</strong>:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="306" height="165" viewBox="0 0 306 165" role="img" aria-label="Call 0118 999 881 999 119 725 3">
+<path class="arc" d="M17.5 140V122H47.9V136"/><path class="head" d="M44.4 134L51.4 134L47.9 140Z"/><path class="arc" d="M51.8 140V122H102.5V136"/><path class="head" d="M99 134L106 134L102.5 140Z"/><path class="arc" d="M55.6 140V102H142.5V136"/><path class="head" d="M139 134L146 134L142.5 140Z"/><path class="arc" d="M59.5 140V82H182.5V136"/><path class="head" d="M179 134L186 134L182.5 140Z"/><path class="arc" d="M63.4 140V62H221.5V136"/><path class="head" d="M218 134L225 134L221.5 140Z"/><path class="arc" d="M67.2 140V42H260V136"/><path class="head" d="M256.5 134L263.5 134L260 140Z"/><path class="arc" d="M71.1 140V22H294V136"/><path class="head" d="M290.5 134L297.5 134L294 140Z"/>
+<rect class="labelbg" x="22.2" y="115" width="21" height="13"/><text class="label" x="32.7" y="125.5">obj</text>
+<rect class="labelbg" x="66.1" y="115" width="22" height="13"/><text class="label" x="77.1" y="125.5">flat</text>
+<rect class="labelbg" x="88.1" y="95" width="22" height="13"/><text class="label" x="99.1" y="105.5">flat</text>
+<rect class="labelbg" x="110" y="75" width="22" height="13"/><text class="label" x="121" y="85.5">flat</text>
+<rect class="labelbg" x="131.4" y="55" width="22" height="13"/><text class="label" x="142.4" y="65.5">flat</text>
+<rect class="labelbg" x="152.6" y="35" width="22" height="13"/><text class="label" x="163.6" y="45.5">flat</text>
+<rect class="labelbg" x="171.6" y="15" width="22" height="13"/><text class="label" x="182.6" y="25.5">flat</text>
+<text class="word" x="17.5" y="157">Call</text>
+<text class="word" x="59.5" y="157">0118</text>
+<text class="word" x="102.5" y="157">999</text>
+<text class="word" x="142.5" y="157">881</text>
+<text class="word" x="182.5" y="157">999</text>
+<text class="word" x="221.5" y="157">119</text>
+<text class="word" x="260" y="157">725</text>
+<text class="word" x="294" y="157">3</text>
+</svg></figure>
+<p><strong>Filenames</strong> are another such case: they may contain spaces, and the components may or may not be recognizable as natural language strings, but in general filenames are not expected to follow regular syntactic structure. <code>flat</code> signals filenames are a context where regular syntactic rules do not apply (whether the component tokens are analyzed morphologically like words of an art title, or simply tagged as <a href="../pos/X.html">X</a>, or a mixture; the precise tokenization and morphological analysis is left to the discretion of treebanks). <code>ExtPos=PROPN</code> may be specified in the MISC column to signal that the whole filename functions externally as a proper noun. For example, the filename <code>Mydoc CHQ2 - Wednesday DRAFT (2).txt</code> might be analyzed as follows:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="529" height="219" viewBox="0 0 529 219" role="img" aria-label="Mydoc CHQ2 - Wednesday DRAFT ( 2 ) .txt">
+<path class="arc" d="M26.5 180V162H130.5V176"/><path class="head" d="M127 174L134 174L130.5 180Z"/><path class="arc" d="M33.5 180V142H182.5V176"/><path class="head" d="M179 174L186 174L182.5 180Z"/><path class="arc" d="M40.5 180V122H251.5V176"/><path class="head" d="M248 174L255 174L251.5 180Z"/><path class="arc" d="M47.5 180V102H324V176"/><path class="head" d="M320.5 174L327.5 174L324 180Z"/><path class="arc" d="M54.5 180V82H378.5V176"/><path class="head" d="M375 174L382 174L378.5 180Z"/><path class="arc" d="M61.5 180V62H424V176"/><path class="head" d="M420.5 174L427.5 174L424 180Z"/><path class="arc" d="M68.5 180V42H469.5V176"/><path class="head" d="M466 174L473 174L469.5 180Z"/><path class="arc" d="M75.5 180V22H513V176"/><path class="head" d="M509.5 174L516.5 174L513 180Z"/>
+<rect class="labelbg" x="67.5" y="155" width="22" height="13"/><text class="label" x="78.5" y="165.5">flat</text>
+<rect class="labelbg" x="97" y="135" width="22" height="13"/><text class="label" x="108" y="145.5">flat</text>
+<rect class="labelbg" x="135" y="115" width="22" height="13"/><text class="label" x="146" y="125.5">flat</text>
+<rect class="labelbg" x="174.8" y="95" width="22" height="13"/><text class="label" x="185.8" y="105.5">flat</text>
+<rect class="labelbg" x="205.5" y="75" width="22" height="13"/><text class="label" x="216.5" y="85.5">flat</text>
+<rect class="labelbg" x="231.8" y="55" width="22" height="13"/><text class="label" x="242.8" y="65.5">flat</text>
+<rect class="labelbg" x="258" y="35" width="22" height="13"/><text class="label" x="269" y="45.5">flat</text>
+<rect class="labelbg" x="283.3" y="15" width="22" height="13"/><text class="label" x="294.3" y="25.5">flat</text>
+<text class="word" x="51" y="197">Mydoc</text><text class="tag" x="51" y="211">X[ExtPos=PROPN]</text>
+<text class="word" x="130.5" y="197">CHQ2</text><text class="tag" x="130.5" y="211">X</text>
+<text class="word" x="182.5" y="197">-</text><text class="tag" x="182.5" y="211">PUNCT</text>
+<text class="word" x="251.5" y="197">Wednesday</text><text class="tag" x="251.5" y="211">PROPN</text>
+<text class="word" x="324" y="197">DRAFT</text><text class="tag" x="324" y="211">PROPN</text>
+<text class="word" x="378.5" y="197">(</text><text class="tag" x="378.5" y="211">PUNCT</text>
+<text class="word" x="424" y="197">2</text><text class="tag" x="424" y="211">NUM</text>
+<text class="word" x="469.5" y="197">)</text><text class="tag" x="469.5" y="211">PUNCT</text>
+<text class="word" x="513" y="197">.txt</text><text class="tag" x="513" y="211">X</text>
+</svg></figure>
+<p>It is not expected that a language's tokenization rules will make special exceptions for spaces in telephone numbers or filenames. That is, if spaces trigger token boundaries in general, they should also do so for telephone numbers and filenames; exceptional token-internal spaces will not be permitted.</p>
+<p>Not all “unnecessary” spaces warrant <code>flat</code>, however:</p>
+<ul>
+<li>improper spacing within a word should be addressed with <a href="../dep/goeswith.html">goeswith</a></li>
+<li>numerals with thousands separator spaces (e.g. <em>1 000 000</em>) <a href="../overview/tokenization.html">may be treated as single words</a> in languages where this convention is widespread</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:46 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/flat.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

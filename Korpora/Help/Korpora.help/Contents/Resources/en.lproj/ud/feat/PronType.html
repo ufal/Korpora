@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>PronType: pronominal type</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>PronType</code>: pronominal type</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Art">Art</a></td>
+  <td><a href="#Dem">Dem</a></td>
+  <td><a href="#Emp">Emp</a></td>
+  <td><a href="#Exc">Exc</a></td>
+  <td><a href="#Ind">Ind</a></td>
+  <td><a href="#Int">Int</a></td>
+  <td><a href="#Neg">Neg</a></td>
+  <td><a href="#Prs">Prs</a></td>
+  <td><a href="#Rcp">Rcp</a></td>
+  <td><a href="#Rel">Rel</a></td>
+  <td><a href="#Tot">Tot</a></td>
+</tr>
+</table>
+<p>This feature typically applies to
+<a href="../pos/PRON.html">pronouns</a>,
+pronominal adjectives (<a href="../pos/DET.html">determiners</a>),
+pronominal <a href="../pos/NUM.html">numerals</a> (quantifiers) and
+pronominal <a href="../pos/ADV.html">adverbs</a>.</p>
+<h3 id="prs-personal-or-possessive-personal-pronoun-or-determiner"><a name="Prs"><code>Prs</code></a>: personal or possessive personal pronoun or determiner</h3>
+<p>See also the <a href="../feat/Poss.html">Poss</a> feature that distinguishes normal personal
+pronouns from possessives. Note that <code>Prs</code> also includes reflexive
+personal/possessive pronouns (e.g. [cs] <em>se / svůj;</em> see the
+<a href="../feat/Reflex.html">Reflex</a> feature).</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[en] <em>I, you, he, she, it, we, they, my, your, his, her, its, our,
+their, mine, yours, hers, ours, theirs</em></li>
+<li>[cs] <em>já, ty, on, ona, ono, my, vy, oni, ony, se, můj, tvůj, jeho, její, náš,
+váš, jejich, svůj</em></li>
+</ul>
+<h3 id="rcp-reciprocal-pronoun"><a name="Rcp"><code>Rcp</code></a>: reciprocal pronoun</h3>
+<p>This value is used for pronouns that are specifically reciprocal. If a reflexive pronoun can be used to convey reciprocal meaning,
+it is still labeled as reflexive (<code>PronType=Prs|Reflex=Yes</code>). It is not marked as reciprocal in contexts in which it is used
+reciprocally.</p>
+<p>Reciprocal means that there is a plural subject and every member of the group does the thing described by the predicate to
+every other member of the group. A reciprocal pronoun is used in the object position to signal such configuration.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[de] <em>einander</em> “each other”</li>
+<li>[da] <em>hinanden</em> “each other”</li>
+</ul>
+<h3 id="art-article"><a name="Art"><code>Art</code></a>: article</h3>
+<p>Article is a special case of determiner that bears the feature of
+<a href="../feat/Definite.html">definiteness</a> (in other languages, the feature may be
+marked directly on nouns).</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[en] <em>a, an, the</em></li>
+<li>[de] <em>ein, eine, der, die, das</em></li>
+<li>[es] <em>un, una, el, la</em></li>
+</ul>
+<h3 id="int-interrogative-pronoun-determiner-numeral-or-adverb"><a name="Int"><code>Int</code></a>: interrogative pronoun, determiner, numeral or adverb</h3>
+<p>Note that possessive interrogative determiners (<em>whose</em>) can be
+distinguished by the <a href="../feat/Poss.html">Poss</a> feature.</p>
+<h4 id="examples-3">Examples:</h4>
+<ul>
+<li>[cs/en] <em>kdo / who, co / what, který / which, čí / whose, kolik /
+how many, how much, kolikátý / how-maniest</em> (ordinal quantifier),
+<em>kolikrát / how many times, kde / where, kam / where to, kdy / when,
+jak / how, proč / why</em></li>
+</ul>
+<h3 id="rel-relative-pronoun-determiner-numeral-or-adverb"><a name="Rel"><code>Rel</code></a>: relative pronoun, determiner, numeral or adverb</h3>
+<p>Note that in many languages this class heavily overlaps with
+interrogatives, yet there are pronouns that are only relative, and in
+some languages (Bulgarian, Hindi) the two classes are distinct.</p>
+<h4 id="examples-4">Examples:</h4>
+<ul>
+<li>[cs] <em>jenž, což</em> “which”, “that” (relative but not interrogative
+pronouns); <em>jehož</em> “whose” (possessive relative pronoun)</li>
+</ul>
+<h3 id="exc-exclamative-determiner"><a name="Exc"><code>Exc</code></a>: exclamative determiner</h3>
+<p>Exclamative pro-adjectives (determiners) express the speaker’s surprise towards
+the modified noun, e.g. <em>what</em> in “What a surprise!” In many languages,
+exclamative determiners are recruited from the set of interrogative determiners.
+Therefore, not all tagsets distinguish them.</p>
+<h4 id="examples-5">Examples:</h4>
+<ul>
+<li>[it] <em>che</em></li>
+<li>[cs] <em>jaký</em> as in “Jaké překvapení!”</li>
+<li>[en] <em>what</em> as in “What a surprise!”</li>
+</ul>
+<h3 id="dem-demonstrative-pronoun-determiner-numeral-or-adverb"><a name="Dem"><code>Dem</code></a>: demonstrative pronoun, determiner, numeral or adverb</h3>
+<p>These are often parallel to interrogatives. Some tagsets might also
+distinguish a separate feature of distance (<em>here / there</em>; [es] <em>aquí
+/ ahí / allí</em>).</p>
+<h4 id="examples-6">Examples</h4>
+<ul>
+<li>[cs/en] <em>tento / this, tamten / that, takový / such, týž / same,
+tolik / so much, tolikátý / so-maniest</em> (ordinal number), <em>tolikrát
+/ so many times, tady / here, tam / there, teď / now, tehdy / then,
+tak / so</em></li>
+</ul>
+<h3 id="emp-emphatic-determiner"><a name="Emp"><code>Emp</code></a>: emphatic determiner</h3>
+<p>Emphatic pro-adjectives (determiners) emphasize the nominal they depend on.
+There are similarities with reflexive and demonstrative pronouns / determiners.</p>
+<h4 id="examples-7">Examples</h4>
+<ul>
+<li>[ro] <em>însuși</em></li>
+<li>[cs] <em>sám</em></li>
+<li>[en] <em>himself</em> as in “He himself did it.”</li>
+</ul>
+<h3 id="tot-total-collective-pronoun-determiner-or-adverb"><a name="Tot"><code>Tot</code></a>: total (collective) pronoun, determiner or adverb</h3>
+<h4 id="examples-8">Examples</h4>
+<ul>
+<li>[cs/en] <em>každý / every, everybody, everyone, each, všechno /
+everything, all, všude / everywhere, vždy / always</em></li>
+</ul>
+<h3 id="neg-negative-pronoun-determiner-or-adverb"><a name="Neg"><code>Neg</code></a>: negative pronoun, determiner or adverb</h3>
+<p>Negative pronominal words are distinguished from negating <a href="../pos/PART.html">particles</a>
+and from words that inflect for polarity (verbs, adjectives etc.) Those words
+do not use <code>PronType=Neg</code>, they use <code>Polarity=Neg</code> instead. See the
+<a href="../feat/Polarity.html">Polarity</a> feature for further details.</p>
+<h4 id="examples-9">Examples:</h4>
+<ul>
+<li>[cs/en] <em>nikdo / nobody, nic / nothing, nijaký / no, ničí / no
+one's</em> (possessive negative determiner), <em>žádný / no, none, nikde /
+nowhere, nikdy / never, nijak / no way</em> (lit. “no-how”)</li>
+</ul>
+<h3 id="ind-indefinite-pronoun-determiner-numeral-or-adverb"><a name="Ind"><code>Ind</code></a>: indefinite pronoun, determiner, numeral or adverb</h3>
+<p>Note that some tagsets might further subclassify this category to
+distinguish “some” from “any” etc. Such distinctions are not part of
+universal features but may be added in language-specific extensions.</p>
+<h4 id="examples-10">Examples</h4>
+<ul>
+<li>[cs/en] <em>někdo / somebody, něco / something, některý / some, něčí /
+someone's</em> (possessive indefinite pronoun), <em>několik / a few,
+several</em> (indefinite numeral/quantifier), <em>několikátý / “a fewth”,
+“severalth”</em> (indefinite ordinal numeral), <em>několikrát / a few
+times, several times, někde / somewhere, někdy / sometimes, nějak /
+somehow</em></li>
+<li>[cs/en] <em>kdokoli / anybody, cokoli / anything, kterýkoli / any,
+číkoli / anyone's</em> (possessive indefinite pronoun), <em>kdekoli /
+anywhere, kdykoli / any time, jakkoli / anyhow</em></li>
+<li>[cs/en] <em>málokdo / few people, leckdo / quite a few people, kdosi /
+somebody…</em></li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:00 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/PronType.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

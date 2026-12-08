@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Dependency queries</title>
+<meta name="description" content="Dependency search requires a corpus with:">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+<a name="dependency-queries"></a>
+<main>
+<h1 id="dependency-queries">Dependency queries</h1>
+<p>Dependency search requires a corpus with:</p>
+<ul>
+<li>Sentence structure <strong><code>s</code></strong> (regions in <code>s.rgn</code>), and</li>
+<li>Dependency arrays built from token head indices during indexing (<code>dep.head</code>, <code>dep.euler_in</code>, <code>dep.euler_out</code>, etc.).</li>
+</ul>
+<h2 id="between-token-operators">Between-token operators</h2>
+<p>Operators between tokens include:</p>
+<ul>
+<li><strong><code>&gt;</code></strong> / <strong><code>&lt;</code></strong>: head / dependent (direct)</li>
+<li><strong><code>&gt;&gt;</code> / <code>&lt;&lt;</code></strong>: transitive descendants / ancestors (tree traversal)</li>
+<li><strong><code>~</code></strong>: the same head (siblings): <code>v:[upos=&quot;VERB&quot;] &gt; [deprel=&quot;nsubj&quot;] ~ [deprel=&quot;obj&quot;] ~ [deprel=&quot;iobj&quot;]</code>,
+several dependents of one head in one hit</li>
+<li>Negated forms (e.g. <code>!&lt;</code>) where supported</li>
+</ul>
+<p>See <a href="PANDO-CQL.html#dependency-relations">PANDO-CQL.md</a> for an introduction and the <a href="PANDO-CQL-Reference.html#dependency-relations">reference</a> for the full operator set.</p>
+<h2 id="inside-token-restrictions">Inside-token restrictions</h2>
+<p>PML-TQ-style restrictions embed a subtree on the token, e.g.:</p>
+<pre><code class="language-text">[upos=&quot;NOUN&quot; &amp; child [upos=&quot;DET&quot;]]
+</code></pre>
+<p><code>child</code>, <code>parent</code>, <code>ancestor</code>, <code>descendant</code>, <code>sibling</code> (and negations) are implemented as token restrictions.</p>
+<h2 id="dependency-collocations">Dependency collocations</h2>
+<p><code>dcoll</code> walks dependency edges (specific labels, <code>head</code>, <code>children</code>, <code>descendants</code>, …). Options such as <code>--window</code> do not apply the same way as linear <code>coll</code>; see CQL doc and <code>pando --help</code>.</p>
+<h2 id="head-attributes">Head attributes</h2>
+<p><code>pando-index</code> (when it builds an index, and <code>--upgrade</code>) stores, for <code>upos</code>,
+<code>deprel</code> and <code>lemma</code> by default (<code>--head-attrs none</code> opts out, <code>--head-attrs A,B</code> chooses), the value of each attribute A on every token's dependency head
+(KonText / Manatee corpora often carry the same as <code>p_lemma</code>, <code>p_upos</code>). These
+are storage only: they are not listed with the attributes, not shown in hits
+and not named in queries (<code>head#lemma</code> is refused). A head attribute has no per-token
+file of its own (its value at a token is A's at the token's head, through
+<code>dep.head_rel</code>): it is a lexicon, packed postings (<code>.rev.pfb</code>, verified, the
+plain <code>.rev</code> dropped) and, for upos / deprel, bitmaps — on the 38M demo 287 MB
+for upos, deprel and lemma together (about 7.5 bytes per token). The engine uses them to
+answer the head's conditions on the dependent itself:</p>
+<ul>
+<li><code>[deprel=&quot;nsubj&quot; &amp; parent [upos=&quot;VERB&quot;]]</code>: a <code>parent [P]</code> restriction (not
+negated, unlabeled, not inside another restriction) becomes a condition on
+the token, so the one-token fast paths (bitmaps, posting merges) apply, in
+any query and any token: <code>[upos=&quot;ADJ&quot;] [upos=&quot;NOUN&quot; &amp; parent [upos!=&quot;VERB&quot;]]</code>.</li>
+<li><code>[upos=&quot;VERB&quot;] &gt; [deprel=&quot;nsubj&quot;]</code> (or <code>[deprel=&quot;nsubj&quot;] &lt; [upos=&quot;VERB&quot;]</code>):
+a two-token query with one <code>&gt;</code> / <code>&lt;</code> is answered as the one-token query on
+the dependent, and the head is put back into each hit — the hits, their two
+positions, labels and order are the same. <code>count by</code> works when its fields
+name the tokens: <code>a:[upos=&quot;VERB&quot;] &gt; b:[deprel=&quot;obj&quot;]; count by a.lemma, b.lemma</code>.</li>
+</ul>
+<p>Both apply when every attribute in P has a head attribute (region attributes
+of <code>s</code> / <code>text</code> / <code>doc</code> may appear too: a head shares its dependent's
+sentence). On a 38M-token UD corpus <code>[upos=&quot;VERB&quot;] &gt; [deprel=&quot;nsubj&quot;]</code> reads
+15 MB from disk instead of 108 MB (cold 30 ms instead of 640 ms), and
+<code>[deprel=&quot;nsubj&quot; &amp; parent [upos=&quot;VERB&quot;]]</code> takes 6 ms instead of 200 ms.
+Unlike the edge postings (<code>--dep-pairs H:C</code>, one file per pair of
+attributes), N head attributes cover every combination. <code>&gt;&gt;</code>, <code>!&gt;</code>,
+<code>not parent [ ]</code> and longer chains of relations keep the dependency paths.
+<code>PANDO_HEADATTR=off</code> disables both rewrites (tests, benchmarks).</p>
+<h2 id="index">Index</h2>
+<p>Without <code>dep.*</code> files, dependency queries are unavailable or degraded. Run <code>pando-check</code> and verify <code>corpus.info</code> / file list after indexing.</p>
+<p>Files: <code>dep.head</code> (sentence-local head, int16 per token), <code>dep.euler_in</code> /
+<code>dep.euler_out</code> (Euler tour times for <code>&gt;&gt;</code> / descendants, int16 each),
+<code>dep.head_rel</code> (head − position, int16) and <code>dep.head_rel8</code> (the same in one
+byte per token, with the few offsets beyond ±127 in <code>dep.head_rel8.exc</code>; 1891
+of 38M tokens in the UD demo). <code>pando-index --upgrade</code> writes the derived
+files; readers use <code>dep.head_rel8</code> when it is there.
+<code>pando-index --upgrade &lt;dir&gt; --compact-deps</code> then removes <code>dep.head</code> and
+<code>dep.head_rel</code> after checking that <code>dep.head_rel8</code> gives the same head for
+every token: 8 → 5 bytes per token of dependency data (on the demo 305 → 191
+MB), at the same query speed. An index compacted this way needs this pando
+version or later.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="Overlapping-and-Nested-Regions.html">Overlapping and nested regions</a> — <code>containing subtree</code></li>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Index-and-Corpus-Layout.md">Index and corpus layout</a></li>
+</ul>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Dependency-Queries.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

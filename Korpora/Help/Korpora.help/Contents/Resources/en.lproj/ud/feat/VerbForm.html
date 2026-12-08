@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>VerbForm: form of verb or deverbative</title>
+<meta name="description" content="Used in Latin and Ancient Greek. Not to confuse with gerund.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>VerbForm</code>: form of verb or deverbative</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Conv">Conv</a></td>
+  <td><a href="#Fin">Fin</a></td>
+  <td><a href="#Gdv">Gdv</a></td>
+  <td><a href="#Ger">Ger</a></td>
+  <td><a href="#Inf">Inf</a></td>
+  <td><a href="#Part">Part</a></td>
+  <td><a href="#Sup">Sup</a></td>
+  <td><a href="#Vnoun">Vnoun</a></td>
+</tr>
+</table>
+<p>Even though the name of the feature seems to suggest that it is used
+exclusively with <a href="../pos/VERB.html">verbs</a>, it is not the case. Some verb
+forms in some languages actually form a gray zone between verbs and
+other parts of speech (<a href="../pos/NOUN.html">nouns</a>, <a href="../pos/ADJ.html">adjectives</a>
+and <a href="../pos/ADV.html">adverbs</a>). For instance, participles may be either
+classified as verbs or as adjectives, depending on language and
+context. In both cases <code>VerbForm=Part</code> may be used to separate them
+from other verb forms or other types of adjectives.</p>
+<h3 id="fin-finite-verb"><a name="Fin"><code>Fin</code></a>: finite verb</h3>
+<p>Rule of thumb: if it has non-empty <a href="../feat/Mood.html">Mood</a>, it is finite. But beware
+that some tagsets conflate verb forms and moods into one feature.</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[en] <em>I <b>do</b>, he <b>does</b></em></li>
+</ul>
+<h3 id="inf-infinitive"><a name="Inf"><code>Inf</code></a>: infinitive</h3>
+<p>Infinitive is the citation form of verbs in many languages. Unlike in
+English, it often has morphological form that is distinct from the
+finite forms. Infinitives may be used together with auxiliaries to
+form periphrastic tenses (e.g. future tense [cs] <em>budu <b>sedět</b> v
+letadle</em> “I will sit in a plane”), they appear as arguments of modal
+verbs etc. In some languages, e.g. in Hindi, they behave similarly
+to nouns and are used as such (similar to the gerund in English).
+Nevertheless, this observation is not universal and, e.g. in Slavic
+languages, infinitives are quite distinct from verbal nouns.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[de] <em>ich muss <b>gehen</b></em> “I must <b>go</b>”</li>
+<li>[pt] <em>eu preciso <b>ir</b></em> “I must <b>go</b>”</li>
+</ul>
+<h3 id="sup-supine"><a name="Sup"><code>Sup</code></a>: supine</h3>
+<p>Supine is a rare verb form. It survives in some Slavic languages
+(Slovenian) and is used instead of infinitive as the argument of
+motion verbs (old [cs] <em>jdu <b>spat</b></em> lit. <em>I-go sleep</em>).</p>
+<p>A form called &quot;supine&quot; also exists in Swedish where it is a special
+form of the participle, used to form the composite past form of a
+verb.  It is used after the auxiliary verb <em>ha</em> (to have) but not
+after <em>vara</em> (to be):</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[sv] Simple past: I ate (the) dinner = <em>Jag åt maten</em> (using preterite)</li>
+<li>[sv] Composite past: I have eaten (the) dinner = <em>Jag har <b>ätit</b> maten</em> (using supine)</li>
+<li>[sv] Past participle common: (The) dinner is eaten = <em>Maten är äten</em> (using past participle)</li>
+<li>[sv] Past participle neuter: (The) apple is eaten = <em>Äpplet är ätet</em></li>
+<li>[sv] Past participle plural: (The) apples are eaten = <em>Äpplena är ätna</em></li>
+</ul>
+<h3 id="part-participle-verbal-adjective"><a name="Part"><code>Part</code></a>: participle, verbal adjective</h3>
+<p>Participle is a non-finite verb form that shares properties of verbs
+and adjectives. Its usage varies across languages. It may be used to
+form various periphrastic verb forms such as complex tenses and
+passives; it may be also used purely adjectively.</p>
+<p>Other features may help to distinguish past/present participles
+(English), active/passive participles (Czech), imperfect/perfect
+participles (Hindi) etc.</p>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[en] <em>he could have <b>been prepared</b> if he had
+<b>forseen</b> it</em>; <em>I will be <b>driving</b> home</em>.</li>
+</ul>
+<h3 id="conv-converb-transgressive-adverbial-participle-verbal-adverb"><a name="Conv"><code>Conv</code></a>: converb, transgressive, adverbial participle, verbal adverb</h3>
+<p>The converb, also called adverbial participle or transgressive, is a non-finite
+verb form that shares properties of verbs and adverbs. It appears
+e.g. in Slavic and Indo-Aryan languages.</p>
+<p>Note that this value was called <code>Trans</code> in UD v1 and it has been renamed <code>Conv</code>
+in UD v2.</p>
+<h4 id="examples-4">Examples</h4>
+<ul>
+<li>[cs] <em>zírali na mne, pevně <b>svírajíce</b> své zbraně</em> &quot;they
+stared at me <b>while gripping</b> their guns firmly&quot;;
+<em><b>udělavši</b> večeři, zavolala rodinu ke stolu</em> &quot;<b>having
+prepared</b> the dinner, she called her family to the table&quot;</li>
+</ul>
+<h3 id="gdv-gerundive"><a name="Gdv"><code>Gdv</code></a>: gerundive</h3>
+<p>Used in Latin and Ancient Greek. Not to confuse with gerund.</p>
+<h4 id="examples-5">Examples</h4>
+<ul>
+<li>[la] <em>puer <b>laudandus</b> est</em> “the boy <b>should</b> be <b>praised</b>”</li>
+</ul>
+<h3 id="ger-gerund"><a name="Ger"><code>Ger</code></a>: gerund</h3>
+<p>Using <code>VerbForm=Ger</code> is discouraged and alternatives should be considered first
+because the term <em>gerund</em> is rather confusing: the English gerund is a verbal
+noun or a converb, and it shares the morphological form with present participle
+(which may mean that the tagset will not distinguish it from the participle);
+the <em>gerundio</em> in Spanish and other Romance languages shows some similarities
+with present participles and with converbs, but not with verbal nouns; likewise,
+some Slavists use the English term gerund to denote converbs (adverbial
+participles), which should be labeled <code>VerbForm=Conv</code>; and UD version 1
+recommended (inspired by English) to use it for verbal nouns, which in UD v2
+should use <code>VerbForm=Vnoun</code>.</p>
+<p>However, the feature is still available in UDv2 and can be used if the
+alternatives do not seem acceptable. The feature may be removed in future
+versions but comprehensive investigation has to be done first.</p>
+<h4 id="examples-6">Examples</h4>
+<ul>
+<li>[en] <em>I look forward to <b>seeing</b> you</em>; <em>he turns a blind
+eye to my <b>being</b> late</em></li>
+</ul>
+<h3 id="vnoun-verbal-noun-masdar"><a name="Vnoun"><code>Vnoun</code></a>: verbal noun, masdar</h3>
+<p>Verbal nouns other than infinitives.
+Also called masdars by some authors, e.g. Haspelmath, 1995.</p>
+<p>While in some languages verbal noun and infinitive may be two labels for the
+same category (and then the language-specific documentation must specify which
+label should be used), in other languages these categories are distinct. For
+example, most Slavic languages have infinitive as a specific, uninflected form
+of the verb, and they also have derived verbal nouns, which behave much like
+ordinary nouns, have a noun-like distribution (different from infinitives),
+and inflect for case and number.</p>
+<h4 id="examples-7">Examples</h4>
+<ul>
+<li>[cs] <em><b>dělání</b></em> “doing”</li>
+</ul>
+<h3 id="references">References</h3>
+<ul>
+<li>Haspelmath, Martin. 1995. The converb as a cross-linguistically valid category. <em>Converbs in Cross-Linguistic Perspective: Structure and Meaning of Adverbial Verb Forms – Adverbial Participles, Gerunds –,</em> edited by Martin Haspelmath and Ekkehard König, Berlin: Mouton de Gruyter, Empirical Approaches to Language Typology, 1–56.</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:07 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/VerbForm.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

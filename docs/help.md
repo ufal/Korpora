@@ -1,13 +1,30 @@
 # Korpora Help: an Apple Help Book with the query docs, the UD guidelines and a tutorial
 
-Status: planned 2026-12-08, approved by the user; nothing built yet.
+Status (2026-12-08): steps 0-2 done: the generator, the pando and UD sections, the Help menu. Steps 3-5 (the guide, the
+tutorial with screenshots, the release check) to do.
+
+What was learned building it:
+- **The UD docs are Apache 2.0** (the UniversalDependencies/docs repo), not CC BY-SA as first planned: each page
+  credits UD, links the original, and names the licence.
+- **swift-markdown's `HTMLFormatter` doesn't escape** `<` and `&` in text and code, so the builder uses cmark-gfm directly
+  (the same C library, through swift-cmark), which also gives tables.
+- **UD writes links three ways**: Markdown, `[PROPN]()` resolved by name, and raw `<a href>` in HTML. So links are
+  rewritten in the finished HTML. Links to a heading a page doesn't have (UD's ExtPos page) go to the page.
+- **UD's examples are drawn**: 608 of 636 `sdparse` and `conllu` examples become SVG arc diagrams (square arcs, labels,
+  tags, word-by-word glosses, light and dark). brat repeats the relations for each gloss line; they're drawn once. The
+  28 left are glossed by morpheme, with gloss lines that don't align with the words; they stay as text.
+- **macOS 27 shows help in the Tips app**, not Help Viewer. It finds the book only after the app registers it:
+  `NSHelpManager.shared.registerBooks(in: .main)` at launch. A page can take some seconds to appear the first time.
+- **hiutil 2.0 only writes the CoreSpotlight index** (`Korpora.cshelpindex`, `HPDBookCSIndexPath`); the LSM one is gone.
+- **Universal Dependencies Guidelines stays enabled** whatever the corpus: the pages are bundled and worth reading
+  before a corpus is open.
 
 ## Context
 
 Users have no documentation in Korpora: there is no Help menu (`AppDelegate.makeMainMenu`, `Korpora/Korpora/AppDelegate.swift`
 around line 135, builds App, File, Edit, Query, View and Window only). What they need is scattered: pando's query language
 (the pando wiki, MIT licence, 22 pages, no images), its dialects (CWB, Manatee, PML-TQ), and for UD corpora the UD
-guidelines (CC BY-SA 4.0). The user asked for these in the Mac Help menu, with formatting and images, and for a Korpora
+guidelines (Apache 2.0). The user asked for these in the Mac Help menu, with formatting and images, and for a Korpora
 tutorial with screenshots.
 
 What the user decided:
@@ -24,7 +41,7 @@ What the user decided:
 | Korpora guide and tutorial | new `docs/help/*.md` with images in `docs/help/images/` (written for users, not the dev notes in `docs/`) | the repo |
 | What's New | `docs/release-notes/*.md` | the repo |
 | Query language (pando) | the user-facing pages of the pando wiki: PANDO-CQL, PANDO-CQL-Reference, Dependency-Queries, Multivalue-Attributes, Collocations-and-Keyness, Overlapping-and-Nested-Regions, Constituency-and-Nested-Regions, Aligned-Corpora…, Query-Language-and-CQL (dialects, PML-TQ). Left out: install, CLI, server, index layout, TEITOK, benchmark, contributing; links to them go to the GitHub wiki | `scripts/PANDO_REF`, the pando the app bundles, so the docs match the engine |
-| UD guidelines | UniversalDependencies/docs (`_u-pos`, `_u-dep`, `_u-feat`, plus the overview pages), with the CC BY-SA credit on each page and a link to the original | a UD release tag recorded in the generator |
+| UD guidelines | UniversalDependencies/docs (`_u-pos`, `_u-dep`, `_u-feat`, plus the overview pages), with UD's credit and licence on each page and a link to the original | a UD release tag recorded in the generator |
 
 A short Korpora page opens the pando section and maps the wiki's CLI terms to the app: `; count by` is the Frequency
 composer, `coll` is Collocations, and options like `--json` don't apply. pando's text itself is not edited.

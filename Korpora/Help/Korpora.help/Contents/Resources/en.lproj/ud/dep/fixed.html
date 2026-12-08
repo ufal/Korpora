@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>fixed: fixed multiword expression</title>
+<meta name="description" content="Fixed expressions typically do not allow intervening words, except in a few special cases such as clitics that go in a fixed position in the clause and can interrupt even fixed expressions. In…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>fixed</code>: fixed multiword expression</h1>
+<p>The <code>fixed</code> relation is used for certain fixed grammaticized expressions. Such expressions tend to behave like function words. For example, <em><b>in spite of</b></em> is a fixed expression functioning as a preposition in English; <em><b>bien que</b></em> ('although', lit. 'well that') functions as a subordinating conjunction in French; and <em><b>vare sig</b></em> ('either', lit. 'be itself') functions as a (pre)conjunction in Swedish.
+The scope of <code>fixed</code> MWEs corresponds roughly to the <em>fixed expressions</em> category of <a href="https://dr.ntu.edu.sg/bitstream/10356/79581/1/2002-cicling-mwe.pdf">Sag et al.</a> and should not be used for multiword expressions that are morphosyntactically flexible.</p>
+<h2 id="criteria">Criteria</h2>
+<p>Fixed expressions typically do not allow intervening words, except in a few special cases such as clitics that go in a fixed position in the clause and can interrupt even fixed expressions. In addition, there may be inherently discontiguous fixed expressions, such as <em><b>för … sedan</b></em> in Swedish, corresponding to the English <em><b>ago</b></em>, which is syntactically irregular and always encloses a temporal expression, as in <em><b>för</b> 10 år <b>sedan</b></em> [“10 years ago”].</p>
+<p>The creation of fixed multiword expressions is the end phase of a process of grammaticalization and there are always going to be cases of multiword expressions that are only somewhat grammaticalized. For practical treebanking, it is recommended to restrict this relation to the most grammaticalized cases and to treat them as a closed class by writing language-specific documentation listing the fixed expressions of the language.</p>
+<h2 id="structure">Structure</h2>
+<p>Fixed MWEs are annotated in a flat structure, where all subsequent words in the expression
+are attached to the first one using the <code>fixed</code> label. The assumption is that these expressions
+do not have any internal syntactic structure (except from a historical perspective) and that the
+structural annotation is in principle arbitrary. In practice, however, it is highly desirable to use
+a consistent annotation of all fixed MWEs in all languages.</p>
+<p>Fixed MWEs should not have any internal modification. Therefore, if a word attaches as <code>fixed</code>,
+it should not have any dependents (except perhaps <code>punct</code>, <code>goeswith</code>, and <code>reparandum</code> dependents,
+as these are not true syntactic relations).</p>
+<p>The <a href="../feat/ExtPos.html">ExtPos</a> feature should be specified on the first word of the fixed expression to indicate
+the UPOS that the expression would have were it a single word. This indicates what external
+dependency relations the expression is compatible with.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="319" height="99" viewBox="0 0 319 99" role="img" aria-label="I like dogs as well as cats">
+<path class="arc" d="M156 60V42H229V56"/><path class="head" d="M225.5 54L232.5 54L229 60Z"/><path class="arc" d="M163 60V22H264V56"/><path class="head" d="M260.5 54L267.5 54L264 60Z"/>
+<rect class="labelbg" x="177.5" y="35" width="30" height="13"/><text class="label" x="192.5" y="45.5">fixed</text>
+<rect class="labelbg" x="198.5" y="15" width="30" height="13"/><text class="label" x="213.5" y="25.5">fixed</text>
+<text class="word" x="12" y="77">I</text>
+<text class="word" x="44.5" y="77">like</text>
+<text class="word" x="86.5" y="77">dogs</text>
+<text class="word" x="159.5" y="77">as</text><text class="tag" x="159.5" y="91">[ExtPos=CCONJ]</text>
+<text class="word" x="229" y="77">well</text>
+<text class="word" x="264" y="77">as</text>
+<text class="word" x="300" y="77">cats</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="227" height="79" viewBox="0 0 227 79" role="img" aria-label="He cried because of you">
+<path class="arc" d="M120 40V22H176.5V36"/><path class="head" d="M173 34L180 34L176.5 40Z"/>
+<rect class="labelbg" x="133.3" y="15" width="30" height="13"/><text class="label" x="148.3" y="25.5">fixed</text>
+<text class="word" x="14.5" y="57">He</text>
+<text class="word" x="54.5" y="57">cried</text>
+<text class="word" x="120" y="57">because</text><text class="tag" x="120" y="71">[ExtPos=ADP]</text>
+<text class="word" x="176.5" y="57">of</text>
+<text class="word" x="210" y="57">you</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="969" height="98" viewBox="0 0 969 98" role="img" aria-label="Bien que malingre quand il était enfant, il devient néanmoins un athlète accompli et un grimpeur de talent.">
+<path class="arc" d="M57.5 40V22H142.5V36"/><path class="head" d="M139 34L146 34L142.5 40Z"/>
+<rect class="labelbg" x="85" y="15" width="30" height="13"/><text class="label" x="100" y="25.5">fixed</text>
+<text class="word" x="57.5" y="57">Bien</text><text class="tag" x="57.5" y="71">ADV[ExtPos=SCONJ]</text>
+<text class="word" x="142.5" y="57">que</text><text class="tag" x="142.5" y="71">SCONJ</text>
+<text class="word" x="202.5" y="57">malingre</text>
+<text class="word" x="264" y="57">quand</text>
+<text class="word" x="305" y="57">il</text>
+<text class="word" x="340.5" y="57">était</text>
+<text class="word" x="391.5" y="57">enfant,</text>
+<text class="word" x="435" y="57">il</text>
+<text class="word" x="479.5" y="57">devient</text>
+<text class="word" x="551" y="57">néanmoins</text>
+<text class="word" x="608" y="57">un</text>
+<text class="word" x="653" y="57">athlète</text>
+<text class="word" x="717.5" y="57">accompli</text>
+<text class="word" x="767" y="57">et</text>
+<text class="word" x="797" y="57">un</text>
+<text class="word" x="848.5" y="57">grimpeur</text>
+<text class="word" x="900" y="57">de</text>
+<text class="word" x="943.5" y="57">talent.</text>
+<text class="gloss" x="6" y="92">Although sickly when he was a child, he nevertheless became an accomplished athlete and a talented climber.</text>
+</svg></figure>
+<p><strong>New from v2:</strong> The <code>fixed</code> relation replaces the old <code>mwe</code> relation to prevent misunderstanding regarding its scope.
+For v2.14, this page has been revised to more clearly articulate the relationship to multiword expressions.
+For v2.15, the use of <a href="../feat/ExtPos.html">ExtPos</a> has been added.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:46 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/fixed.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

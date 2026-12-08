@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Typos and Other Errors in Underlying Text</title>
+<meta name="description" content="Sometimes the text underlying a UD treebank does not conform to canonical spelling or other grammatical rules of the language. In most situations it is desirable to preserve the error because taggers…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<!--
+(See also issues [#330](https://github.com/UniversalDependencies/docs/issues/330), [#513](https://github.com/UniversalDependencies/docs/issues/513), and [#544](https://github.com/UniversalDependencies/docs/issues/544).)
+-->
+<h1 id="typos-and-other-errors-in-underlying-text">Typos and Other Errors in Underlying Text</h1>
+<p>Sometimes the text underlying a UD treebank does not conform to canonical spelling or other grammatical rules of the language. In most situations it is desirable to preserve the error because taggers and parsers that learn their models from the data should learn how to deal with noisy input too. On the other hand, it is also desirable to mark such places as errors and to show the correct spelling, so that an application can hide bad sentences or present their correct version when necessary.</p>
+<p>The recommendations on this page are designed with sporadic errors in mind. Technically they could be also applied to learner corpora, which are full of errors; however, learner corpora usually require more thinking, and the main question is: Do we want to guess what the author would have written if they knew the language better, or do we want to approximate “the grammar in their head,” which is probably a mixture of the intended language and a language they know better?</p>
+<p>Mechanisms similar to typo handling could also be used to annotate historical corpora with historical spelling; see <a href="#historical-spelling">below</a> for more details.</p>
+<h2 id="misspelled-word">Misspelled Word</h2>
+<p>The easiest type of error is a simple typo in a single word, especially if the result is a non-word. (If the result is another word of the language, e.g. if one writes <em>too</em> instead of <em>two</em> in English, then we must decide that the author really wanted to say something else, and it may not be always obvious.)</p>
+<p>The FORM field and the <code>text</code> attribute at the beginning of the sentence should always contain the form that really occurred in the original text. On the other hand, LEMMA should use normalized spelling; thus if the text says <em>kats</em> instead of <em>cats</em>, the lemma will be <em>cat</em>, not <em>kat</em>. Now the morphological features should include the feature <a href="../feat/Typo.html">Typo</a><code>=Yes</code> that marks the typo. This is important: it ensures that there is a unique mapping from lemma + part-of-speech tag + morphological features to the correct word form. Without <code>Typo=Yes</code>, one could infer from the corpus that the correct plural form of the English noun <em>cat</em> is <em>kats</em>. (The mapping is actually not unique for wrong forms, as all possible misspellings are still marked by the same <code>Typo=Yes</code> feature.)</p>
+<p>Finally, neither the lemma nor the morphological features tell the user what the correct spelling at this position would be. We want to list the correct form as well. This is not a morphological feature, so we must put it in the MISC column instead: <code>CorrectForm=cats</code>. Here is a full example:</p>
+<pre>
+# text = I have two kats.
+1	I	I	PRON	_	Case=Nom|Number=Sing|Person=1|PronType=Prs	2	nsubj	_	_
+2	have	have	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	0	root	_	_
+3	two	two	NUM	_	NumType=Card	4	nummod	_	_
+4	kats	cat	NOUN	_	Number=Plur|Typo=Yes	2	obj	_	CorrectForm=cats|SpaceAfter=No
+5	.	.	PUNCT	_	_	2	punct	_	_
+
+</pre>
+<p><code>Typo=Yes</code> is not intended for all typographical errors in a text, only those that are internal to (the rendering of) a single word in the language,
+including wrongly split words as described below.
+Errors in spacing <em>around</em> words, or erroneous insertion or deletion of words, are represented via other means (see below).</p>
+<h3 id="misspelled-multiword-token">Misspelled Multiword Token</h3>
+<p>A typo is a surface feature: In case of a multiword surface token, there can be a typo in the token form which does not appear in the
+reconstructed forms of the corresponding syntactic words. For example, the Spanish words <em>vamos</em> and <em>nos</em> may be merged into one token.
+In isolation, none of the two words is spelled with a stress-marking accent. However, when merged, the resulting token has stress on the
+third syllable from the end, which requires adding an acute accent over that syllable: <em>vámonos</em>. If the accent is omitted, it is a typo
+in the surface token while the reconstructed syntactic words are spelled correctly. Therefore, the feature <code>Typo=Yes</code> is exceptionally
+allowed to occur on the MWT line, although normally the FEATS column must be empty there. See the example below.</p>
+<p>If a language has solely concatenative multiword tokens (that is, the form of the MWT is always identical to the concatenation of the
+forms of the syntactic words), then the language-specific guidelines may rule that <code>Typo=Yes</code> should be placed on the line of the
+misspelled word as usual. However, in such cases <code>Typo=Yes</code> must not occur also on the MWT line. (Allowing both could lead to confusion
+about the redundancy.)</p>
+<pre>
+# text = Vamonos al mar.
+# text_en = Let's go to the sea.
+1-2    Vamonos   _          _       _   Typo=Yes                                                _   _         _   CorrectForm=Vámonos
+1      Vamos     ir         VERB    _   Mood=Imp|Number=Plur|Person=1|VerbForm=Fin              0   root      _   _
+2      nos       nosotros   PRON    _   Case=Acc|Number=Plur|Person=1|PronType=Prs|Reflex=Yes   1   expl:pv   _   _
+3-4    al        _          _       _   _                                                       _   _         _   _
+3      a         a          ADP     _   _                                                       5   case      _   _
+4      el        el         DET     _   Definite=Def|Gender=Masc|Number=Sing|PronType=Art       5   det       _   _
+5      mar       mar        NOUN    _   Gender=Masc|Number=Sing                                 1   obl       _   SpaceAfter=No
+6      .         .          PUNCT   _   _                                                       1   punct     _   _
+
+</pre>
+<h3 id="intentionally-noncanonical-spellings">Intentionally Noncanonical Spellings</h3>
+<p>Abbreviations and expressive spelling variants are not considered typos, but may be paired with a <code>CorrectForm</code> for the canonical spelling.
+See the <a href="../feat/Abbr.html">Abbr</a>=<code>Yes</code> and <a href="../feat/Style.html">Style</a>=<code>Expr</code> features.</p>
+<h2 id="wrongly-split-word">Wrongly Split Word</h2>
+<p>If the word is erroneously written with one or more spaces, we have several incorrect tokens. We do not join them into one token with a space, although Universal Dependencies since version 2 allow words with spaces. This option is reserved for very specific situations, usually quite marginal in the language (with the exception of Vietnamese), but <em>predictable.</em> Not for arbitrary errors. Instead, UD defines the <a href="../dep/goeswith.html">goeswith</a> relation to connect the parts of the word. The first part is always the head, the other parts are attached to it via <code>goeswith</code>.
+Parts attaching as <code>goeswith</code> should not themselves have any dependents.
+If the treebank provides <a href="https://universaldependencies.org/u/overview/">Enhanced Dependencies</a>, <code>goeswith</code> relations should be the same as in Basic Dependencies, and <code>goeswith</code> dependents should not participate in any additional enhanced relations.</p>
+<p>The head should bear the part-of-speech tag, lemma, and morphological annotation of the entire word. Beginning with UD release 2.10, any treebank that uses the <code>Typo</code> feature must apply it to all words with <code>goeswith</code> dependents, as an extra space within a word is a misrendering of that word.</p>
+<!-- OLD POLICY: It is not necessary to add the `Typo` feature and `CorrectForm` in MISC, unless there is a “normal” typo too, i.e. if simple concatenation of the parts does not yield the correct form. -->
+<p>Example:</p>
+<pre>
+# text = This spel ling is wrong.
+1	This	this	DET	_	Number=Sing|PronType=Dem	2	det	_	_
+2	spel	spelling	NOUN	_	Number=Sing|Typo=Yes	5	nsubj	_	CorrectForm=spelling
+3	ling	_	X	_	_	2	goeswith	_	_
+4	is	be	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	5	cop	_	_
+5	wrong	wrong	ADJ	_	_	0	root	_	SpaceAfter=No
+6	.	.	PUNCT	_	_	5	punct	_	_
+
+</pre>
+<p>The <code>goeswith</code> solution is only for segmentations that violate syntactic word boundaries. If the extra space is inserted between syntactic word boundaries (e.g., a clitic and its base), this is instead represented as two syntactic words, the first of which has <code>CorrectSpaceAfter=No</code>. (Note that a multi-word token should <em>not</em> be used in this case: multi-word tokens are strictly for syntactically complex single orthographic tokens, whether spaced correctly or not.)</p>
+<p>To summarize the rules about <code>goeswith</code>:</p>
+<ul>
+<li>Any surface word attaching as <code>goeswith</code> in Basic Dependencies should have an orthographic form but empty lemma, UPOS of <code>X</code>, and no morphological features (empty FEATS). If the corpus uses DEPS, it should have the same <code>goeswith</code> relation and no other relations.</li>
+<li>The <code>goeswith</code> dependents of a head must be immediately after it and must be consecutive (cannot skip any words).</li>
+<li>The head must not have <code>goeswith</code> as its deprel.</li>
+<li>If the treebank uses <code>Typo=Yes</code>, it must appear in the FEATS column for the head.</li>
+<li>A <code>goeswith</code> dependent may have MISC features. For example, the <strong>last</strong> <code>goeswith</code> dependent for a given head may have <code>SpaceAfter=No</code> and <code>CorrectSpaceAfter=Yes</code>. Neither of these should apply to the other parts of the <code>goeswith</code> structure, as they concern spacing <em>between</em> true syntactic words, whereas <code>goeswith</code> indicates excessive space <em>within</em> a true syntactic word.</li>
+<li>Within a multi-word token, only the first word is permitted to attach to a previous word as <code>goeswith</code>.</li>
+<li>Within a multi-word token, only the last word is permitted to head any <code>goeswith</code> dependents.</li>
+</ul>
+<h2 id="wrongly-merged-words">Wrongly Merged Words</h2>
+<p>UD has two mechanisms capable of capturing that two words are not separated by whitespace: the <code>SpaceAfter=No</code> attribute in MISC, and multi-word tokens. The former is considered low-level and it is normally used between a word and a punctuation node. The latter is intended for situations where two real words are merged into one, but it is assumed that these cases adhere to regular rules of the grammar, i.e., they are not arbitrary errors. Also, the format of multi-word token annotation is technically more complex because it allows for non-concatenative fusions. For the annotation of poorly edited text, the low-level <code>SpaceAfter</code> attribute seems quite suitable.</p>
+<p>As with <code>Typo=Yes</code> and <code>CorrectForm=X</code>, it is desirable to indicate that the space is missing by error. Therefore, <code>SpaceAfter=No</code> should be accompanied by <code>CorrectSpaceAfter=Yes</code>.</p>
+<p>Though <code>CorrectSpaceAfter=Yes</code> signals a kind of typographical error in the sentence, <code>Typo=Yes</code> should not be applied unless there is an error in how a word is rendered, and that error is <em>internal</em> to the word. Missing spaces <em>between</em> legitimate words are considered external to the word.</p>
+<p>Note that a similar mechanism can be used also to mark excess spaces around punctuation (using <code>CorrectSpaceAfter=No</code>). Punctuation should not be attached to another node via <code>goeswith</code> because they do not together constitute a word. Example:</p>
+<pre>
+# text = This spellingis wrong .
+1	This	this	DET	_	Number=Sing|PronType=Dem	2	det	_	_
+2	spelling	spelling	NOUN	_	Number=Sing	4	nsubj	_	SpaceAfter=No|CorrectSpaceAfter=Yes
+3	is	be	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	4	cop	_	_
+4	wrong	wrong	ADJ	_	_	0	root	_	CorrectSpaceAfter=No
+5	.	.	PUNCT	_	_	4	punct	_	_
+
+</pre>
+<h2 id="a-combination-of-the-above">A Combination of the Above</h2>
+<p>Here is a more complex example with several error types:</p>
+<pre>
+# text = This spel lingi$ wrong .
+1	This	this	DET	_	Number=Sing|PronType=Dem	2	det	_	_
+2	spel	spelling	NOUN	Typo=Yes	Number=Sing	5	nsubj	_	CorrectForm=spelling
+3	ling	_	X	_	_	2	goeswith	_	SpaceAfter=No|CorrectSpaceAfter=Yes
+4	i$	be	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|Typo=Yes|VerbForm=Fin	5	cop	_	CorrectForm=is
+5	wrong	wrong	ADJ	_	_	0	root	_	CorrectSpaceAfter=No
+6	.	.	PUNCT	_	_	5	punct	_	_
+
+</pre>
+<p>The following contains two errors as well as a multi-word token.
+Note that the second word of the multi-word token is headed by the beginning of the erroneously split word, which is outside of the multi-word token:</p>
+<pre>
+# text = mc donalds
+1	mc	McDonald	PROPN	NNP	Number=Sing|Typo=Yes	0	root	_	CorrectForm=McDonald
+2-3	donalds	_	_	_	_	_	_	_	_
+2	donald	_	X	NNP	_	1	goeswith	_	_
+3	s	's	PART	POS	Typo=Yes	1	case	_	CorrectForm='s
+</pre>
+<h2 id="missing-word">Missing Word</h2>
+<p>If one or more words are missing from the text, we treat it as <a href="../overview/specific-syntax.html#ellipsis">ellipsis</a>. That is, we select a constituent from the remainder of the incomplete subtree, promote it to the head of the subtree and attach the other surviving dependents to it. If an argument of a missing verb is promoted, the other arguments and adjuncts are attached to it via the <a href="../dep/orphan.html">orphan</a> relation, otherwise the relation type is used that would go out of the head if the missing material were present.</p>
+<p>Note that sometimes words are missing really by error and not due to ellipsis, albeit we propose to use an ellipsis-like annotation. For instance, errors in sentence segmentation may cause the sentence to end prematurely, after a period that was not intended to terminate the sentence.</p>
+<h2 id="extra-word">Extra Word</h2>
+<p>If the text contains by error a word that should not be there, it can be treated similarly to speech disfluences, that is, attached to the following constituent via the <a href="../dep/reparandum.html">reparandum</a> relation. A relatively common instance in written language is that a word is typed twice in a row.</p>
+<h2 id="wrong-morphology-or-syntax">Wrong Morphology or Syntax</h2>
+<p>For example, the grammar requires dative but the actual form is nominative. Or a singular occurs instead of plural <em>(the cars is produced in Detroit).</em> Such errors could be treated as simple typos but intuitively they are not in the same category (although they could co-occur with a typo, as in <em>the cars iss produced…</em>) It is not always obvious what is the correct form. We could either correct <em>cars</em> to <em>car</em>, or <em>is</em> to <em>are</em> (but not both). Similarly, it may be clear that the actual word form is the nominative case and that it is wrong, but several other morphological cases may be plausible in the given context.</p>
+<p>Sometimes it will not be obvious whether such errors should be classified as errors. In some languages it may be dialectal or other variety. (This actually applies to certain typos too: <em>color</em> is correct in American English but in Britain it should be <em>colour</em>.)</p>
+<p>Suggestion: Keep the word as it was in the source text. Add morphological features that correspond to the actual form, not to the hypothetical correct form: English <em>is</em> is <code>Number=Sing</code>, and <em>cars</em> is <code>Number=Plur</code>. (Note that some cases will be hard to decide. Czech <em>auto</em> “car” is singular nominative or accusative. If the context requires the dative <em>(autu),</em> we only know that the actual form is wrong. But we don’t know whether it is <code>Case=Nom</code> or <code>Case=Acc</code>, thus we may have to annotate <code>Case=Acc,Nom</code>. If there were the correct form <em>autu,</em> which besides the dative could also mean locative, we would disambiguate it by the context and annotate <code>Case=Dat</code>, not <code>Case=Dat,Loc</code>.)</p>
+<p>In the MISC column, we should indicate the correct form as we did with simple typos: <code>CorrectForm=autu</code>. We also add in the MISC column those features from the FEAT column that would differ for the correct form, and prefix them with “Correct”, e.g. <code>CorrectCase=Dat</code>. We will not add the <code>Typo=Yes</code> feature in FEAT because the word form in FORM reflects the values of the morphological features in FEAT.</p>
+<p>As for the syntactic annotation, there does not seem to be a simple and easy-to-follow rule. Each sentence will have to be decided separately, seeking a compromise between the actual surface form and the assumed intended reading. For example, consider the Czech preposition <em>k</em> “to” which requires noun phrases in the dative. If the text contains (wrong) <em>k auto</em> instead of (correct) <em>k autu,</em> using the relation <code>case(auto, k)</code> is probably the only thing we can do, disregarding the fact that the nominative <em>auto</em> is ungrammatical with the preposition.</p>
+<pre>
+# text = The cars is produced in Detroit.
+1	The	the	DET	_	Definite=Def|PronType=Art	2	det	_	_
+2	cars	car	NOUN	_	Number=Plur	4	nsubj:pass	_	_
+3	is	be	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	4	aux:pass	_	CorrectForm=are|CorrectNumber=Plur
+4	produced	produce	VERB	_	Tense=Past|VerbForm=Part	0	root	_	_
+5	in	in	ADP	_	_	6	case	_	_
+6	Detroit	Detroit	PROPN	_	Number=Sing	4	obl	_	SpaceAfter=No
+7	.	.	PUNCT	_	_	4	punct	_	_
+
+</pre>
+<h2 id="historical-spelling">Historical Spelling</h2>
+<p>Similar mechanisms could also be used to mark historical spelling in older texts. For instance,
+German <em>sein</em> “to be” used to be spelled <em>seyn</em>. It is not a typo because this form was correct
+in the time the text was produced. Thus in the FEATS column, we may use <a href="../feat/Style.html">Style</a><code>=Arch</code> to mark
+that this is an archaic form. In the MISC column, we can add <code>ModernForm=sein</code> (an analogy to
+<code>CorrectForm=sein</code>, which we would use if we wanted to mark it as a typo).</p>
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/overview/typos.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

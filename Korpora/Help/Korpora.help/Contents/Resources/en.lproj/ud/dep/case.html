@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>case: case marking</title>
+<meta name="description" content="The case relation is used for any case-marking element which is treated as a separate syntactic word (including prepositions, postpositions, and clitic case markers). Case-marking elements are…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>case</code>: case marking</h1>
+<p>The <code>case</code> relation is used for any case-marking element which is treated as a separate syntactic word (including prepositions, postpositions, and clitic case markers). Case-marking elements are treated as dependents of the noun they attach to or introduce. (Thus, contrary to SD, UD abandons treating a preposition as a mediator between a modified word and its object.) The <code>case</code> relation aims at providing a more uniform analysis of nominal elements, prepositions and case in morphologically rich languages: a nominal in an oblique case will receive the same dependency structure as a nominal introduced by an adposition.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="159" height="85" viewBox="0 0 159 85" role="img" aria-label="the Chair 's office">
+<path class="arc" d="M51 60V42H16V56"/><path class="head" d="M12.5 54L19.5 54L16 60Z"/><path class="arc" d="M135.5 60V22H65V56"/><path class="head" d="M61.5 54L68.5 54L65 60Z"/><path class="arc" d="M58 60V42H96V56"/><path class="head" d="M92.5 54L99.5 54L96 60Z"/>
+<rect class="labelbg" x="22.5" y="35" width="22" height="13"/><text class="label" x="33.5" y="45.5">det</text>
+<rect class="labelbg" x="83.3" y="15" width="34" height="13"/><text class="label" x="100.3" y="25.5">nmod</text>
+<rect class="labelbg" x="62.5" y="35" width="29" height="13"/><text class="label" x="77" y="45.5">case</text>
+<text class="word" x="16" y="77">the</text>
+<text class="word" x="58" y="77">Chair</text>
+<text class="word" x="96" y="77">'s</text>
+<text class="word" x="135.5" y="77">office</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="196" height="105" viewBox="0 0 196 105" role="img" aria-label="the office of the Chair">
+<path class="arc" d="M56 80V62H16V76"/><path class="head" d="M12.5 74L19.5 74L16 80Z"/><path class="arc" d="M63 80V22H167V76"/><path class="head" d="M163.5 74L170.5 74L167 80Z"/><path class="arc" d="M174 80V42H99.5V76"/><path class="head" d="M96 74L103 74L99.5 80Z"/><path class="arc" d="M181 80V62H132V76"/><path class="head" d="M128.5 74L135.5 74L132 80Z"/>
+<rect class="labelbg" x="25" y="55" width="22" height="13"/><text class="label" x="36" y="65.5">det</text>
+<rect class="labelbg" x="98" y="15" width="34" height="13"/><text class="label" x="115" y="25.5">nmod</text>
+<rect class="labelbg" x="122.3" y="35" width="29" height="13"/><text class="label" x="136.8" y="45.5">case</text>
+<rect class="labelbg" x="145.5" y="55" width="22" height="13"/><text class="label" x="156.5" y="65.5">det</text>
+<text class="word" x="16" y="97">the</text>
+<text class="word" x="59.5" y="97">office</text>
+<text class="word" x="99.5" y="97">of</text>
+<text class="word" x="132" y="97">the</text>
+<text class="word" x="174" y="97">Chair</text>
+</svg></figure>
+<p>French:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="225" height="119" viewBox="0 0 225 119" role="img" aria-label="le bureau de le président">
+<path class="arc" d="M56 80V62H14V76"/><path class="head" d="M10.5 74L17.5 74L14 80Z"/><path class="arc" d="M63 80V22H183V76"/><path class="head" d="M179.5 74L186.5 74L183 80Z"/><path class="arc" d="M190 80V42H105V76"/><path class="head" d="M101.5 74L108.5 74L105 80Z"/><path class="arc" d="M197 80V62H137V76"/><path class="head" d="M133.5 74L140.5 74L137 80Z"/>
+<rect class="labelbg" x="24" y="55" width="22" height="13"/><text class="label" x="35" y="65.5">det</text>
+<rect class="labelbg" x="106" y="15" width="34" height="13"/><text class="label" x="123" y="25.5">nmod</text>
+<rect class="labelbg" x="133" y="35" width="29" height="13"/><text class="label" x="147.5" y="45.5">case</text>
+<rect class="labelbg" x="156" y="55" width="22" height="13"/><text class="label" x="167" y="65.5">det</text>
+<text class="word" x="14" y="97">le</text><text class="wordgloss" x="14" y="111">the</text>
+<text class="word" x="59.5" y="97">bureau</text><text class="wordgloss" x="59.5" y="111">office</text>
+<text class="word" x="105" y="97">de</text><text class="wordgloss" x="105" y="111">of</text>
+<text class="word" x="137" y="97">le</text><text class="wordgloss" x="137" y="111">the</text>
+<text class="word" x="190" y="97">président</text><text class="wordgloss" x="190" y="111">Chair</text>
+</svg></figure>
+<p>Hebrew:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="265" height="113" viewBox="0 0 265 113" role="img" aria-label="hwa rah at h klb">
+<path class="arc" d="M64.5 60V22H240V56"/><path class="head" d="M236.5 54L243.5 54L240 60Z"/><path class="arc" d="M247 60V42H135V56"/><path class="head" d="M131.5 54L138.5 54L135 60Z"/>
+<rect class="labelbg" x="141.8" y="15" width="21" height="13"/><text class="label" x="152.3" y="25.5">obj</text>
+<rect class="labelbg" x="176.5" y="35" width="29" height="13"/><text class="label" x="191" y="45.5">case</text>
+<text class="word" x="20.5" y="77">hwa</text><text class="tag" x="20.5" y="91">PRON</text><text class="wordgloss" x="20.5" y="105">he</text>
+<text class="word" x="64.5" y="77">rah</text><text class="tag" x="64.5" y="91">VERB</text><text class="wordgloss" x="64.5" y="105">saw</text>
+<text class="word" x="135" y="77">at</text><text class="tag" x="135" y="91">PART[Case=Acc]</text><text class="wordgloss" x="135" y="105">ACC</text>
+<text class="word" x="202" y="77">h</text><text class="tag" x="202" y="91">DET</text><text class="wordgloss" x="202" y="105">the</text>
+<text class="word" x="243.5" y="77">klb</text><text class="tag" x="243.5" y="91">NOUN</text><text class="wordgloss" x="243.5" y="105">dog</text>
+</svg></figure>
+<p>When case markers are morphemes, they are not divided off the noun as a separate case dependent,
+but the noun as a whole is analyzed as <a href="../dep/obl.html">obl</a> (if dependent on a predicate) or <a href="../dep/nmod.html">nmod</a> (if dependent on noun).
+To overtly mark case,
+<a href="../index.html#pos">POS tags</a> and
+<a href="../index.html#feat">features</a>
+are included in the representation as shown below on a Russian example
+(put your mouse pointer over the words to see additional morphosyntactic features).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="230" height="118" viewBox="0 0 230 118" role="img" aria-label="Я написал письмо пером">
+<path class="arc" d="M70.5 60V42H20.5V56"/><path class="head" d="M17 54L24 54L20.5 60Z"/><path class="arc" d="M77.5 60V42H143.5V56"/><path class="head" d="M140 54L147 54L143.5 60Z"/><path class="arc" d="M84.5 60V22H203.5V56"/><path class="head" d="M200 54L207 54L203.5 60Z"/><path class="arc" d="M77.5 16V56"/><path class="head" d="M74 54L81 54L77.5 60Z"/>
+<rect class="labelbg" x="29" y="35" width="33" height="13"/><text class="label" x="45.5" y="45.5">nsubj</text>
+<rect class="labelbg" x="100" y="35" width="21" height="13"/><text class="label" x="110.5" y="45.5">obj</text>
+<rect class="labelbg" x="133.5" y="15" width="21" height="13"/><text class="label" x="144" y="25.5">obl</text>
+<rect class="labelbg" x="64.5" y="10" width="26" height="13"/><text class="label" x="77.5" y="20.5">root</text>
+<text class="word" x="20.5" y="77">Я</text><text class="tag" x="20.5" y="91">PRON</text>
+<text class="word" x="77.5" y="77">написал</text><text class="tag" x="77.5" y="91">VERB</text>
+<text class="word" x="143.5" y="77">письмо</text><text class="tag" x="143.5" y="91">NOUN</text>
+<text class="word" x="203.5" y="77">пером</text><text class="tag" x="203.5" y="91">NOUN</text>
+<text class="gloss" x="6" y="112">I wrote the letter with a quill.</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># I wrote the letter with a quill.
+1   Я         ja         PRON   _   Case=Nom|Number=Sing|Person=1|PronType=Prs        2   nsubj   _   I
+2   написал   napisat'   VERB   _   Gender=Masc|Number=Sing|VerbForm=Part|Voice=Act   0   root    _   wrote
+3   письмо    pis'mo     NOUN   _   Case=Acc|Gender=Neut|Number=Sing                  2   obj    _   the-letter
+4   пером     pero       NOUN   _   Case=Ins|Gender=Neut|Number=Sing                  2   obl    _   with-a-quill
+</code></pre></details>
+<p>This treatment provides parallelism between different constructions
+across and within languages. A good result is that we now have greater
+parallelism between prepositional phrases and subordinate clauses,
+which are often introduced by a preposition in some languages (but note that
+the relation should be <a href="../dep/mark.html">mark</a> in those cases):</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="225" height="105" viewBox="0 0 225 105" role="img" aria-label="Sue left after the rehearsal">
+<path class="arc" d="M52.5 80V62H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M59.5 80V22H184V76"/><path class="head" d="M180.5 74L187.5 74L184 80Z"/><path class="arc" d="M198 80V62H137V76"/><path class="head" d="M133.5 74L140.5 74L137 80Z"/><path class="arc" d="M191 80V42H96.5V76"/><path class="head" d="M93 74L100 74L96.5 80Z"/>
+<rect class="labelbg" x="18.8" y="55" width="33" height="13"/><text class="label" x="35.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="111.3" y="15" width="21" height="13"/><text class="label" x="121.8" y="25.5">obl</text>
+<rect class="labelbg" x="156.5" y="55" width="22" height="13"/><text class="label" x="167.5" y="65.5">det</text>
+<rect class="labelbg" x="129.3" y="35" width="29" height="13"/><text class="label" x="143.8" y="45.5">case</text>
+<text class="word" x="18" y="97">Sue</text>
+<text class="word" x="56" y="97">left</text>
+<text class="word" x="96.5" y="97">after</text>
+<text class="word" x="137" y="97">the</text>
+<text class="word" x="191" y="97">rehearsal</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="186" height="105" viewBox="0 0 186 105" role="img" aria-label="Sue left after we did">
+<path class="arc" d="M52.5 80V62H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M59.5 80V22H163.5V76"/><path class="head" d="M160 74L167 74L163.5 80Z"/><path class="arc" d="M170.5 80V42H96.5V76"/><path class="head" d="M93 74L100 74L96.5 80Z"/><path class="arc" d="M177.5 80V62H136V76"/><path class="head" d="M132.5 74L139.5 74L136 80Z"/>
+<rect class="labelbg" x="18.8" y="55" width="33" height="13"/><text class="label" x="35.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="95.5" y="15" width="32" height="13"/><text class="label" x="111.5" y="25.5">advcl</text>
+<rect class="labelbg" x="118.5" y="35" width="30" height="13"/><text class="label" x="133.5" y="45.5">mark</text>
+<rect class="labelbg" x="140.3" y="55" width="33" height="13"/><text class="label" x="156.8" y="65.5">nsubj</text>
+<text class="word" x="18" y="97">Sue</text>
+<text class="word" x="56" y="97">left</text>
+<text class="word" x="96.5" y="97">after</text>
+<text class="word" x="136" y="97">we</text>
+<text class="word" x="170.5" y="97">did</text>
+</svg></figure>
+<p>We also obtain parallel constructions for</p>
+<ul>
+<li>the possessive alternation</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="159" height="85" viewBox="0 0 159 85" role="img" aria-label="the Chair 's office">
+<path class="arc" d="M51 60V42H16V56"/><path class="head" d="M12.5 54L19.5 54L16 60Z"/><path class="arc" d="M135.5 60V22H65V56"/><path class="head" d="M61.5 54L68.5 54L65 60Z"/><path class="arc" d="M58 60V42H96V56"/><path class="head" d="M92.5 54L99.5 54L96 60Z"/>
+<rect class="labelbg" x="22.5" y="35" width="22" height="13"/><text class="label" x="33.5" y="45.5">det</text>
+<rect class="labelbg" x="83.3" y="15" width="34" height="13"/><text class="label" x="100.3" y="25.5">nmod</text>
+<rect class="labelbg" x="62.5" y="35" width="29" height="13"/><text class="label" x="77" y="45.5">case</text>
+<text class="word" x="16" y="77">the</text>
+<text class="word" x="58" y="77">Chair</text>
+<text class="word" x="96" y="77">'s</text>
+<text class="word" x="135.5" y="77">office</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="196" height="105" viewBox="0 0 196 105" role="img" aria-label="the office of the Chair">
+<path class="arc" d="M56 80V62H16V76"/><path class="head" d="M12.5 74L19.5 74L16 80Z"/><path class="arc" d="M63 80V22H167V76"/><path class="head" d="M163.5 74L170.5 74L167 80Z"/><path class="arc" d="M174 80V42H99.5V76"/><path class="head" d="M96 74L103 74L99.5 80Z"/><path class="arc" d="M181 80V62H132V76"/><path class="head" d="M128.5 74L135.5 74L132 80Z"/>
+<rect class="labelbg" x="25" y="55" width="22" height="13"/><text class="label" x="36" y="65.5">det</text>
+<rect class="labelbg" x="98" y="15" width="34" height="13"/><text class="label" x="115" y="25.5">nmod</text>
+<rect class="labelbg" x="122.3" y="35" width="29" height="13"/><text class="label" x="136.8" y="45.5">case</text>
+<rect class="labelbg" x="145.5" y="55" width="22" height="13"/><text class="label" x="156.5" y="65.5">det</text>
+<text class="word" x="16" y="97">the</text>
+<text class="word" x="59.5" y="97">office</text>
+<text class="word" x="99.5" y="97">of</text>
+<text class="word" x="132" y="97">the</text>
+<text class="word" x="174" y="97">Chair</text>
+</svg></figure>
+<ul>
+<li>variant forms with case, a preposition or a
+postposition in Finnish</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="203" height="99" viewBox="0 0 203 99" role="img" aria-label="etsiä ilman johtolankaa">
+<path class="arc" d="M30 60V22H156V56"/><path class="head" d="M152.5 54L159.5 54L156 60Z"/><path class="arc" d="M163 60V42H88V56"/><path class="head" d="M84.5 54L91.5 54L88 60Z"/>
+<rect class="labelbg" x="82.5" y="15" width="21" height="13"/><text class="label" x="93" y="25.5">obl</text>
+<rect class="labelbg" x="111" y="35" width="29" height="13"/><text class="label" x="125.5" y="45.5">case</text>
+<text class="word" x="30" y="77">etsiä</text><text class="wordgloss" x="30" y="91">to_search</text>
+<text class="word" x="88" y="77">ilman</text><text class="wordgloss" x="88" y="91">without</text>
+<text class="word" x="159.5" y="77">johtolankaa</text><text class="wordgloss" x="159.5" y="91">clue.PARTITIVE</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="212" height="79" viewBox="0 0 212 79" role="img" aria-label="etsiä taskulampun kanssa">
+<path class="arc" d="M30 40V22H105.5V36"/><path class="head" d="M102 34L109 34L105.5 40Z"/><path class="arc" d="M112.5 40V22H185V36"/><path class="head" d="M181.5 34L188.5 34L185 40Z"/>
+<rect class="labelbg" x="57.3" y="15" width="21" height="13"/><text class="label" x="67.8" y="25.5">obl</text>
+<rect class="labelbg" x="134.3" y="15" width="29" height="13"/><text class="label" x="148.8" y="25.5">case</text>
+<text class="word" x="30" y="57">etsiä</text><text class="wordgloss" x="30" y="71">to_search</text>
+<text class="word" x="109" y="57">taskulampun</text><text class="wordgloss" x="109" y="71">torch.GENITIVE</text>
+<text class="word" x="185" y="57">kanssa</text><text class="wordgloss" x="185" y="71">with</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="156" height="79" viewBox="0 0 156 79" role="img" aria-label="etsiä johtolangatta">
+<path class="arc" d="M30 40V22H110V36"/><path class="head" d="M106.5 34L113.5 34L110 40Z"/>
+<rect class="labelbg" x="59.5" y="15" width="21" height="13"/><text class="label" x="70" y="25.5">obl</text>
+<text class="word" x="30" y="57">etsiä</text><text class="wordgloss" x="30" y="71">to_search</text>
+<text class="word" x="110" y="57">johtolangatta</text><text class="wordgloss" x="110" y="71">clue.ABESSIVE</text>
+</svg></figure>
+<ul>
+<li>the dative alternation where the prepositional construction gets a similar
+analysis to the double object construction</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="217" height="85" viewBox="0 0 217 85" role="img" aria-label="give the children the toys">
+<path class="arc" d="M22.5 60V22H198V56"/><path class="head" d="M194.5 54L201.5 54L198 60Z"/><path class="arc" d="M15.5 60V42H108.5V56"/><path class="head" d="M105 54L112 54L108.5 60Z"/>
+<rect class="labelbg" x="99.8" y="15" width="21" height="13"/><text class="label" x="110.3" y="25.5">obj</text>
+<rect class="labelbg" x="50" y="35" width="24" height="13"/><text class="label" x="62" y="45.5">iobj</text>
+<text class="word" x="19" y="77">give</text>
+<text class="word" x="58" y="77">the</text>
+<text class="word" x="108.5" y="77">children</text>
+<text class="word" x="159" y="77">the</text>
+<text class="word" x="198" y="77">toys</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="246" height="85" viewBox="0 0 246 85" role="img" aria-label="give the toys to the children">
+<path class="arc" d="M15.5 60V42H97V56"/><path class="head" d="M93.5 54L100.5 54L97 60Z"/><path class="arc" d="M22.5 60V22H212V56"/><path class="head" d="M208.5 54L215.5 54L212 60Z"/><path class="arc" d="M219 60V42H132.5V56"/><path class="head" d="M129 54L136 54L132.5 60Z"/>
+<rect class="labelbg" x="45.8" y="35" width="21" height="13"/><text class="label" x="56.3" y="45.5">obj</text>
+<rect class="labelbg" x="106.8" y="15" width="21" height="13"/><text class="label" x="117.3" y="25.5">obl</text>
+<rect class="labelbg" x="161.3" y="35" width="29" height="13"/><text class="label" x="175.8" y="45.5">case</text>
+<text class="word" x="19" y="77">give</text>
+<text class="word" x="58" y="77">the</text>
+<text class="word" x="97" y="77">toys</text>
+<text class="word" x="132.5" y="77">to</text>
+<text class="word" x="165" y="77">the</text>
+<text class="word" x="215.5" y="77">children</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="279" height="138" viewBox="0 0 279 138" role="img" aria-label="donner les jouets à les enfants">
+<path class="arc" d="M123 80V62H75V76"/><path class="head" d="M71.5 74L78.5 74L75 80Z"/><path class="arc" d="M24 80V42H116V76"/><path class="head" d="M112.5 74L119.5 74L116 80Z"/><path class="arc" d="M250 80V42H164.5V76"/><path class="head" d="M161 74L168 74L164.5 80Z"/><path class="arc" d="M257 80V62H201V76"/><path class="head" d="M197.5 74L204.5 74L201 80Z"/><path class="arc" d="M31 80V22H243V76"/><path class="head" d="M239.5 74L246.5 74L243 80Z"/><path class="arc" d="M27.5 16V76"/><path class="head" d="M24 74L31 74L27.5 80Z"/>
+<rect class="labelbg" x="88" y="55" width="22" height="13"/><text class="label" x="99" y="65.5">det</text>
+<rect class="labelbg" x="59.5" y="35" width="21" height="13"/><text class="label" x="70" y="45.5">obj</text>
+<rect class="labelbg" x="192.8" y="35" width="29" height="13"/><text class="label" x="207.3" y="45.5">case</text>
+<rect class="labelbg" x="218" y="55" width="22" height="13"/><text class="label" x="229" y="65.5">det</text>
+<rect class="labelbg" x="126.5" y="15" width="21" height="13"/><text class="label" x="137" y="25.5">obl</text>
+<rect class="labelbg" x="14.5" y="10" width="26" height="13"/><text class="label" x="27.5" y="20.5">root</text>
+<text class="word" x="27.5" y="97">donner</text><text class="tag" x="27.5" y="111">VERB</text>
+<text class="word" x="75" y="97">les</text><text class="tag" x="75" y="111">DET</text>
+<text class="word" x="119.5" y="97">jouets</text><text class="tag" x="119.5" y="111">NOUN</text>
+<text class="word" x="164.5" y="97">à</text><text class="tag" x="164.5" y="111">ADP</text>
+<text class="word" x="201" y="97">les</text><text class="tag" x="201" y="111">DET</text>
+<text class="word" x="250" y="97">enfants</text><text class="tag" x="250" y="111">NOUN</text>
+<text class="gloss" x="6" y="132">give the toys to the children</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># give the toys to the children
+1     donner    donner   VERB   _   VerbForm=Inf               0   root   _   give
+2     les       le       DET    _   Definite=Def|Number=Plur   3   det    _   the
+3     jouets    jouet    NOUN   _   Gender=Masc|Number=Plur    1   obj   _   toys
+4-5   aux       _        _      _   _                          _   _      _   _
+4     à         à        ADP    _   _                          6   case   _   to
+5     les       le       DET    _   Definite=Def|Number=Plur   6   det    _   the
+6     enfants   enfant   NOUN   _   Gender=Masc|Number=Plur    1   obl   _   children
+</code></pre></details>
+<p>Another advantage of this new analysis is that it provides a treatment
+of prepositional phrases that are predicative complements of &quot;be&quot; that is consistent with the treatment of nominal predicative
+complements:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="145" height="105" viewBox="0 0 145 105" role="img" aria-label="Sue is in shape">
+<path class="arc" d="M113.5 80V22H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M120.5 80V42H52V76"/><path class="head" d="M48.5 74L55.5 74L52 80Z"/><path class="arc" d="M127.5 80V62H80V76"/><path class="head" d="M76.5 74L83.5 74L80 80Z"/>
+<rect class="labelbg" x="49.3" y="15" width="33" height="13"/><text class="label" x="65.8" y="25.5">nsubj</text>
+<rect class="labelbg" x="74.3" y="35" width="24" height="13"/><text class="label" x="86.3" y="45.5">cop</text>
+<rect class="labelbg" x="89.3" y="55" width="29" height="13"/><text class="label" x="103.8" y="65.5">case</text>
+<text class="word" x="18" y="97">Sue</text>
+<text class="word" x="52" y="97">is</text>
+<text class="word" x="80" y="97">in</text>
+<text class="word" x="120.5" y="97">shape</text>
+</svg></figure>
+<p>When prepositions are stacked (that is, there is a sequence of prepositions), there are two possible analyses. If the sequence is a frozen combination with a specific meaning, then the best analysis is as <code>fixed</code>. An English example of this is <em>out of</em>:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="402" height="85" viewBox="0 0 402 85" role="img" aria-label="Out of all this , something good will come .">
+<path class="arc" d="M108.5 60V22H21V56"/><path class="head" d="M17.5 54L24.5 54L21 60Z"/><path class="arc" d="M14 60V42H51.5V56"/><path class="head" d="M48 54L55 54L51.5 60Z"/><path class="arc" d="M115.5 60V42H81V56"/><path class="head" d="M77.5 54L84.5 54L81 60Z"/><path class="arc" d="M351 60V42H122.5V56"/><path class="head" d="M119 54L126 54L122.5 60Z"/>
+<rect class="labelbg" x="50.3" y="15" width="29" height="13"/><text class="label" x="64.8" y="25.5">case</text>
+<rect class="labelbg" x="17.8" y="35" width="30" height="13"/><text class="label" x="32.8" y="45.5">fixed</text>
+<rect class="labelbg" x="87.3" y="35" width="22" height="13"/><text class="label" x="98.3" y="45.5">det</text>
+<rect class="labelbg" x="226.3" y="35" width="21" height="13"/><text class="label" x="236.8" y="45.5">obl</text>
+<text class="word" x="17.5" y="77">Out</text>
+<text class="word" x="51.5" y="77">of</text>
+<text class="word" x="81" y="77">all</text>
+<text class="word" x="115.5" y="77">this</text>
+<text class="word" x="149" y="77">,</text>
+<text class="word" x="203" y="77">something</text>
+<text class="word" x="266.5" y="77">good</text>
+<text class="word" x="308" y="77">will</text>
+<text class="word" x="351" y="77">come</text>
+<text class="word" x="390" y="77">.</text>
+</svg></figure>
+<p>However, if various combinations of prepositions can be used to express different meaning combinations or nuances, then  each preposition is independently analyzed as a case dependent. Examples of this in English include <em>up beside</em> (which can alternate with <em>down beside</em> or <em>up near</em>) or <em>except during</em> which can alternate with <em>as during</em> or <em>except after</em>:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="264" height="125" viewBox="0 0 264 125" role="img" aria-label="The cafe up beside the lookout">
+<path class="arc" d="M55.5 100V82H18V96"/><path class="head" d="M14.5 94L21.5 94L18 100Z"/><path class="arc" d="M232 100V42H96V96"/><path class="head" d="M92.5 94L99.5 94L96 100Z"/><path class="arc" d="M239 100V62H140.5V96"/><path class="head" d="M137 94L144 94L140.5 100Z"/><path class="arc" d="M246 100V82H187V96"/><path class="head" d="M183.5 94L190.5 94L187 100Z"/><path class="arc" d="M62.5 100V22H225V96"/><path class="head" d="M221.5 94L228.5 94L225 100Z"/>
+<rect class="labelbg" x="25.8" y="75" width="22" height="13"/><text class="label" x="36.8" y="85.5">det</text>
+<rect class="labelbg" x="149.5" y="35" width="29" height="13"/><text class="label" x="164" y="45.5">case</text>
+<rect class="labelbg" x="175.3" y="55" width="29" height="13"/><text class="label" x="189.8" y="65.5">case</text>
+<rect class="labelbg" x="205.5" y="75" width="22" height="13"/><text class="label" x="216.5" y="85.5">det</text>
+<rect class="labelbg" x="126.8" y="15" width="34" height="13"/><text class="label" x="143.8" y="25.5">nmod</text>
+<text class="word" x="18" y="117">The</text>
+<text class="word" x="59" y="117">cafe</text>
+<text class="word" x="96" y="117">up</text>
+<text class="word" x="140.5" y="117">beside</text>
+<text class="word" x="187" y="117">the</text>
+<text class="word" x="235.5" y="117">lookout</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:24 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/case.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>aux:pass: passive auxiliary</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>aux:pass</code>: passive auxiliary</h1>
+<p>A passive auxiliary of a clause is a form of the <a href="https://universaldependencies.org/cs/pos/AUX.html">auxiliary verb</a> <em>být</em> “to be”
+used to construct the periphrastic passive voice (in any tense or in the infinitive).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="174" height="79" viewBox="0 0 174 79" role="img" aria-label="Kennedy byl zabit .">
+<path class="arc" d="M125 40V22H84.5V36"/><path class="head" d="M81 34L88 34L84.5 40Z"/>
+<rect class="labelbg" x="80.3" y="15" width="49" height="13"/><text class="label" x="104.8" y="25.5">aux:pass</text>
+<text class="word" x="32.5" y="57">Kennedy</text><text class="wordgloss" x="32.5" y="71">Kennedy</text>
+<text class="word" x="84.5" y="57">byl</text><text class="wordgloss" x="84.5" y="71">was</text>
+<text class="word" x="125" y="57">zabit</text><text class="wordgloss" x="125" y="71">killed</text>
+<text class="word" x="162" y="57">.</text><text class="wordgloss" x="162" y="71">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="188" height="79" viewBox="0 0 188 79" role="img" aria-label="Kennedy bude zabit .">
+<path class="arc" d="M139 40V22H91.5V36"/><path class="head" d="M88 34L95 34L91.5 40Z"/>
+<rect class="labelbg" x="90.8" y="15" width="49" height="13"/><text class="label" x="115.3" y="25.5">aux:pass</text>
+<text class="word" x="32.5" y="57">Kennedy</text><text class="wordgloss" x="32.5" y="71">Kennedy</text>
+<text class="word" x="91.5" y="57">bude</text><text class="wordgloss" x="91.5" y="71">will-be</text>
+<text class="word" x="139" y="57">zabit</text><text class="wordgloss" x="139" y="71">killed</text>
+<text class="word" x="176" y="57">.</text><text class="wordgloss" x="176" y="71">.</text>
+</svg></figure>
+<pre><code class="language-sdparse">Kennedy netušil , že jeho osudem je být zabit . \n Kennedy did-not-anticipate that his fate is to-be killed .
+aux:pass(zabit, být)
+aux:pass(killed, to-be)
+</code></pre>
+<p>Note that the passive participle may be also used as nominal predicate with <a href="../dep/cop.html">copula</a>.
+Hence it may be difficult to distinguish a passive construction from a copula construction.
+The former focuses on the process while the latter emphasizes the result.</p>
+<ul>
+<li>Passive:</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="346" height="79" viewBox="0 0 346 79" role="img" aria-label="Smlouva byla podepsána v Bílém domě .">
+<path class="arc" d="M149 40V22H86.5V36"/><path class="head" d="M83 34L90 34L86.5 40Z"/>
+<rect class="labelbg" x="93.3" y="15" width="49" height="13"/><text class="label" x="117.8" y="25.5">aux:pass</text>
+<text class="word" x="32" y="57">Smlouva</text><text class="wordgloss" x="32" y="71">Contract</text>
+<text class="word" x="86.5" y="57">byla</text><text class="wordgloss" x="86.5" y="71">was</text>
+<text class="word" x="149" y="57">podepsána</text><text class="wordgloss" x="149" y="71">signed</text>
+<text class="word" x="205" y="57">v</text><text class="wordgloss" x="205" y="71">in</text>
+<text class="word" x="244" y="57">Bílém</text><text class="wordgloss" x="244" y="71">White</text>
+<text class="word" x="294.5" y="57">domě</text><text class="wordgloss" x="294.5" y="71">House</text>
+<text class="word" x="334" y="57">.</text><text class="wordgloss" x="334" y="71">.</text>
+</svg></figure>
+<ul>
+<li>Copula:</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="372" height="79" viewBox="0 0 372 79" role="img" aria-label="Smlouva byla podepsána červeným inkoustem .">
+<path class="arc" d="M149 40V22H86.5V36"/><path class="head" d="M83 34L90 34L86.5 40Z"/>
+<rect class="labelbg" x="105.8" y="15" width="24" height="13"/><text class="label" x="117.8" y="25.5">cop</text>
+<text class="word" x="32" y="57">Smlouva</text><text class="wordgloss" x="32" y="71">Contract</text>
+<text class="word" x="86.5" y="57">byla</text><text class="wordgloss" x="86.5" y="71">was</text>
+<text class="word" x="149" y="57">podepsána</text><text class="wordgloss" x="149" y="71">signed</text>
+<text class="word" x="229" y="57">červeným</text><text class="wordgloss" x="229" y="71">in-red</text>
+<text class="word" x="306.5" y="57">inkoustem</text><text class="wordgloss" x="306.5" y="71">ink</text>
+<text class="word" x="360" y="57">.</text><text class="wordgloss" x="360" y="71">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:23 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/aux-pass.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

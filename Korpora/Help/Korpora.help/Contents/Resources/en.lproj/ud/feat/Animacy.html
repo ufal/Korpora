@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Animacy: animacy</title>
+<meta name="description" content="Nouns that are not animate are inanimate.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Animacy</code>: animacy</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Anim">Anim</a></td>
+  <td><a href="#Hum">Hum</a></td>
+  <td><a href="#Inan">Inan</a></td>
+  <td><a href="#Nhum">Nhum</a></td>
+</tr>
+</table>
+<p>Similarly to <a href="../feat/Gender.html">Gender</a> (and to the African noun classes), animacy is
+usually a lexical feature of <a href="../pos/NOUN.html">nouns</a> and inflectional feature
+of other parts of speech (<a href="../pos/PRON.html">pronouns</a>,
+<a href="../pos/ADJ.html">adjectives</a>, <a href="../pos/DET.html">determiners</a>, <a href="../pos/NUM.html">numerals</a>,
+<a href="../pos/VERB.html">verbs</a>) that mark agreement with
+nouns. Some languages distinguish only gender, some only animacy,
+and in some languages both gender and animacy play a role in the grammar.
+(Some non-UD tagsets then combine the two features into an extended system
+of genders; however, in UD the two features are annotated separately.)</p>
+<p>Similarly to gender, the values of animacy refer to semantic properties of the
+noun, but this is only an approximation, referring to the prototypical members
+of the categroy. There are nouns that are treated as grammatically animate,
+although semantically the are inanimate.</p>
+<p>The following table is an example of a three-way animacy distinction
+(human – animate nonhuman – inanimate) in the declension of the masculine
+determiner <em>który</em> &quot;which&quot; in Polish (boldface forms in the upper and lower
+rows differ from the middle row):</p>
+<p>|------------------------------------------------------------------------------------------------------------------------------------------------|
+| gender            | sg-nom | sg-gen  | sg-dat  | sg-acc      | sg-ins | sg-loc | pl-nom     | pl-gen  | pl-dat | pl-acc      | pl-ins  | pl-loc  |
+|------------------------------------------------------------------------------------------------------------------------------------------------|
+| animate human     | który  | którego | któremu | którego     | którym | którym | <strong>którzy</strong> | których | którym | <strong>których</strong> | którymi | których |
+| animate non-human | który  | którego | któremu | <strong>którego</strong> | którym | którym | <strong>które</strong>  | których | którym | <strong>które</strong>   | którymi | których |
+| inanimate         | który  | którego | któremu | <strong>który</strong>   | którym | którym | które      | których | którym | które       | którymi | których |
+|------------------------------------------------------------------------------------------------------------------------------------------------|
+{: cellpadding=&quot;2&quot; cellspacing=&quot;0&quot; }</p>
+<p>In the corresponding paradigm of Czech, only two values are distinguished:
+masculine animate and masculine inanimate:</p>
+<p>|------------------------------------------------------------------------------------------------------------------------------------------------|
+| gender            | sg-nom | sg-gen  | sg-dat  | sg-acc      | sg-ins | sg-loc | pl-nom     | pl-gen  | pl-dat | pl-acc      | pl-ins  | pl-loc  |
+|------------------------------------------------------------------------------------------------------------------------------------------------|
+| animate           | který  | kterého | kterému | <strong>kterého</strong> | kterým | kterém | <strong>kteří</strong>  | kterých | kterým | které       | kterými | kterých |
+| inanimate         | který  | kterého | kterému | <strong>který</strong>   | kterým | kterém | <strong>které</strong>  | kterých | kterým | které       | kterými | kterých |
+|------------------------------------------------------------------------------------------------------------------------------------------------|
+{: cellpadding=&quot;2&quot; cellspacing=&quot;0&quot; }</p>
+<p>More generally: Some languages distinguish animate vs. inanimate (e.g. Czech
+masculines), some languages distinguish human vs. non-human (e.g. Yuwan, a
+Ryukyuan language), and others distinguish three values, human vs. non-human
+animate vs. inanimate (e.g. Polish masculines).</p>
+<h3 id="anim-animate"><a name="Anim"><code>Anim</code></a>: animate</h3>
+<p>Human beings, animals, fictional characters, names of professions
+etc. are normally animate. Even nouns that are normally inanimate can be
+inflected as animate if they are personified. And some words in some
+languages can grammatically behave like animates although there is no
+obvious semantic reason for that.</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[cs] <em><b>malí kluci</b></em> “small boys”</li>
+<li>[cs] <em><b>malí psi</b></em> “small dogs”</li>
+</ul>
+<h3 id="inan-inanimate"><a name="Inan"><code>Inan</code></a>: inanimate</h3>
+<p>Nouns that are not animate are inanimate.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[cs] <em><b>malé domy</b></em> “small houses”</li>
+<li>[pl] <em><b>małe domy</b></em> “small houses”</li>
+</ul>
+<h3 id="hum-human"><a name="Hum"><code>Hum</code></a>: human</h3>
+<p>A subset of animates where the prototypical member is a human being but not
+an animal. Again, there may be exceptions that do not fit the class semantically
+but belong to it grammatically.</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[pl] <em><b>mali chłopcy</b></em> “small boys”</li>
+</ul>
+<h3 id="nhum-non-human"><a name="Nhum"><code>Nhum</code></a>: non-human</h3>
+<p>In languages that only distinguish human from non-human, this value includes
+inanimates. In languages that distinguish human animates, non-human animates
+and inanimates, this value is used only for non-human animates, while <code>Inan</code>
+is used for inanimates.</p>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[pl] <em><b>małe psy</b></em> “small dogs”</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:33 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Animacy.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

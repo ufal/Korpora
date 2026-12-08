@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>punct: punctuation</title>
+<meta name="description" content="See also examples at parataxis.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>punct</code>: punctuation</h1>
+<p>This is used for any piece of <a href="../pos/PUNCT.html">punctuation</a> in a clause, if punctuation
+is being retained in the typed dependencies. Note that symbols tagged <a href="../pos/SYM.html">SYM</a>
+are not punctuation and cannot be attached via the <code>punct</code> relation.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="108" height="65" viewBox="0 0 108 65" role="img" aria-label="Go home !">
+<path class="arc" d="M15 40V22H96V36"/><path class="head" d="M92.5 34L99.5 34L96 40Z"/>
+<rect class="labelbg" x="38.5" y="15" width="34" height="13"/><text class="label" x="55.5" y="25.5">punct</text>
+<text class="word" x="15" y="57">Go</text>
+<text class="word" x="57" y="57">home</text>
+<text class="word" x="96" y="57">!</text>
+</svg></figure>
+<p>Tokens with the relation <a href="https://universaldependencies.org/u/dep/">u-dep/punct</a> always attach to content words (except in cases of ellipsis) and can never have dependents.
+Since <code>punct</code> is not a normal dependency relation, the usual criteria for determining the head word do not apply.
+Instead, we use the following principles:</p>
+<ol>
+<li>A punctuation mark separating coordinated units is attached to the following conjunct.</li>
+<li>A punctuation mark preceding or following a dependent unit is attached to that unit.</li>
+<li>Within the relevant unit, a punctuation mark is attached at the highest possible node that preserves projectivity.</li>
+<li>Paired punctuation marks (e.g. quotes and brackets, sometimes also dashes, commas and other) should be attached to the same word unless that would create non-projectivity. This word is usually the head of the phrase enclosed in the paired punctuation.</li>
+</ol>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="468" height="125" viewBox="0 0 468 125" role="img" aria-label="We have apples , pears , oranges , and bananas .">
+<path class="arc" d="M56.5 100V82H97V96"/><path class="head" d="M93.5 94L100.5 94L97 100Z"/><path class="arc" d="M104 100V62H185.5V96"/><path class="head" d="M182 94L189 94L185.5 100Z"/><path class="arc" d="M111 100V42H271.5V96"/><path class="head" d="M268 94L275 94L271.5 100Z"/><path class="arc" d="M118 100V22H401.5V96"/><path class="head" d="M398 94L405 94L401.5 100Z"/><path class="arc" d="M415.5 100V82H355.5V96"/><path class="head" d="M352 94L359 94L355.5 100Z"/><path class="arc" d="M192.5 100V82H150V96"/><path class="head" d="M146.5 94L153.5 94L150 100Z"/><path class="arc" d="M278.5 100V82H228V96"/><path class="head" d="M224.5 94L231.5 94L228 100Z"/><path class="arc" d="M408.5 100V62H322V96"/><path class="head" d="M318.5 94L325.5 94L322 100Z"/>
+<rect class="labelbg" x="66.3" y="75" width="21" height="13"/><text class="label" x="76.8" y="85.5">obj</text>
+<rect class="labelbg" x="131.3" y="55" width="27" height="13"/><text class="label" x="144.8" y="65.5">conj</text>
+<rect class="labelbg" x="177.8" y="35" width="27" height="13"/><text class="label" x="191.3" y="45.5">conj</text>
+<rect class="labelbg" x="246.3" y="15" width="27" height="13"/><text class="label" x="259.8" y="25.5">conj</text>
+<rect class="labelbg" x="376.5" y="75" width="18" height="13"/><text class="label" x="385.5" y="85.5">cc</text>
+<rect class="labelbg" x="154.3" y="75" width="34" height="13"/><text class="label" x="171.3" y="85.5">punct</text>
+<rect class="labelbg" x="236.3" y="75" width="34" height="13"/><text class="label" x="253.3" y="85.5">punct</text>
+<rect class="labelbg" x="348.3" y="55" width="34" height="13"/><text class="label" x="365.3" y="65.5">punct</text>
+<text class="word" x="16" y="117">We</text>
+<text class="word" x="56.5" y="117">have</text>
+<text class="word" x="107.5" y="117">apples</text>
+<text class="word" x="150" y="117">,</text>
+<text class="word" x="189" y="117">pears</text>
+<text class="word" x="228" y="117">,</text>
+<text class="word" x="275" y="117">oranges</text>
+<text class="word" x="322" y="117">,</text>
+<text class="word" x="355.5" y="117">and</text>
+<text class="word" x="408.5" y="117">bananas</text>
+<text class="word" x="456" y="117">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="561" height="65" viewBox="0 0 561 65" role="img" aria-label="Der Mann , den Sie gestern kennengelernt haben , kam wieder .">
+<path class="arc" d="M299 40V22H100V36"/><path class="head" d="M96.5 34L103.5 34L100 40Z"/><path class="arc" d="M306 40V22H422V36"/><path class="head" d="M418.5 34L425.5 34L422 40Z"/><path class="arc" d="M457 40V22H549V36"/><path class="head" d="M545.5 34L552.5 34L549 40Z"/>
+<rect class="labelbg" x="182.5" y="15" width="34" height="13"/><text class="label" x="199.5" y="25.5">punct</text>
+<rect class="labelbg" x="347" y="15" width="34" height="13"/><text class="label" x="364" y="25.5">punct</text>
+<rect class="labelbg" x="486" y="15" width="34" height="13"/><text class="label" x="503" y="25.5">punct</text>
+<text class="word" x="17" y="57">Der</text>
+<text class="word" x="61" y="57">Mann</text>
+<text class="word" x="100" y="57">,</text>
+<text class="word" x="133.5" y="57">den</text>
+<text class="word" x="170.5" y="57">Sie</text>
+<text class="word" x="219.5" y="57">gestern</text>
+<text class="word" x="302.5" y="57">kennengelernt</text>
+<text class="word" x="381" y="57">haben</text>
+<text class="word" x="422" y="57">,</text>
+<text class="word" x="457" y="57">kam</text>
+<text class="word" x="506.5" y="57">wieder</text>
+<text class="word" x="549" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="1419" height="105" viewBox="0 0 1419 105" role="img" aria-label="A.K.A. , AKA , or a/k/a may refer to : “ Also known as ” , used to introduce pseudonyms , aliases , etc. ( Compare f.k.a. for “ formerly known as ” . )">
+<path class="arc" d="M101 80V62H66V76"/><path class="head" d="M62.5 74L69.5 74L66 80Z"/><path class="arc" d="M201.5 80V62H136V76"/><path class="head" d="M132.5 74L139.5 74L136 80Z"/><path class="arc" d="M288.5 80V62H354V76"/><path class="head" d="M350.5 74L357.5 74L354 80Z"/><path class="arc" d="M463.5 80V62H382V76"/><path class="head" d="M378.5 74L385.5 74L382 80Z"/><path class="arc" d="M470.5 80V62H539V76"/><path class="head" d="M535.5 74L542.5 74L539 80Z"/><path class="arc" d="M604 80V62H567V76"/><path class="head" d="M563.5 74L570.5 74L567 80Z"/><path class="arc" d="M881 80V62H838V76"/><path class="head" d="M834.5 74L841.5 74L838 80Z"/><path class="arc" d="M957.5 80V62H924V76"/><path class="head" d="M920.5 74L927.5 74L924 80Z"/><path class="arc" d="M1034 80V62H991V76"/><path class="head" d="M987.5 74L994.5 74L991 80Z"/><path class="arc" d="M1048 80V22H1407V76"/><path class="head" d="M1403.5 74L1410.5 74L1407 80Z"/><path class="arc" d="M1275.5 80V62H1170V76"/><path class="head" d="M1166.5 74L1173.5 74L1170 80Z"/><path class="arc" d="M1282.5 80V62H1351V76"/><path class="head" d="M1347.5 74L1354.5 74L1351 80Z"/><path class="arc" d="M1041 80V42H1379V76"/><path class="head" d="M1375.5 74L1382.5 74L1379 80Z"/>
+<rect class="labelbg" x="66.5" y="55" width="34" height="13"/><text class="label" x="83.5" y="65.5">punct</text>
+<rect class="labelbg" x="151.8" y="55" width="34" height="13"/><text class="label" x="168.8" y="65.5">punct</text>
+<rect class="labelbg" x="304.3" y="55" width="34" height="13"/><text class="label" x="321.3" y="65.5">punct</text>
+<rect class="labelbg" x="405.8" y="55" width="34" height="13"/><text class="label" x="422.8" y="65.5">punct</text>
+<rect class="labelbg" x="487.8" y="55" width="34" height="13"/><text class="label" x="504.8" y="65.5">punct</text>
+<rect class="labelbg" x="568.5" y="55" width="34" height="13"/><text class="label" x="585.5" y="65.5">punct</text>
+<rect class="labelbg" x="842.5" y="55" width="34" height="13"/><text class="label" x="859.5" y="65.5">punct</text>
+<rect class="labelbg" x="923.8" y="55" width="34" height="13"/><text class="label" x="940.8" y="65.5">punct</text>
+<rect class="labelbg" x="995.5" y="55" width="34" height="13"/><text class="label" x="1012.5" y="65.5">punct</text>
+<rect class="labelbg" x="1210.5" y="15" width="34" height="13"/><text class="label" x="1227.5" y="25.5">punct</text>
+<rect class="labelbg" x="1205.8" y="55" width="34" height="13"/><text class="label" x="1222.8" y="65.5">punct</text>
+<rect class="labelbg" x="1299.8" y="55" width="34" height="13"/><text class="label" x="1316.8" y="65.5">punct</text>
+<rect class="labelbg" x="1193" y="35" width="34" height="13"/><text class="label" x="1210" y="45.5">punct</text>
+<text class="word" x="25" y="97">A.K.A.</text>
+<text class="word" x="66" y="97">,</text>
+<text class="word" x="101" y="97">AKA</text>
+<text class="word" x="136" y="97">,</text>
+<text class="word" x="164.5" y="97">or</text>
+<text class="word" x="201.5" y="97">a/k/a</text>
+<text class="word" x="245" y="97">may</text>
+<text class="word" x="288.5" y="97">refer</text>
+<text class="word" x="325.5" y="97">to</text>
+<text class="word" x="354" y="97">:</text>
+<text class="word" x="382" y="97">“</text>
+<text class="word" x="417.5" y="97">Also</text>
+<text class="word" x="467" y="97">known</text>
+<text class="word" x="510" y="97">as</text>
+<text class="word" x="539" y="97">”</text>
+<text class="word" x="567" y="97">,</text>
+<text class="word" x="604" y="97">used</text>
+<text class="word" x="641.5" y="97">to</text>
+<text class="word" x="693" y="97">introduce</text>
+<text class="word" x="777" y="97">pseudonyms</text>
+<text class="word" x="838" y="97">,</text>
+<text class="word" x="881" y="97">aliases</text>
+<text class="word" x="924" y="97">,</text>
+<text class="word" x="957.5" y="97">etc.</text>
+<text class="word" x="991" y="97">(</text>
+<text class="word" x="1041" y="97">Compare</text>
+<text class="word" x="1100" y="97">f.k.a.</text>
+<text class="word" x="1139.5" y="97">for</text>
+<text class="word" x="1170" y="97">“</text>
+<text class="word" x="1217.5" y="97">formerly</text>
+<text class="word" x="1279" y="97">known</text>
+<text class="word" x="1322" y="97">as</text>
+<text class="word" x="1351" y="97">”</text>
+<text class="word" x="1379" y="97">.</text>
+<text class="word" x="1407" y="97">)</text>
+</svg></figure>
+<p>See also examples at <a href="../dep/parataxis.html">parataxis</a>.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:13 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/punct.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

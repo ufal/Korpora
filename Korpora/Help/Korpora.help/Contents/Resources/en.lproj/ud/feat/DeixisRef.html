@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>DeixisRef: person to which deixis is relative</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>DeixisRef</code>: person to which deixis is relative</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#1">1</a></td>
+  <td><a href="#2">2</a></td>
+</tr>
+</table>
+<!-- https://github.com/UniversalDependencies/docs/issues/592 -->
+<!-- see also Unimorph -->
+<p>DeixisRef is a feature of demonstrative <a href="../pos/PRON.html">pronouns</a>, <a href="../pos/DET.html">determiners</a>,
+and <a href="../pos/ADV.html">adverbs</a>, accompanying <a href="../feat/Deixis.html">Deixis</a> when necessary. <code>Deixis</code> encodes position of
+an entity relative to either the speaker or the hearer. If it is necessary to distinguish
+the person whose location is the reference point (speaker or hearer), <code>DeixisRef</code> is used.
+<code>DeixisRef</code> is not needed if all deictic expressions in the language are relative to the same
+person (probably the speaker), or if they do not distinguish the reference point.</p>
+<h3 id="1-deixis-relative-to-the-first-person-participant-speaker"><a name="1"><code>1</code></a>: deixis relative to the first person participant (speaker)</h3>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[wo] <em>xaj <b>bii</b></em> “<b>this</b> dog” (close to me, wherever you may be) <code>Deixis=Prox|DeixisRef=1</code></li>
+<li>[wo] <em>xaj <b>bale</b></em> “<b>that</b> dog” (far away from me, wherever you may be) <code>Deixis=Remt|DeixisRef=1</code></li>
+</ul>
+<h3 id="2-deixis-relative-to-the-second-person-participant-hearer"><a name="2"><code>2</code></a>: deixis relative to the second person participant (hearer)</h3>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[wo] <em>xaj <b>boobu</b></em> “<b>that</b> dog / the dog in question” (close to you, far from me) <code>Deixis=Prox|DeixisRef=2</code></li>
+<li>[wo] <em>xaj <b>boobale</b></em> “<b>that</b> dog” (far away from both of us, but closer to you than to me) <code>Deixis=Med|DeixisRef=2</code></li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:39 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/DeixisRef.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

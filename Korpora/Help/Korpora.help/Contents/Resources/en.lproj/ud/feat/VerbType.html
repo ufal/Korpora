@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>VerbType: verb type</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>VerbType</code>: verb type</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Aux">Aux</a></td>
+  <td><a href="#Cop">Cop</a></td>
+  <td><a href="#Mod">Mod</a></td>
+  <td><a href="#Light">Light</a></td>
+  <td><a href="#Quasi">Quasi</a></td>
+</tr>
+</table>
+<p>We already split auxiliary and non-auxiliary verbs at the level of UPOS tags.
+The <code>VerbType</code> feature may be used to capture finer distinctions that some
+tagsets make.</p>
+<h3 id="aux-auxiliary-verb"><a name="Aux"><code>Aux</code></a>: auxiliary verb</h3>
+<p>Verb used to create periphrastic verb forms (tenses, passives etc.) In
+many languages there will be ambiguity between auxiliary and other
+usages, thus the same verb should get different feature values depending
+on context.</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[af] <em>Dit <b>het</b> tot 'n verenigde staat gelei.</em> “This has led to a united state.”</li>
+</ul>
+<h3 id="cop-copula-verb"><a name="Cop"><code>Cop</code></a>: copula verb</h3>
+<p>Verb used to make nominal predicates from adjectives, nouns or
+participles. Some languages omit the copula or use other means to
+create nominal predicates. In languages that have copula, it is often
+the equivalent of the verb “to be”.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[en] <em>It <b>is</b> purple.</em></li>
+</ul>
+<h3 id="mod-modal-verb"><a name="Mod"><code>Mod</code></a>: modal verb</h3>
+<p>A group of verbs traditionally distinguished in grammars of some
+languages. They take infinitive of another verb as argument (with or
+without infinitive-marking conjunction, in languages that have it) and
+add various modes of possibility, necessity etc. to the meaning of the
+infinitive. There are other verbs that take infinitives as arguments
+but they are not considered modal (e.g. phasal verbs such as “to
+<em>begin</em> to do something”). The set of modal verbs for a language is
+closed and can be enumerated. Depending on language-internal considerations,
+modal verbs may be considered a subset of auxiliaries (<a href="../pos/AUX.html">AUX</a>) or
+non-auxiliary verbs (<a href="../pos/VERB.html">VERB</a>).</p>
+<p>Note that some languages (e.g. Turkish) use special forms of the main
+verb instead of combining it with a modal verb.</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[de] <em>dürfen</em> “may”, <em>können</em> “can”, <em>mögen</em> “want/like”,
+<em>müssen</em> “must”, <em>sollen</em> “shall”, <em>wollen</em> “want”, <em>wissen</em> “know (how to)”</li>
+<li>[cs] <em>muset</em> “must”, <em>mít</em> “shall, have (to)”, <em>moci</em> “can”, <em>smět</em>
+“may, be allowed (to)”, <em>umět</em> “know (how to)”, <em>chtít</em> “want”</li>
+</ul>
+<h3 id="light-light-support-verb"><a name="Light"><code>Light</code></a>: light (support) verb</h3>
+<p>Light or support verb is used in verbo-nominal constructions where the main part of the meaning
+is contributed by a noun complement but it is not just a nominal predicate with a copula.
+An English example would be <em>to take a nap,</em> where <em>take</em> is the light verb.
+It is often the case that the light verb can also function as a normal verb
+in the language (cf. <em>to take two dollars</em>).
+If the light verb constructions are used frequently in a language (e.g. Hindi or Japanese) or
+if there is a dedicated light verb that cannot be used as normal verb,
+it makes sense to mark light verbs with a dedicated feature value.</p>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[ja] <b>する</b> / <em><b>suru</b></em> “do”</li>
+</ul>
+<h3 id="quasi-quasi-verb"><a name="Quasi"><code>Quasi</code></a>: quasi-verb</h3>
+<p>A word that functions partially as a verb and is tagged <a href="../pos/VERB.html">VERB</a>, yet it is defective in
+some other aspect that are typical of verbs in the given language. For example, quasi-verbs
+in Polish function as predicates and take infinitives of regular verbs as complements,
+yet their morphology is not verbal: they are more like frozen forms of adjectives.</p>
+<h4 id="examples-4">Examples</h4>
+<ul>
+<li>[pl] <em><b>można</b></em> “possible”, <em><b>trzeba</b></em> “necessary”, <em><b>warto</b></em> “worth”</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:07 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/VerbType.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>advmod: adverbial modifier</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>advmod</code>: adverbial modifier</h1>
+<p>An adverbial modifier of a word is a (non-clausal) <a href="../pos/ADV.html">adverb</a>
+or adverbial phrase that serves to modify a predicate or a modifier word.</p>
+<p>In some situations in some languages, a limited set of adverbs can also
+modify nominals (e.g., <em><b>only</b> on Monday</em>). The <code>advmod</code> relation or
+its subtype has to be used in such cases, too (see also <a href="../dep/advmod-emph.html">advmod:emph</a>).</p>
+<!-- Issue https://github.com/UniversalDependencies/docs/issues/779 -->
+<p>Note that in some grammatical traditions, the term <em>adverbial modifier</em> covers
+constituents that function like adverbs regardless whether they are realized
+by adverbs, adpositional phrases, or nouns in particular morphological
+<a href="../feat/Case.html">cases</a>.
+We differentiate adverbials realized as adverbs <em>(advmod)</em> and
+adverbials realized by noun phrases or adpositional phrases
+(<a href="../dep/obl.html">obl</a>). However, we do not differentiate between modifiers of predicates
+(adverbials in a narrow sense) and modifiers of other modifier words like
+adjectives or adverbs (sometime called qualifiers). These functions are all
+subsumed under <code>advmod</code>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="193" height="65" viewBox="0 0 193 65" role="img" aria-label="Genetically modified food">
+<path class="arc" d="M116.5 40V22H40V36"/><path class="head" d="M36.5 34L43.5 34L40 40Z"/>
+<rect class="labelbg" x="55.8" y="15" width="45" height="13"/><text class="label" x="78.3" y="25.5">advmod</text>
+<text class="word" x="40" y="57">Genetically</text>
+<text class="word" x="116.5" y="57">modified</text>
+<text class="word" x="173" y="57">food</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="84" height="65" viewBox="0 0 84 65" role="img" aria-label="less often">
+<path class="arc" d="M62 40V22H18V36"/><path class="head" d="M14.5 34L21.5 34L18 40Z"/>
+<rect class="labelbg" x="17.5" y="15" width="45" height="13"/><text class="label" x="40" y="25.5">advmod</text>
+<text class="word" x="18" y="57">less</text>
+<text class="word" x="62" y="57">often</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="356" height="79" viewBox="0 0 356 79" role="img" aria-label="Where do you want to go later ?">
+<path class="arc" d="M238 40V22H26V36"/><path class="head" d="M22.5 34L29.5 34L26 40Z"/><path class="arc" d="M245 40V22H285V36"/><path class="head" d="M281.5 34L288.5 34L285 40Z"/>
+<rect class="labelbg" x="109.5" y="15" width="45" height="13"/><text class="label" x="132" y="25.5">advmod</text>
+<rect class="labelbg" x="242.5" y="15" width="45" height="13"/><text class="label" x="265" y="25.5">advmod</text>
+<text class="word" x="26" y="57">Where</text><text class="tag" x="26" y="71">ADV</text>
+<text class="word" x="73" y="57">do</text><text class="tag" x="73" y="71">AUX</text>
+<text class="word" x="114.5" y="57">you</text><text class="tag" x="114.5" y="71">PRON</text>
+<text class="word" x="160" y="57">want</text><text class="tag" x="160" y="71">VERB</text>
+<text class="word" x="201.5" y="57">to</text><text class="tag" x="201.5" y="71">ADP</text>
+<text class="word" x="241.5" y="57">go</text><text class="tag" x="241.5" y="71">VERB</text>
+<text class="word" x="285" y="57">later</text><text class="tag" x="285" y="71">ADV</text>
+<text class="word" x="332.5" y="57">?</text><text class="tag" x="332.5" y="71">PUNCT</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="354" height="99" viewBox="0 0 354 99" role="img" aria-label="This is where I lived when I was born">
+<path class="arc" d="M87.5 60V22H19V56"/><path class="head" d="M15.5 54L22.5 54L19 60Z"/><path class="arc" d="M94.5 60V42H54V56"/><path class="head" d="M50.5 54L57.5 54L54 60Z"/><path class="arc" d="M101.5 60V42H168V56"/><path class="head" d="M164.5 54L171.5 54L168 60Z"/><path class="arc" d="M175 60V22H330V56"/><path class="head" d="M326.5 54L333.5 54L330 60Z"/><path class="arc" d="M337 60V42H218.5V56"/><path class="head" d="M215 54L222 54L218.5 60Z"/>
+<rect class="labelbg" x="36.8" y="15" width="33" height="13"/><text class="label" x="53.3" y="25.5">nsubj</text>
+<rect class="labelbg" x="62.3" y="35" width="24" height="13"/><text class="label" x="74.3" y="45.5">cop</text>
+<rect class="labelbg" x="106.8" y="35" width="56" height="13"/><text class="label" x="134.8" y="45.5">advcl:relcl</text>
+<rect class="labelbg" x="236.5" y="15" width="32" height="13"/><text class="label" x="252.5" y="25.5">advcl</text>
+<rect class="labelbg" x="255.3" y="35" width="45" height="13"/><text class="label" x="277.8" y="45.5">advmod</text>
+<text class="word" x="19" y="77">This</text>
+<text class="word" x="54" y="77">is</text>
+<text class="word" x="94.5" y="77">where</text><text class="tag" x="94.5" y="91">ADV</text>
+<text class="word" x="135" y="77">I</text>
+<text class="word" x="171.5" y="77">lived</text>
+<text class="word" x="218.5" y="77">when</text><text class="tag" x="218.5" y="91">ADV</text>
+<text class="word" x="257" y="77">I</text>
+<text class="word" x="291" y="77">was</text>
+<text class="word" x="333.5" y="77">born</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="309" height="65" viewBox="0 0 309 65" role="img" aria-label="About 200 people came to the party">
+<path class="arc" d="M71 40V22H24.5V36"/><path class="head" d="M21 34L28 34L24.5 40Z"/>
+<rect class="labelbg" x="25.3" y="15" width="45" height="13"/><text class="label" x="47.8" y="25.5">advmod</text>
+<text class="word" x="24.5" y="57">About</text>
+<text class="word" x="71" y="57">200</text>
+<text class="word" x="120" y="57">people</text>
+<text class="word" x="173.5" y="57">came</text>
+<text class="word" x="212.5" y="57">to</text>
+<text class="word" x="245" y="57">the</text>
+<text class="word" x="287" y="57">party</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:15 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/advmod.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

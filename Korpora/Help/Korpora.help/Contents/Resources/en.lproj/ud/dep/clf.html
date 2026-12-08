@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>clf: classifier</title>
+<meta name="description" content="Here are some examples from Mandarin/Putonghua Chinese:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>clf</code>: classifier</h1>
+<p>A <code>clf</code> (classifier) is a word which accompanies a noun in certain grammatical contexts.
+The most canonical use is numeral classifiers, where the word is used with a number for counting objects.
+A classifier generally reflects some kind of
+conceptual classification of nouns, based principally on features of their referents.
+Etymologically, classifiers are normally historically nouns, and the words may still also be used as independent nouns,
+but in their classifier use they have scant semantics left.
+In most cases, the most appropriate UPOS to give classifiers will still be NOUN, though you may wish to give the words a feature
+indicating their special status as a classifier. (There is at present no Universal feature for classifiers, but <code>NounType=Clf</code>
+might be apt.)
+The <code>clf</code> function is intended for languages which have highly grammaticalized systems of classifiers.
+The greatest density of such languages is in Asia.
+As well as core classifiers, there are often also other words, sometimes called &quot;massifiers&quot; that are used in counting with
+similar behavior to classifiers. These typically include words for containers (&quot;cup&quot;, &quot;box&quot;) and units (&quot;month&quot;, &quot;inch&quot;),
+such as Chinese 袋 ‘bag’ in 一袋米 [one bag rice] ‘a bag of rice’.
+In a classifier language, it is usually most appropriate to also analyze these words as classifiers.
+Most other languages also count things with units, however, for these languages, such as English, <code>clf</code> is not used and rather
+standard noun phrase relations are still used (despite there also being incipient grammaticalization in many cases, including English).
+See the examples for English at the end.</p>
+<p>Here are some examples from Mandarin/Putonghua Chinese:</p>
+<ul>
+<li>三个学生 (三個學生) sān gè xuéshēng = “three students”, literally “three [human-classifier] student”</li>
+<li>三棵树 (三棵樹) sān kē shù = “three trees”, literally “three [tree-classifier] tree”</li>
+<li>三只鸟 (三隻鳥) sān zhī niǎo = “three birds”, literally “three [bird-classifier] bird”</li>
+<li>三条河 (三條河) sān tiáo hé = “three rivers”, literally “three [long-wavy-classifier] river”</li>
+</ul>
+<p>Analogous examples from Thai:</p>
+<ul>
+<li>นักเรียนสามคน nạkriaːn saːm gʰn = “three students”, literally “student three [human-classifier]”</li>
+<li>ต้นไม้สามต้น tə̂nmạî saːm tə̂n = “three trees”, literally “tree three [tree-classifier]”</li>
+<li>นกสามตัว nk saːm tuaː = “three birds”, literally “bird three [animal-classifier]”</li>
+<li>แม่น้ำสามสาย mæ̀ːnã̂ː saːm saːy = “three rivers”, literally “river three [river-classifier]”</li>
+</ul>
+<p>Syntactically, the classifier groups with the numeral rather than the noun and we therefore treat
+classifiers as functional dependents of numerals (or possessives) using the new <code>clf</code> relation. (This
+is one of Greenberg’s universals and is true in almost all cases.
+A couple of exceptions are noted in Aikhenvald (2000: 105) <em>Classifiers</em>, OUP, but it is noticeable that in those languages
+the putative head noun is in the genitive case.)</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="148" height="126" viewBox="0 0 148 126" role="img" aria-label="三 个 学生">
+<path class="arc" d="M118.5 60V22H22.5V56"/><path class="head" d="M19 54L26 54L22.5 60Z"/><path class="arc" d="M15.5 60V42H63.5V56"/><path class="head" d="M60 54L67 54L63.5 60Z"/>
+<rect class="labelbg" x="46.5" y="15" width="48" height="13"/><text class="label" x="70.5" y="25.5">nummod</text>
+<rect class="labelbg" x="30" y="35" width="19" height="13"/><text class="label" x="39.5" y="45.5">clf</text>
+<text class="word" x="19" y="77">三</text><text class="tag" x="19" y="91">NUM</text><text class="wordgloss" x="19" y="105">sān</text><text class="wordgloss" x="19" y="118">three</text>
+<text class="word" x="63.5" y="77">个</text><text class="tag" x="63.5" y="91">NOUN</text><text class="wordgloss" x="63.5" y="105">gè</text><text class="wordgloss" x="63.5" y="118">CLF</text>
+<text class="word" x="118.5" y="77">学生</text><text class="tag" x="118.5" y="91">NOUN</text><text class="wordgloss" x="118.5" y="105">xuéshēng</text><text class="wordgloss" x="118.5" y="118">student</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="132" height="106" viewBox="0 0 132 106" role="img" aria-label="แมว สาม ตัว">
+<path class="arc" d="M21.5 40V22H62.5V36"/><path class="head" d="M59 34L66 34L62.5 40Z"/><path class="arc" d="M69.5 40V22H110.5V36"/><path class="head" d="M107 34L114 34L110.5 40Z"/>
+<rect class="labelbg" x="18" y="15" width="48" height="13"/><text class="label" x="42" y="25.5">nummod</text>
+<rect class="labelbg" x="80.5" y="15" width="19" height="13"/><text class="label" x="90" y="25.5">clf</text>
+<text class="word" x="21.5" y="57">แมว</text><text class="tag" x="21.5" y="71">NOUN</text><text class="wordgloss" x="21.5" y="85">mæːw</text><text class="wordgloss" x="21.5" y="98">cat</text>
+<text class="word" x="66" y="57">สาม</text><text class="tag" x="66" y="71">NUM</text><text class="wordgloss" x="66" y="85">saːm</text><text class="wordgloss" x="66" y="98">three</text>
+<text class="word" x="110.5" y="57">ตัว</text><text class="tag" x="110.5" y="71">NOUN</text><text class="wordgloss" x="110.5" y="85">tuaː</text><text class="wordgloss" x="110.5" y="98">CLF</text>
+</svg></figure>
+<p>Sometimes a classifier is inserted between a demonstrative and a noun (instead of numeral and noun) [zh]:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="177" height="132" viewBox="0 0 177 132" role="img" aria-label="乘坐 這 輛 巴士">
+<path class="arc" d="M30.5 80V22H154.5V76"/><path class="head" d="M151 74L158 74L154.5 80Z"/><path class="arc" d="M161.5 80V42H83.5V76"/><path class="head" d="M80 74L87 74L83.5 80Z"/><path class="arc" d="M76.5 80V62H117V76"/><path class="head" d="M113.5 74L120.5 74L117 80Z"/>
+<rect class="labelbg" x="82" y="15" width="21" height="13"/><text class="label" x="92.5" y="25.5">obj</text>
+<rect class="labelbg" x="111.5" y="35" width="22" height="13"/><text class="label" x="122.5" y="45.5">det</text>
+<rect class="labelbg" x="87.3" y="55" width="19" height="13"/><text class="label" x="96.8" y="65.5">clf</text>
+<text class="word" x="30.5" y="97">乘坐</text><text class="wordgloss" x="30.5" y="111">Chéngzuò</text><text class="wordgloss" x="30.5" y="124">Take</text>
+<text class="word" x="80" y="97">這</text><text class="wordgloss" x="80" y="111">zhè</text><text class="wordgloss" x="80" y="124">this</text>
+<text class="word" x="117" y="97">輛</text><text class="wordgloss" x="117" y="111">liàng</text><text class="wordgloss" x="117" y="124">CLF</text>
+<text class="word" x="158" y="97">巴士</text><text class="wordgloss" x="158" y="111">bāshì</text><text class="wordgloss" x="158" y="124">bus</text>
+</svg></figure>
+<p>Similarly in Thai: “Physicians don't have these tools.”</p>
+<!-- UD_Thai-PUD sentence n01041018 -->
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="285" height="112" viewBox="0 0 285 112" role="img" aria-label="แพทย์ ไม่ มี เครื่องมือ เหล่า นี้">
+<path class="arc" d="M106.5 60V22H29V56"/><path class="head" d="M25.5 54L32.5 54L29 60Z"/><path class="arc" d="M113.5 60V42H77V56"/><path class="head" d="M73.5 54L80.5 54L77 60Z"/><path class="arc" d="M120.5 60V42H168V56"/><path class="head" d="M164.5 54L171.5 54L168 60Z"/><path class="arc" d="M273.5 60V42H231.5V56"/><path class="head" d="M228 54L235 54L231.5 60Z"/><path class="arc" d="M175 60V22H266.5V56"/><path class="head" d="M263 54L270 54L266.5 60Z"/>
+<rect class="labelbg" x="51.3" y="15" width="33" height="13"/><text class="label" x="67.8" y="25.5">nsubj</text>
+<rect class="labelbg" x="72.8" y="35" width="45" height="13"/><text class="label" x="95.3" y="45.5">advmod</text>
+<rect class="labelbg" x="133.8" y="35" width="21" height="13"/><text class="label" x="144.3" y="45.5">obj</text>
+<rect class="labelbg" x="243" y="35" width="19" height="13"/><text class="label" x="252.5" y="45.5">clf</text>
+<rect class="labelbg" x="209.8" y="15" width="22" height="13"/><text class="label" x="220.8" y="25.5">det</text>
+<text class="word" x="29" y="77">แพทย์</text><text class="wordgloss" x="29" y="91">bʰæːdʰy</text><text class="wordgloss" x="29" y="104">physician</text>
+<text class="word" x="77" y="77">ไม่</text><text class="wordgloss" x="77" y="91">mạì</text><text class="wordgloss" x="77" y="104">not</text>
+<text class="word" x="113.5" y="77">มี</text><text class="wordgloss" x="113.5" y="91">miː</text><text class="wordgloss" x="113.5" y="104">have</text>
+<text class="word" x="171.5" y="77">เครื่องมือ</text><text class="wordgloss" x="171.5" y="91">gʰeːrǜː'ŋmüː'</text><text class="wordgloss" x="171.5" y="104">tool</text>
+<text class="word" x="231.5" y="77">เหล่า</text><text class="wordgloss" x="231.5" y="91">heːlàː</text><text class="wordgloss" x="231.5" y="104">CLF</text>
+<text class="word" x="270" y="77">นี้</text><text class="wordgloss" x="270" y="91">nîː</text><text class="wordgloss" x="270" y="104">this</text>
+</svg></figure>
+<p>Classifier words also occur in various other constructions, and so it is important to distinguish the word in a particular
+language from the universal classifier function proposed in UD. We go here through some further examples with Chinese classifiers.</p>
+<p>The number and classifier may appear without the counted noun.
+In this case, the classifier takes the role of the missing noun, and we promote the classifier to be the head.
+So 我 買 兩 本 “I am buying two” is regarded as “I am buying two [books-CLF]”.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="128" height="99" viewBox="0 0 128 99" role="img" aria-label="我 買 兩 本">
+<path class="arc" d="M44 60V22H109V56"/><path class="head" d="M105.5 54L112.5 54L109 60Z"/><path class="arc" d="M116 60V42H78V56"/><path class="head" d="M74.5 54L81.5 54L78 60Z"/>
+<rect class="labelbg" x="66" y="15" width="21" height="13"/><text class="label" x="76.5" y="25.5">obj</text>
+<rect class="labelbg" x="73" y="35" width="48" height="13"/><text class="label" x="97" y="45.5">nummod</text>
+<text class="word" x="12.5" y="77">我</text><text class="wordgloss" x="12.5" y="91">I</text>
+<text class="word" x="44" y="77">買</text><text class="wordgloss" x="44" y="91">buy</text>
+<text class="word" x="78" y="77">兩</text><text class="wordgloss" x="78" y="91">two</text>
+<text class="word" x="112.5" y="77">本</text><text class="wordgloss" x="112.5" y="91">CLF</text>
+</svg></figure>
+<p>In some languages, including Chinese, a classifier can also appear without a number, and frequently then has some sort of
+determinative function. We use the relation <code>det</code> for such uses of a classifier. For instance, in Cantonese ‘She bought a/the book’:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="188" height="112" viewBox="0 0 188 112" role="img" aria-label="佢 買 咗 本 書">
+<path class="arc" d="M53.5 60V22H166.5V56"/><path class="head" d="M163 54L170 54L166.5 60Z"/><path class="arc" d="M173.5 60V42H132.5V56"/><path class="head" d="M129 54L136 54L132.5 60Z"/>
+<rect class="labelbg" x="99.5" y="15" width="21" height="13"/><text class="label" x="110" y="25.5">obj</text>
+<rect class="labelbg" x="142" y="35" width="22" height="13"/><text class="label" x="153" y="45.5">det</text>
+<text class="word" x="16" y="77">佢</text><text class="wordgloss" x="16" y="91">keoi</text><text class="wordgloss" x="16" y="104">3sg</text>
+<text class="word" x="53.5" y="77">買</text><text class="wordgloss" x="53.5" y="91">maai</text><text class="wordgloss" x="53.5" y="104">buy</text>
+<text class="word" x="94" y="77">咗</text><text class="wordgloss" x="94" y="91">zo</text><text class="wordgloss" x="94" y="104">PERF</text>
+<text class="word" x="132.5" y="77">本</text><text class="wordgloss" x="132.5" y="91">bun</text><text class="wordgloss" x="132.5" y="104">CLF</text>
+<text class="word" x="170" y="77">書</text><text class="wordgloss" x="170" y="91">syu</text><text class="wordgloss" x="170" y="104">book</text>
+</svg></figure>
+<p>For languages without highly grammaticalized classifier systems, standard nominal modification relationships are used
+even when things are being counted in groups (with &quot;massifiers&quot;). For example, in English:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="211" height="105" viewBox="0 0 211 105" role="img" aria-label="three cups of rolled oats">
+<path class="arc" d="M65.5 80V62H22V76"/><path class="head" d="M18.5 74L25.5 74L22 80Z"/><path class="arc" d="M192 80V42H106.5V76"/><path class="head" d="M103 74L110 74L106.5 80Z"/><path class="arc" d="M199 80V62H146V76"/><path class="head" d="M142.5 74L149.5 74L146 80Z"/><path class="arc" d="M72.5 80V22H185V76"/><path class="head" d="M181.5 74L188.5 74L185 80Z"/>
+<rect class="labelbg" x="19.8" y="55" width="48" height="13"/><text class="label" x="43.8" y="65.5">nummod</text>
+<rect class="labelbg" x="134.8" y="35" width="29" height="13"/><text class="label" x="149.3" y="45.5">case</text>
+<rect class="labelbg" x="156" y="55" width="33" height="13"/><text class="label" x="172.5" y="65.5">amod</text>
+<rect class="labelbg" x="111.8" y="15" width="34" height="13"/><text class="label" x="128.8" y="25.5">nmod</text>
+<text class="word" x="22" y="97">three</text>
+<text class="word" x="69" y="97">cups</text>
+<text class="word" x="106.5" y="97">of</text>
+<text class="word" x="146" y="97">rolled</text>
+<text class="word" x="192" y="97">oats</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="182" height="85" viewBox="0 0 182 85" role="img" aria-label="three cups rolled oats">
+<path class="arc" d="M65.5 60V42H22V56"/><path class="head" d="M18.5 54L25.5 54L22 60Z"/><path class="arc" d="M166.5 60V42H117V56"/><path class="head" d="M113.5 54L120.5 54L117 60Z"/><path class="arc" d="M72.5 60V22H159.5V56"/><path class="head" d="M156 54L163 54L159.5 60Z"/>
+<rect class="labelbg" x="19.8" y="35" width="48" height="13"/><text class="label" x="43.8" y="45.5">nummod</text>
+<rect class="labelbg" x="125.3" y="35" width="33" height="13"/><text class="label" x="141.8" y="45.5">amod</text>
+<rect class="labelbg" x="99" y="15" width="34" height="13"/><text class="label" x="116" y="25.5">nmod</text>
+<text class="word" x="22" y="77">three</text>
+<text class="word" x="69" y="77">cups</text>
+<text class="word" x="117" y="77">rolled</text>
+<text class="word" x="163" y="77">oats</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:28 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/clf.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

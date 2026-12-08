@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Other Constructions</title>
+<meta name="description" content="This section of the syntax overview contains detailed discussion of particular linguistic constructions that fall outside (or cut across) the main categories of simple clauses, complex clauses, and…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1 id="other-constructions">Other Constructions</h1>
+<p>This section of the <a href="../overview/syntax.html">syntax overview</a> contains detailed discussion of particular linguistic constructions that fall outside (or cut across) the main categories of simple clauses, complex clauses, and nominal phrases.</p>
+<ul>
+<li><a href="#coordination">Coordination</a></li>
+<li><a href="#ellipsis">Ellipsis</a></li>
+<li><a href="../overview/comparatives.html">Comparative constructions</a></li>
+<li><a href="#paratactic-constructions">Paratactic constructions</a></li>
+<li><a href="#punctuation">Punctuation</a></li>
+</ul>
+<h2 id="coordination">Coordination</h2>
+<p>As discussed in the section on <a href="../overview/complex-syntax.html">complex clauses</a>, coordination is essentially a symmetrical relation. However, in order to satisfy the dependency tree constraint, the first conjunct is treated as the parent (or “technical head”) of all following conjuncts via the <a href="https://universaldependencies.org/u/overview/">u-dep/conj</a> relation. Coordinating conjunctions and punctuation delimiting the conjuncts are attached to the associated conjunct using the <a href="https://universaldependencies.org/u/overview/">u-dep/cc</a> and <a href="https://universaldependencies.org/u/overview/">u-dep/punct</a> relations respectively. This analysis is applied to all cases of coordination at the clause, phrase or word level.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="559" height="105" viewBox="0 0 559 105" role="img" aria-label="He came home , took a shower and immediately went to bed .">
+<path class="arc" d="M52 80V42H176V76"/><path class="head" d="M172.5 74L179.5 74L176 80Z"/><path class="arc" d="M59 80V22H437.5V76"/><path class="head" d="M434 74L441 74L437.5 80Z"/><path class="arc" d="M183 80V62H144V76"/><path class="head" d="M140.5 74L147.5 74L144 80Z"/><path class="arc" d="M444.5 80V62H308.5V76"/><path class="head" d="M305 74L312 74L308.5 80Z"/>
+<rect class="labelbg" x="100.5" y="35" width="27" height="13"/><text class="label" x="114" y="45.5">conj</text>
+<rect class="labelbg" x="234.8" y="15" width="27" height="13"/><text class="label" x="248.3" y="25.5">conj</text>
+<rect class="labelbg" x="146.5" y="55" width="34" height="13"/><text class="label" x="163.5" y="65.5">punct</text>
+<rect class="labelbg" x="367.5" y="55" width="18" height="13"/><text class="label" x="376.5" y="65.5">cc</text>
+<text class="word" x="14.5" y="97">He</text>
+<text class="word" x="55.5" y="97">came</text>
+<text class="word" x="105" y="97">home</text>
+<text class="word" x="144" y="97">,</text>
+<text class="word" x="179.5" y="97">took</text>
+<text class="word" x="215" y="97">a</text>
+<text class="word" x="259" y="97">shower</text>
+<text class="word" x="308.5" y="97">and</text>
+<text class="word" x="373" y="97">immediately</text>
+<text class="word" x="441" y="97">went</text>
+<text class="word" x="478.5" y="97">to</text>
+<text class="word" x="513" y="97">bed</text>
+<text class="word" x="547" y="97">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="381" height="85" viewBox="0 0 381 85" role="img" aria-label="He read the newspaper and a good book .">
+<path class="arc" d="M152.5 60V22H328V56"/><path class="head" d="M324.5 54L331.5 54L328 60Z"/><path class="arc" d="M335 60V42H213.5V56"/><path class="head" d="M210 54L217 54L213.5 60Z"/>
+<rect class="labelbg" x="226.8" y="15" width="27" height="13"/><text class="label" x="240.3" y="25.5">conj</text>
+<rect class="labelbg" x="265.3" y="35" width="18" height="13"/><text class="label" x="274.3" y="45.5">cc</text>
+<text class="word" x="14.5" y="77">He</text>
+<text class="word" x="53" y="77">read</text>
+<text class="word" x="93" y="77">the</text>
+<text class="word" x="152.5" y="77">newspaper</text>
+<text class="word" x="213.5" y="77">and</text>
+<text class="word" x="247" y="77">a</text>
+<text class="word" x="284.5" y="77">good</text>
+<text class="word" x="331.5" y="77">book</text>
+<text class="word" x="369" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="260" height="85" viewBox="0 0 260 85" role="img" aria-label="He read one or two books .">
+<path class="arc" d="M94.5 60V22H158.5V56"/><path class="head" d="M155 54L162 54L158.5 60Z"/><path class="arc" d="M165.5 60V42H128.5V56"/><path class="head" d="M125 54L132 54L128.5 60Z"/>
+<rect class="labelbg" x="113" y="15" width="27" height="13"/><text class="label" x="126.5" y="25.5">conj</text>
+<rect class="labelbg" x="138" y="35" width="18" height="13"/><text class="label" x="147" y="45.5">cc</text>
+<text class="word" x="14.5" y="77">He</text>
+<text class="word" x="53" y="77">read</text>
+<text class="word" x="94.5" y="77">one</text>
+<text class="word" x="128.5" y="77">or</text>
+<text class="word" x="162" y="77">two</text>
+<text class="word" x="207.5" y="77">books</text>
+<text class="word" x="248" y="77">.</text>
+</svg></figure>
+<p><a name="ellipsis"></a></p>
+<h2 id="ellipsis">Ellipsis</h2>
+<p>The UD approach to ellipsis can be summarized as follows:</p>
+<ol>
+<li>If the elided element has no overt dependents, we do nothing.</li>
+<li>If the elided element has overt dependents, we promote one of these to take the role of the head.</li>
+<li>If the elided element is a predicate and the promoted element is one of its arguments or adjuncts,
+we use the <code>orphan</code> relation when attaching other non-functional dependents to the promoted head.</li>
+</ol>
+<h3 id="ellipsis-in-nominals">Ellipsis in Nominals</h3>
+<p>If the head nominal is elided, we promote dependents in the following order: <code>amod</code> &gt; <code>nummod</code> &gt; <code>det</code> &gt; <code>nmod</code> &gt; <code>case</code>.</p>
+<p>Examples:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="540" height="139" viewBox="0 0 540 139" role="img" aria-label="Er kauft sich ein grünes Auto und sie kauft sich ein rotes .">
+<path class="arc" d="M44.5 100V82H13V96"/><path class="head" d="M9.5 94L16.5 94L13 100Z"/><path class="arc" d="M240.5 100V62H143V96"/><path class="head" d="M139.5 94L146.5 94L143 100Z"/><path class="arc" d="M247.5 100V82H189V96"/><path class="head" d="M185.5 94L192.5 94L189 100Z"/><path class="arc" d="M51.5 100V42H233.5V96"/><path class="head" d="M230 94L237 94L233.5 100Z"/><path class="arc" d="M58.5 100V22H352.5V96"/><path class="head" d="M349 94L356 94L352.5 100Z"/><path class="arc" d="M359.5 100V82H319V96"/><path class="head" d="M315.5 94L322.5 94L319 100Z"/><path class="arc" d="M366.5 100V62H487V96"/><path class="head" d="M483.5 94L490.5 94L487 100Z"/><path class="arc" d="M494 100V82H450V96"/><path class="head" d="M446.5 94L453.5 94L450 100Z"/>
+<rect class="labelbg" x="12.3" y="75" width="33" height="13"/><text class="label" x="28.8" y="85.5">nsubj</text>
+<rect class="labelbg" x="180.8" y="55" width="22" height="13"/><text class="label" x="191.8" y="65.5">det</text>
+<rect class="labelbg" x="201.8" y="75" width="33" height="13"/><text class="label" x="218.3" y="85.5">amod</text>
+<rect class="labelbg" x="132" y="35" width="21" height="13"/><text class="label" x="142.5" y="45.5">obj</text>
+<rect class="labelbg" x="192" y="15" width="27" height="13"/><text class="label" x="205.5" y="25.5">conj</text>
+<rect class="labelbg" x="322.8" y="75" width="33" height="13"/><text class="label" x="339.3" y="85.5">nsubj</text>
+<rect class="labelbg" x="416.3" y="55" width="21" height="13"/><text class="label" x="426.8" y="65.5">obj</text>
+<rect class="labelbg" x="461" y="75" width="22" height="13"/><text class="label" x="472" y="85.5">det</text>
+<text class="word" x="13" y="117">Er</text><text class="wordgloss" x="13" y="131">He</text>
+<text class="word" x="51.5" y="117">kauft</text><text class="wordgloss" x="51.5" y="131">buys</text>
+<text class="word" x="100.5" y="117">sich</text><text class="wordgloss" x="100.5" y="131">himself</text>
+<text class="word" x="143" y="117">ein</text><text class="wordgloss" x="143" y="131">a</text>
+<text class="word" x="189" y="117">grünes</text><text class="wordgloss" x="189" y="131">green</text>
+<text class="word" x="240.5" y="117">Auto</text><text class="wordgloss" x="240.5" y="131">car</text>
+<text class="word" x="282.5" y="117">und</text><text class="wordgloss" x="282.5" y="131">and</text>
+<text class="word" x="319" y="117">sie</text><text class="wordgloss" x="319" y="131">she</text>
+<text class="word" x="359.5" y="117">kauft</text><text class="wordgloss" x="359.5" y="131">buys</text>
+<text class="word" x="408" y="117">sich</text><text class="wordgloss" x="408" y="131">herself</text>
+<text class="word" x="450" y="117">ein</text><text class="wordgloss" x="450" y="131">a</text>
+<text class="word" x="490.5" y="117">rotes</text><text class="wordgloss" x="490.5" y="131">red</text>
+<text class="word" x="528" y="117">.</text><text class="wordgloss" x="528" y="131">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="511" height="105" viewBox="0 0 511 105" role="img" aria-label="She saw every animal at the zoo but he saw only some .">
+<path class="arc" d="M51 80V62H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M159.5 80V62H103V76"/><path class="head" d="M99.5 74L106.5 74L103 80Z"/><path class="arc" d="M58 80V42H152.5V76"/><path class="head" d="M149 74L156 74L152.5 80Z"/><path class="arc" d="M65 80V22H370.5V76"/><path class="head" d="M367 74L374 74L370.5 80Z"/><path class="arc" d="M464 80V62H415V76"/><path class="head" d="M411.5 74L418.5 74L415 80Z"/><path class="arc" d="M377.5 80V42H457V76"/><path class="head" d="M453.5 74L460.5 74L457 80Z"/>
+<rect class="labelbg" x="18" y="55" width="33" height="13"/><text class="label" x="34.5" y="65.5">nsubj</text>
+<rect class="labelbg" x="120.3" y="55" width="22" height="13"/><text class="label" x="131.3" y="65.5">det</text>
+<rect class="labelbg" x="94.8" y="35" width="21" height="13"/><text class="label" x="105.3" y="45.5">obj</text>
+<rect class="labelbg" x="204.3" y="15" width="27" height="13"/><text class="label" x="217.8" y="25.5">conj</text>
+<rect class="labelbg" x="417" y="55" width="45" height="13"/><text class="label" x="439.5" y="65.5">advmod</text>
+<rect class="labelbg" x="406.8" y="35" width="21" height="13"/><text class="label" x="417.3" y="45.5">obj</text>
+<text class="word" x="18" y="97">She</text>
+<text class="word" x="58" y="97">saw</text>
+<text class="word" x="103" y="97">every</text>
+<text class="word" x="156" y="97">animal</text>
+<text class="word" x="198" y="97">at</text>
+<text class="word" x="230" y="97">the</text>
+<text class="word" x="267" y="97">zoo</text>
+<text class="word" x="304.5" y="97">but</text>
+<text class="word" x="338.5" y="97">he</text>
+<text class="word" x="374" y="97">saw</text>
+<text class="word" x="415" y="97">only</text>
+<text class="word" x="460.5" y="97">some</text>
+<text class="word" x="499" y="97">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="370" height="105" viewBox="0 0 370 105" role="img" aria-label="She saw three monkeys and he saw two .">
+<path class="arc" d="M51 80V62H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M164.5 80V62H102V76"/><path class="head" d="M98.5 74L105.5 74L102 80Z"/><path class="arc" d="M58 80V42H157.5V76"/><path class="head" d="M154 74L161 74L157.5 80Z"/><path class="arc" d="M65 80V22H282.5V76"/><path class="head" d="M279 74L286 74L282.5 80Z"/><path class="arc" d="M289.5 80V62H325V76"/><path class="head" d="M321.5 74L328.5 74L325 80Z"/>
+<rect class="labelbg" x="18" y="55" width="33" height="13"/><text class="label" x="34.5" y="65.5">nsubj</text>
+<rect class="labelbg" x="109.3" y="55" width="48" height="13"/><text class="label" x="133.3" y="65.5">nummod</text>
+<rect class="labelbg" x="97.3" y="35" width="21" height="13"/><text class="label" x="107.8" y="45.5">obj</text>
+<rect class="labelbg" x="160.3" y="15" width="27" height="13"/><text class="label" x="173.8" y="25.5">conj</text>
+<rect class="labelbg" x="296.8" y="55" width="21" height="13"/><text class="label" x="307.3" y="65.5">obj</text>
+<text class="word" x="18" y="97">She</text>
+<text class="word" x="58" y="97">saw</text>
+<text class="word" x="102" y="97">three</text>
+<text class="word" x="161" y="97">monkeys</text>
+<text class="word" x="215.5" y="97">and</text>
+<text class="word" x="250.5" y="97">he</text>
+<text class="word" x="286" y="97">saw</text>
+<text class="word" x="325" y="97">two</text>
+<text class="word" x="358" y="97">.</text>
+</svg></figure>
+<h3 id="ellipsis-in-clauses">Ellipsis in Clauses</h3>
+<p>If the main predicate is elided, we use simple promotion only if there is an <code>aux</code> or <code>cop</code>, or a <code>mark</code> in the case of an infinitival marker.</p>
+<p>Example:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="356" height="85" viewBox="0 0 356 85" role="img" aria-label="Sue likes pasta and Peter does , too .">
+<path class="arc" d="M53 60V42H18V56"/><path class="head" d="M14.5 54L21.5 54L18 60Z"/><path class="arc" d="M60 60V42H107V56"/><path class="head" d="M103.5 54L110.5 54L107 60Z"/><path class="arc" d="M67 60V22H236V56"/><path class="head" d="M232.5 54L239.5 54L236 60Z"/><path class="arc" d="M243 60V42H195.5V56"/><path class="head" d="M192 54L199 54L195.5 60Z"/><path class="arc" d="M250 60V42H312V56"/><path class="head" d="M308.5 54L315.5 54L312 60Z"/>
+<rect class="labelbg" x="19" y="35" width="33" height="13"/><text class="label" x="35.5" y="45.5">nsubj</text>
+<rect class="labelbg" x="73" y="35" width="21" height="13"/><text class="label" x="83.5" y="45.5">obj</text>
+<rect class="labelbg" x="138" y="15" width="27" height="13"/><text class="label" x="151.5" y="25.5">conj</text>
+<rect class="labelbg" x="202.8" y="35" width="33" height="13"/><text class="label" x="219.3" y="45.5">nsubj</text>
+<rect class="labelbg" x="258.5" y="35" width="45" height="13"/><text class="label" x="281" y="45.5">advmod</text>
+<text class="word" x="18" y="77">Sue</text>
+<text class="word" x="60" y="77">likes</text>
+<text class="word" x="107" y="77">pasta</text>
+<text class="word" x="151.5" y="77">and</text>
+<text class="word" x="195.5" y="77">Peter</text>
+<text class="word" x="243" y="77">does</text>
+<text class="word" x="280" y="77">,</text>
+<text class="word" x="312" y="77">too</text>
+<text class="word" x="344" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="331" height="85" viewBox="0 0 331 85" role="img" aria-label="Sue is hungry and Peter is , too .">
+<path class="arc" d="M88.5 60V22H18V56"/><path class="head" d="M14.5 54L21.5 54L18 60Z"/><path class="arc" d="M95.5 60V42H52V56"/><path class="head" d="M48.5 54L55.5 54L52 60Z"/><path class="arc" d="M102.5 60V22H222.2V56"/><path class="head" d="M218.7 54L225.7 54L222.2 60Z"/><path class="arc" d="M227 60V42H188.5V56"/><path class="head" d="M185 54L192 54L188.5 60Z"/><path class="arc" d="M231.8 60V42H287V56"/><path class="head" d="M283.5 54L290.5 54L287 60Z"/>
+<rect class="labelbg" x="36.8" y="15" width="33" height="13"/><text class="label" x="53.3" y="25.5">nsubj</text>
+<rect class="labelbg" x="61.8" y="35" width="24" height="13"/><text class="label" x="73.8" y="45.5">cop</text>
+<rect class="labelbg" x="148.9" y="15" width="27" height="13"/><text class="label" x="162.4" y="25.5">conj</text>
+<rect class="labelbg" x="191.3" y="35" width="33" height="13"/><text class="label" x="207.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="236.9" y="35" width="45" height="13"/><text class="label" x="259.4" y="45.5">advmod</text>
+<text class="word" x="18" y="77">Sue</text>
+<text class="word" x="52" y="77">is</text>
+<text class="word" x="95.5" y="77">hungry</text>
+<text class="word" x="144.5" y="77">and</text>
+<text class="word" x="188.5" y="77">Peter</text>
+<text class="word" x="227" y="77">is</text>
+<text class="word" x="255" y="77">,</text>
+<text class="word" x="287" y="77">too</text>
+<text class="word" x="319" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="312" height="85" viewBox="0 0 312 85" role="img" aria-label="They will do it if they want to .">
+<path class="arc" d="M89.6 60V22H21V56"/><path class="head" d="M17.5 54L24.5 54L21 60Z"/><path class="arc" d="M93.9 60V42H62V56"/><path class="head" d="M58.5 54L65.5 54L62 60Z"/><path class="arc" d="M98.1 60V42H126V56"/><path class="head" d="M122.5 54L129.5 54L126 60Z"/><path class="arc" d="M102.4 60V22H227V56"/><path class="head" d="M223.5 54L230.5 54L227 60Z"/><path class="arc" d="M234 60V42H189.5V56"/><path class="head" d="M186 54L193 54L189.5 60Z"/><path class="arc" d="M241 60V42H271.5V56"/><path class="head" d="M268 54L275 54L271.5 60Z"/>
+<rect class="labelbg" x="38.8" y="15" width="33" height="13"/><text class="label" x="55.3" y="25.5">nsubj</text>
+<rect class="labelbg" x="66.4" y="35" width="23" height="13"/><text class="label" x="77.9" y="45.5">aux</text>
+<rect class="labelbg" x="101.6" y="35" width="21" height="13"/><text class="label" x="112.1" y="45.5">obj</text>
+<rect class="labelbg" x="148.7" y="15" width="32" height="13"/><text class="label" x="164.7" y="25.5">advcl</text>
+<rect class="labelbg" x="195.3" y="35" width="33" height="13"/><text class="label" x="211.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="237.3" y="35" width="38" height="13"/><text class="label" x="256.3" y="45.5">xcomp</text>
+<text class="word" x="21" y="77">They</text>
+<text class="word" x="62" y="77">will</text>
+<text class="word" x="96" y="77">do</text>
+<text class="word" x="126" y="77">it</text>
+<text class="word" x="154" y="77">if</text>
+<text class="word" x="189.5" y="77">they</text>
+<text class="word" x="234" y="77">want</text>
+<text class="word" x="271.5" y="77">to</text>
+<text class="word" x="300" y="77">.</text>
+</svg></figure>
+<p>In more complicated cases where a predicate is elided but no <code>aux</code> or <code>cop</code> is present, simple promotion (without <code>orphan</code> deprels) could lead to very unnatural and confusing relations. For example, in the following sentence, <em>you</em> would be the subject of <em>coffee</em>, suggesting that the second clause contains a copular construction rather than an elided predicate.</p>
+<div class="conllu-parse" tabs="yes">
+# visual-style 6 5 nsubj color:red
+1 I      I      _ PRP _ 2 nsubj _ _
+2 like   like   _ VBP _ 0 root  _ _
+3 tea    tea    _ NN  _ 2 obj   _ _
+4 and    and    _ CC  _ 6 cc    _ _
+5 you    you    _ PRP _ 6 nsubj _ _
+6 coffee coffee _ VBP _ 2 conj  _ SpaceAfter=No
+7 .      .      _ .   _ 2 punct _ _
+</div>
+<p>Of course, one may decide to promote <em>you</em> instead of <em>coffee,</em> but suggesting that <em>coffee</em> is a direct object of <em>you</em> is no better:</p>
+<div class="conllu-parse" tabs="yes">
+# visual-style 5 6 obj color:red
+1 I      I      _ PRP _ 2 nsubj _ _
+2 like   like   _ VBP _ 0 root  _ _
+3 tea    tea    _ NN  _ 2 obj   _ _
+4 and    and    _ CC  _ 5 cc    _ _
+5 you    you    _ PRP _ 2 conj _ _
+6 coffee coffee _ VBP _ 5 obj  _ SpaceAfter=No
+7 .      .      _ .   _ 2 punct _ _
+</div>
+<p>To avoid confusion and signal that the dependency structure is incomplete, we use the special relation <code>orphan</code> to connect the non-promoted dependents with the promoted dependent. Orphaned dependents are considered for promotion in the following order:
+<code>nsubj</code> &gt; <code>obj</code> &gt; <code>iobj</code> &gt; <code>obl</code> &gt; <code>advmod</code> &gt; <code>csubj</code> &gt; <code>xcomp</code> &gt; <code>ccomp</code> &gt; <code>advcl</code> &gt; <code>dislocated</code> &gt; <code>vocative</code>.
+If it is necessary to select among several orphans of the same type (e.g., there are just two orphans and both are <code>advmod</code>),
+the orphan occurring first (closer to the sentence start) is promoted.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="256" height="85" viewBox="0 0 256 85" role="img" aria-label="I like tea and you coffee .">
+<path class="arc" d="M37.5 60V42H12V56"/><path class="head" d="M8.5 54L15.5 54L12 60Z"/><path class="arc" d="M44.5 60V42H80.5V56"/><path class="head" d="M77 54L84 54L80.5 60Z"/><path class="arc" d="M51.5 60V22H149V56"/><path class="head" d="M145.5 54L152.5 54L149 60Z"/><path class="arc" d="M156 60V42H117.5V56"/><path class="head" d="M114 54L121 54L117.5 60Z"/><path class="arc" d="M163 60V42H202.5V56"/><path class="head" d="M199 54L206 54L202.5 60Z"/>
+<rect class="labelbg" x="8.3" y="35" width="33" height="13"/><text class="label" x="24.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="52" y="35" width="21" height="13"/><text class="label" x="62.5" y="45.5">obj</text>
+<rect class="labelbg" x="86.8" y="15" width="27" height="13"/><text class="label" x="100.3" y="25.5">conj</text>
+<rect class="labelbg" x="127.8" y="35" width="18" height="13"/><text class="label" x="136.8" y="45.5">cc</text>
+<rect class="labelbg" x="162.8" y="35" width="40" height="13"/><text class="label" x="182.8" y="45.5">orphan</text>
+<text class="word" x="12" y="77">I</text>
+<text class="word" x="44.5" y="77">like</text>
+<text class="word" x="80.5" y="77">tea</text>
+<text class="word" x="117.5" y="77">and</text>
+<text class="word" x="156" y="77">you</text>
+<text class="word" x="202.5" y="77">coffee</text>
+<text class="word" x="244" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="421" height="85" viewBox="0 0 421 85" role="img" aria-label="Mary wants to buy a book and Jenny a CD .">
+<path class="arc" d="M64 60V42H21.5V56"/><path class="head" d="M18 54L25 54L21.5 60Z"/><path class="arc" d="M71 60V42H142V56"/><path class="head" d="M138.5 54L145.5 54L142 60Z"/><path class="arc" d="M149 60V42H216.5V56"/><path class="head" d="M213 54L220 54L216.5 60Z"/><path class="arc" d="M78 60V22H302V56"/><path class="head" d="M298.5 54L305.5 54L302 60Z"/><path class="arc" d="M309 60V42H377.5V56"/><path class="head" d="M374 54L381 54L377.5 60Z"/>
+<rect class="labelbg" x="26.3" y="35" width="33" height="13"/><text class="label" x="42.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="87.5" y="35" width="38" height="13"/><text class="label" x="106.5" y="45.5">xcomp</text>
+<rect class="labelbg" x="172.3" y="35" width="21" height="13"/><text class="label" x="182.8" y="45.5">obj</text>
+<rect class="labelbg" x="176.5" y="15" width="27" height="13"/><text class="label" x="190" y="25.5">conj</text>
+<rect class="labelbg" x="323.3" y="35" width="40" height="13"/><text class="label" x="343.3" y="45.5">orphan</text>
+<text class="word" x="21.5" y="77">Mary</text>
+<text class="word" x="71" y="77">wants</text>
+<text class="word" x="111.5" y="77">to</text>
+<text class="word" x="145.5" y="77">buy</text>
+<text class="word" x="179" y="77">a</text>
+<text class="word" x="216.5" y="77">book</text>
+<text class="word" x="259.5" y="77">and</text>
+<text class="word" x="305.5" y="77">Jenny</text>
+<text class="word" x="346" y="77">a</text>
+<text class="word" x="377.5" y="77">CD</text>
+<text class="word" x="409" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="410" height="85" viewBox="0 0 410 85" role="img" aria-label="They had left the company , many for good .">
+<path class="arc" d="M94 60V42H21V56"/><path class="head" d="M17.5 54L24.5 54L21 60Z"/><path class="arc" d="M101 60V42H191V56"/><path class="head" d="M187.5 54L194.5 54L191 60Z"/><path class="arc" d="M108 60V22H276V56"/><path class="head" d="M272.5 54L279.5 54L276 60Z"/><path class="arc" d="M283 60V42H360.5V56"/><path class="head" d="M357 54L364 54L360.5 60Z"/>
+<rect class="labelbg" x="41" y="35" width="33" height="13"/><text class="label" x="57.5" y="45.5">nsubj</text>
+<rect class="labelbg" x="135.5" y="35" width="21" height="13"/><text class="label" x="146" y="45.5">obj</text>
+<rect class="labelbg" x="178.5" y="15" width="27" height="13"/><text class="label" x="192" y="25.5">conj</text>
+<rect class="labelbg" x="301.8" y="35" width="40" height="13"/><text class="label" x="321.8" y="45.5">orphan</text>
+<text class="word" x="21" y="77">They</text>
+<text class="word" x="63.5" y="77">had</text>
+<text class="word" x="101" y="77">left</text>
+<text class="word" x="137" y="77">the</text>
+<text class="word" x="191" y="77">company</text>
+<text class="word" x="241" y="77">,</text>
+<text class="word" x="279.5" y="77">many</text>
+<text class="word" x="320.5" y="77">for</text>
+<text class="word" x="360.5" y="77">good</text>
+<text class="word" x="398" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="504" height="65" viewBox="0 0 504 65" role="img" aria-label="Mary wants to buy a book . ROOT And Jenny a CD .">
+<path class="arc" d="M67.5 40V22H21.5V36"/><path class="head" d="M18 34L25 34L21.5 40Z"/><path class="arc" d="M74.5 40V22H142V36"/><path class="head" d="M138.5 34L145.5 34L142 40Z"/><path class="arc" d="M149 40V22H216.5V36"/><path class="head" d="M213 34L220 34L216.5 40Z"/><path class="arc" d="M388.5 40V22H460.5V36"/><path class="head" d="M457 34L464 34L460.5 40Z"/><path class="arc" d="M388.5 16V36"/><path class="head" d="M385 34L392 34L388.5 40Z"/>
+<rect class="labelbg" x="28" y="15" width="33" height="13"/><text class="label" x="44.5" y="25.5">nsubj</text>
+<rect class="labelbg" x="89.3" y="15" width="38" height="13"/><text class="label" x="108.3" y="25.5">xcomp</text>
+<rect class="labelbg" x="172.3" y="15" width="21" height="13"/><text class="label" x="182.8" y="25.5">obj</text>
+<rect class="labelbg" x="404.5" y="15" width="40" height="13"/><text class="label" x="424.5" y="25.5">orphan</text>
+<rect class="labelbg" x="375.5" y="10" width="26" height="13"/><text class="label" x="388.5" y="20.5">root</text>
+<text class="word" x="21.5" y="57">Mary</text>
+<text class="word" x="71" y="57">wants</text>
+<text class="word" x="111.5" y="57">to</text>
+<text class="word" x="145.5" y="57">buy</text>
+<text class="word" x="179" y="57">a</text>
+<text class="word" x="216.5" y="57">book</text>
+<text class="word" x="254" y="57">.</text>
+<text class="word" x="294.5" y="57">ROOT</text>
+<text class="word" x="341.5" y="57">And</text>
+<text class="word" x="388.5" y="57">Jenny</text>
+<text class="word" x="429" y="57">a</text>
+<text class="word" x="460.5" y="57">CD</text>
+<text class="word" x="492" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="487" height="165" viewBox="0 0 487 165" role="img" aria-label="She gave the dog a bone , and the man a flower .">
+<path class="arc" d="M48.9 140V122H18V136"/><path class="head" d="M14.5 134L21.5 134L18 140Z"/><path class="arc" d="M54.7 140V102H135.5V136"/><path class="head" d="M132 134L139 134L135.5 140Z"/><path class="arc" d="M142.5 140V122H101V136"/><path class="head" d="M97.5 134L104.5 134L101 140Z"/><path class="arc" d="M60.5 140V82H207V136"/><path class="head" d="M203.5 134L210.5 134L207 140Z"/><path class="arc" d="M214 140V122H173V136"/><path class="head" d="M169.5 134L176.5 134L173 140Z"/><path class="arc" d="M66.3 140V42H420V136"/><path class="head" d="M416.5 134L423.5 134L420 140Z"/><path class="arc" d="M427 140V62H248V136"/><path class="head" d="M244.5 134L251.5 134L248 140Z"/><path class="arc" d="M434 140V82H281.5V136"/><path class="head" d="M278 134L285 134L281.5 140Z"/><path class="arc" d="M441 140V102H361.5V136"/><path class="head" d="M358 134L365 134L361.5 140Z"/><path class="arc" d="M354.5 140V122H319V136"/><path class="head" d="M315.5 134L322.5 134L319 140Z"/><path class="arc" d="M448 140V122H393V136"/><path class="head" d="M389.5 134L396.5 134L393 140Z"/><path class="arc" d="M72.1 140V22H475V136"/><path class="head" d="M471.5 134L478.5 134L475 140Z"/>
+<rect class="labelbg" x="17" y="115" width="33" height="13"/><text class="label" x="33.5" y="125.5">nsubj</text>
+<rect class="labelbg" x="83.1" y="95" width="24" height="13"/><text class="label" x="95.1" y="105.5">iobj</text>
+<rect class="labelbg" x="110.8" y="115" width="22" height="13"/><text class="label" x="121.8" y="125.5">det</text>
+<rect class="labelbg" x="123.3" y="75" width="21" height="13"/><text class="label" x="133.8" y="85.5">obj</text>
+<rect class="labelbg" x="182.5" y="115" width="22" height="13"/><text class="label" x="193.5" y="125.5">det</text>
+<rect class="labelbg" x="229.7" y="35" width="27" height="13"/><text class="label" x="243.2" y="45.5">conj</text>
+<rect class="labelbg" x="320.5" y="55" width="34" height="13"/><text class="label" x="337.5" y="65.5">punct</text>
+<rect class="labelbg" x="348.8" y="75" width="18" height="13"/><text class="label" x="357.8" y="85.5">cc</text>
+<rect class="labelbg" x="381.3" y="95" width="40" height="13"/><text class="label" x="401.3" y="105.5">orphan</text>
+<rect class="labelbg" x="325.8" y="115" width="22" height="13"/><text class="label" x="336.8" y="125.5">det</text>
+<rect class="labelbg" x="409.5" y="115" width="22" height="13"/><text class="label" x="420.5" y="125.5">det</text>
+<rect class="labelbg" x="256.6" y="15" width="34" height="13"/><text class="label" x="273.6" y="25.5">punct</text>
+<text class="word" x="18" y="157">She</text>
+<text class="word" x="60.5" y="157">gave</text>
+<text class="word" x="101" y="157">the</text>
+<text class="word" x="139" y="157">dog</text>
+<text class="word" x="173" y="157">a</text>
+<text class="word" x="210.5" y="157">bone</text>
+<text class="word" x="248" y="157">,</text>
+<text class="word" x="281.5" y="157">and</text>
+<text class="word" x="319" y="157">the</text>
+<text class="word" x="358" y="157">man</text>
+<text class="word" x="393" y="157">a</text>
+<text class="word" x="434" y="157">flower</text>
+<text class="word" x="475" y="157">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="347" height="105" viewBox="0 0 347 105" role="img" aria-label="I want her to win and him to lose .">
+<path class="arc" d="M38.5 80V62H12V76"/><path class="head" d="M8.5 74L15.5 74L12 80Z"/><path class="arc" d="M45.5 80V62H90V76"/><path class="head" d="M86.5 74L93.5 74L90 80Z"/><path class="arc" d="M52.5 80V42H155.5V76"/><path class="head" d="M152 74L159 74L155.5 80Z"/><path class="arc" d="M59.5 80V22H225V76"/><path class="head" d="M221.5 74L228.5 74L225 80Z"/><path class="arc" d="M232 80V62H193.5V76"/><path class="head" d="M190 74L197 74L193.5 80Z"/><path class="arc" d="M239 80V62H300.5V76"/><path class="head" d="M297 74L304 74L300.5 80Z"/>
+<rect class="labelbg" x="8.8" y="55" width="33" height="13"/><text class="label" x="25.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="57.3" y="55" width="21" height="13"/><text class="label" x="67.8" y="65.5">obj</text>
+<rect class="labelbg" x="85" y="35" width="38" height="13"/><text class="label" x="104" y="45.5">xcomp</text>
+<rect class="labelbg" x="128.8" y="15" width="27" height="13"/><text class="label" x="142.3" y="25.5">conj</text>
+<rect class="labelbg" x="203.8" y="55" width="18" height="13"/><text class="label" x="212.8" y="65.5">cc</text>
+<rect class="labelbg" x="249.8" y="55" width="40" height="13"/><text class="label" x="269.8" y="65.5">orphan</text>
+<text class="word" x="12" y="97">I</text>
+<text class="word" x="49" y="97">want</text>
+<text class="word" x="90" y="97">her</text>
+<text class="word" x="122.5" y="97">to</text>
+<text class="word" x="155.5" y="97">win</text>
+<text class="word" x="193.5" y="97">and</text>
+<text class="word" x="232" y="97">him</text>
+<text class="word" x="265.5" y="97">to</text>
+<text class="word" x="300.5" y="97">lose</text>
+<text class="word" x="335" y="97">.</text>
+</svg></figure>
+<p>Note that the <code>orphan</code> relation is only used when an ordinary relation would be misleading (for example, when attaching
+an object to a subject). In particular, the ordinary <code>cc</code> relation should be used for the coordinating conjunction,
+which attaches to the pseudo-constituent formed through the <code>orphan</code> dependency.</p>
+<p>In German the grammar requires that non-finite verbs are at the end of the clause, which may mean that they are far away from
+their finite auxiliary verbs, possibly with intervening conjuncts. In the following example we do not try to keep <em>wurde geschieden</em>
+in one constituent. Instead, the auxiliary verb <em>wurde</em> is promoted as the head of the first conjunct, and the content participle
+<em>geschieden</em> heads the third conjunct. There is no verb in the middle conjunct and the <code>orphan</code> relation is used instead.
+See also <a href="https://github.com/UniversalDependencies/docs/issues/522">issue 522</a>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="935" height="139" viewBox="0 0 935 139" role="img" aria-label="Der Genuß wurde von der Arbeit , das Mittel vom Zweck , die Anstrengung von der Belohnung geschieden .">
+<path class="arc" d="M110.5 100V82H65V96"/><path class="head" d="M61.5 94L68.5 94L65 100Z"/><path class="arc" d="M117.5 100V82H250.5V96"/><path class="head" d="M247 94L254 94L250.5 100Z"/><path class="arc" d="M124.5 100V62H361.5V96"/><path class="head" d="M358 94L365 94L361.5 100Z"/><path class="arc" d="M375.5 100V82H481V96"/><path class="head" d="M477.5 94L484.5 94L481 100Z"/><path class="arc" d="M368.5 100V82H291V96"/><path class="head" d="M287.5 94L294.5 94L291 100Z"/><path class="arc" d="M131.5 100V22H855.5V96"/><path class="head" d="M852 94L859 94L855.5 100Z"/><path class="arc" d="M869.5 100V62H619V96"/><path class="head" d="M615.5 94L622.5 94L619 100Z"/><path class="arc" d="M876.5 100V82H782.5V96"/><path class="head" d="M779 94L786 94L782.5 100Z"/><path class="arc" d="M862.5 100V42H523V96"/><path class="head" d="M519.5 94L526.5 94L523 100Z"/>
+<rect class="labelbg" x="58.8" y="75" width="58" height="13"/><text class="label" x="87.8" y="85.5">nsubj:pass</text>
+<rect class="labelbg" x="173.5" y="75" width="21" height="13"/><text class="label" x="184" y="85.5">obl</text>
+<rect class="labelbg" x="229.5" y="55" width="27" height="13"/><text class="label" x="243" y="65.5">conj</text>
+<rect class="labelbg" x="408.3" y="75" width="40" height="13"/><text class="label" x="428.3" y="85.5">orphan</text>
+<rect class="labelbg" x="312.8" y="75" width="34" height="13"/><text class="label" x="329.8" y="85.5">punct</text>
+<rect class="labelbg" x="480" y="15" width="27" height="13"/><text class="label" x="493.5" y="25.5">conj</text>
+<rect class="labelbg" x="715.3" y="55" width="58" height="13"/><text class="label" x="744.3" y="65.5">nsubj:pass</text>
+<rect class="labelbg" x="819" y="75" width="21" height="13"/><text class="label" x="829.5" y="85.5">obl</text>
+<rect class="labelbg" x="675.8" y="35" width="34" height="13"/><text class="label" x="692.8" y="45.5">punct</text>
+<text class="word" x="17" y="117">Der</text><text class="wordgloss" x="17" y="131">The</text>
+<text class="word" x="65" y="117">Genuß</text><text class="wordgloss" x="65" y="131">pleasure</text>
+<text class="word" x="121" y="117">wurde</text><text class="wordgloss" x="121" y="131">was</text>
+<text class="word" x="167.5" y="117">von</text><text class="wordgloss" x="167.5" y="131">from</text>
+<text class="word" x="205.5" y="117">der</text><text class="wordgloss" x="205.5" y="131">the</text>
+<text class="word" x="250.5" y="117">Arbeit</text><text class="wordgloss" x="250.5" y="131">work</text>
+<text class="word" x="291" y="117">,</text><text class="wordgloss" x="291" y="131">,</text>
+<text class="word" x="324" y="117">das</text><text class="wordgloss" x="324" y="131">the</text>
+<text class="word" x="368.5" y="117">Mittel</text><text class="wordgloss" x="368.5" y="131">means</text>
+<text class="word" x="423.5" y="117">vom</text><text class="wordgloss" x="423.5" y="131">from-the</text>
+<text class="word" x="481" y="117">Zweck</text><text class="wordgloss" x="481" y="131">goal</text>
+<text class="word" x="523" y="117">,</text><text class="wordgloss" x="523" y="131">,</text>
+<text class="word" x="554.5" y="117">die</text><text class="wordgloss" x="554.5" y="131">the</text>
+<text class="word" x="619" y="117">Anstrengung</text><text class="wordgloss" x="619" y="131">effort</text>
+<text class="word" x="685.5" y="117">von</text><text class="wordgloss" x="685.5" y="131">from</text>
+<text class="word" x="723.5" y="117">der</text><text class="wordgloss" x="723.5" y="131">the</text>
+<text class="word" x="782.5" y="117">Belohnung</text><text class="wordgloss" x="782.5" y="131">reward</text>
+<text class="word" x="866" y="117">geschieden</text><text class="wordgloss" x="866" y="131">distinguished</text>
+<text class="word" x="923" y="117">.</text><text class="wordgloss" x="923" y="131">.</text>
+</svg></figure>
+<p>In verb-final languages the verb occurs in the last conjunct and gapping may occur in the earlier conjuncts; unlike
+German, not even an auxiliary occurs in the first conjunct. Note that <a href="../dep/conj.html">coordination</a>, being
+a non-dependency relation, must go left-to-right even in these languages. As a result, the first conjunct (clause with
+gap) may have to be headed by a non-verb, as the overt verb belongs to the last conjunct clause. The following example
+is from Malayalam.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="556" height="178" viewBox="0 0 556 178" role="img" aria-label="മേരി വെങ്കലം ഉം പീറ്റർ വെള്ളി ഉം ജെയിൻ സ്വർണം ഉം നേടി .">
+<path class="arc" d="M9.5 120V102H79.5V116"/><path class="head" d="M76 114L83 114L79.5 120Z"/><path class="arc" d="M16.5 120V82H131V116"/><path class="head" d="M127.5 114L134.5 114L131 120Z"/><path class="arc" d="M23.5 120V62H170.5V116"/><path class="head" d="M167 114L174 114L170.5 120Z"/><path class="arc" d="M177.5 120V102H230V116"/><path class="head" d="M226.5 114L233.5 114L230 120Z"/><path class="arc" d="M184.5 120V82H278V116"/><path class="head" d="M274.5 114L281.5 114L278 120Z"/><path class="arc" d="M482 120V62H329V116"/><path class="head" d="M325.5 114L332.5 114L329 120Z"/><path class="arc" d="M489 120V82H390.5V116"/><path class="head" d="M387 114L394 114L390.5 120Z"/><path class="arc" d="M496 120V102H443V116"/><path class="head" d="M439.5 114L446.5 114L443 120Z"/><path class="arc" d="M30.5 120V42H475V116"/><path class="head" d="M471.5 114L478.5 114L475 120Z"/><path class="arc" d="M37.5 120V22H532.5V116"/><path class="head" d="M529 114L536 114L532.5 120Z"/><path class="arc" d="M23.5 16V116"/><path class="head" d="M20 114L27 114L23.5 120Z"/>
+<rect class="labelbg" x="24.5" y="95" width="40" height="13"/><text class="label" x="44.5" y="105.5">orphan</text>
+<rect class="labelbg" x="64.8" y="75" width="18" height="13"/><text class="label" x="73.8" y="85.5">cc</text>
+<rect class="labelbg" x="83.5" y="55" width="27" height="13"/><text class="label" x="97" y="65.5">conj</text>
+<rect class="labelbg" x="183.8" y="95" width="40" height="13"/><text class="label" x="203.8" y="105.5">orphan</text>
+<rect class="labelbg" x="222.3" y="75" width="18" height="13"/><text class="label" x="231.3" y="85.5">cc</text>
+<rect class="labelbg" x="389" y="55" width="33" height="13"/><text class="label" x="405.5" y="65.5">nsubj</text>
+<rect class="labelbg" x="429.3" y="75" width="21" height="13"/><text class="label" x="439.8" y="85.5">obj</text>
+<rect class="labelbg" x="460.5" y="95" width="18" height="13"/><text class="label" x="469.5" y="105.5">cc</text>
+<rect class="labelbg" x="239.3" y="35" width="27" height="13"/><text class="label" x="252.8" y="45.5">conj</text>
+<rect class="labelbg" x="268" y="15" width="34" height="13"/><text class="label" x="285" y="25.5">punct</text>
+<rect class="labelbg" x="10.5" y="10" width="26" height="13"/><text class="label" x="23.5" y="20.5">root</text>
+<text class="word" x="23.5" y="137">മേരി</text><text class="tag" x="23.5" y="151">PROPN</text>
+<text class="word" x="79.5" y="137">വെങ്കലം</text><text class="tag" x="79.5" y="151">NOUN</text>
+<text class="word" x="131" y="137">ഉം</text><text class="tag" x="131" y="151">PART</text>
+<text class="word" x="177.5" y="137">പീറ്റർ</text><text class="tag" x="177.5" y="151">PROPN</text>
+<text class="word" x="230" y="137">വെള്ളി</text><text class="tag" x="230" y="151">NOUN</text>
+<text class="word" x="278" y="137">ഉം</text><text class="tag" x="278" y="151">PART</text>
+<text class="word" x="329" y="137">ജെയിൻ</text><text class="tag" x="329" y="151">PROPN</text>
+<text class="word" x="390.5" y="137">സ്വർണം</text><text class="tag" x="390.5" y="151">NOUN</text>
+<text class="word" x="443" y="137">ഉം</text><text class="tag" x="443" y="151">PART</text>
+<text class="word" x="485.5" y="137">നേടി</text><text class="tag" x="485.5" y="151">VERB</text>
+<text class="word" x="532.5" y="137">.</text><text class="tag" x="532.5" y="151">PUNCT</text>
+<text class="gloss" x="6" y="172">Mary won bronze, Peter silver, and Jane gold.</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># newpar id = cairo09
+# sent_id = cairo09
+# text = മേരി വെങ്കലവും പീറ്റർ വെള്ളിയും ജെയിൻ സ്വർണവും നേടി.
+# translit = mēri veṅkalavuṁ pīṟṟaṟ veḷḷiyuṁ jeyin svaṟṇavuṁ nēṭi.
+# text_en = Mary won bronze, Peter silver, and Jane gold.
+1	മേരി	മേരി	PROPN	_	Animacy=Anim|Case=Nom|Gender=Fem|Number=Sing	0	root	_	Translit=mēri|LTranslit=mēri|Gloss=Mary
+2-3	വെങ്കലവും	_	_	_	_	_	_	_	_
+2	വെങ്കലം	വെങ്കലം	NOUN	_	Animacy=Inan|Case=Acc|Number=Sing	1	orphan	_	Translit=veṅkalaṁ|LTranslit=veṅkalaṁ|Gloss=bronze
+3	ഉം	ഉം	PART	_	_	1	cc	_	Translit=uṁ|LTranslit=uṁ|Gloss=and
+4	പീറ്റർ	പീറ്റർ	PROPN	_	Animacy=Anim|Case=Nom|Gender=Masc|Number=Sing	1	conj	_	Translit=pīṟṟaṟ|LTranslit=pīṟṟaṟ|Gloss=Peter
+5-6	വെള്ളിയും	_	_	_	_	_	_	_	_
+5	വെള്ളി	വെള്ളി	NOUN	_	Animacy=Inan|Case=Acc|Number=Sing	4	orphan	_	Translit=veḷḷi|LTranslit=veḷḷi|Gloss=silver
+6	ഉം	ഉം	PART	_	_	4	cc	_	Translit=uṁ|LTranslit=uṁ|Gloss=and
+7	ജെയിൻ	ജെയിൻ	PROPN	_	Animacy=Anim|Case=Nom|Gender=Fem|Number=Sing	10	nsubj	_	Translit=jeyin|LTranslit=jeyin|Gloss=Jane
+8-9	സ്വർണവും	_	_	_	_	_	_	_	_
+8	സ്വർണം	സ്വർണം	NOUN	_	Animacy=Inan|Case=Acc|Number=Sing	10	obj	_	Translit=svaṟṇaṁ|LTranslit=svaṟṇaṁ|Gloss=gold
+9	ഉം	ഉം	PART	_	_	10	cc	_	Translit=uṁ|LTranslit=uṁ|Gloss=and
+10	നേടി	നെടുക	VERB	_	Mood=Ind|Polarity=Pos|Tense=Past|VerbForm=Fin|Voice=Act	1	conj	_	SpaceAfter=No|Translit=nēṭi|LTranslit=neṭuka|Gloss=won
+11	.	.	PUNCT	_	PunctType=Peri	1	punct	_	Translit=.|LTranslit=.|Gloss=.
+
+</code></pre></details>
+<h2 id="paratactic-constructions">Paratactic Constructions</h2>
+<p>The <a href="../dep/parataxis.html">parataxis</a> relation is used to analyze a number of constructions where clauses are combined
+by relations that are looser than standard coordination.</p>
+<h3 id="side-by-side-sentences-run-on-sentences">Side-by-side sentences (&quot;run-on sentences&quot;)</h3>
+<p>The <a href="../dep/parataxis.html">parataxis</a> relation is used for a pair of what could have been standalone sentences,
+but which are being treated together as a single sentence. This may happen because sentence
+segmentation of the sentence was done primarily following the presence of sentence-final punctuation,
+and these clauses are joined by punctuation such as a colon or comma, or not delimited by punctuation
+at all. In a spoken corpus, it may happen because what is labeled as a sentence is more
+commonly an utterance turn. Even if the treebanker is doing the sentence division, it may
+happen because there seems to be a clear discourse relation linking two clauses.
+Sometimes there are more than two sentences joined in this way. In this case we make all the later sentences
+dependents of the first one, to maximize similarity to the analysis used for conjunction.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="644" height="65" viewBox="0 0 644 65" role="img" aria-label="Bearded dragons are sight hunters , they need to see the food to move .">
+<path class="arc" d="M244 40V22H369.5V36"/><path class="head" d="M366 34L373 34L369.5 40Z"/>
+<rect class="labelbg" x="281.3" y="15" width="51" height="13"/><text class="label" x="306.8" y="25.5">parataxis</text>
+<text class="word" x="31.5" y="57">Bearded</text>
+<text class="word" x="98" y="57">dragons</text>
+<text class="word" x="149" y="57">are</text>
+<text class="word" x="190" y="57">sight</text>
+<text class="word" x="244" y="57">hunters</text>
+<text class="word" x="289" y="57">,</text>
+<text class="word" x="324.5" y="57">they</text>
+<text class="word" x="369.5" y="57">need</text>
+<text class="word" x="407.5" y="57">to</text>
+<text class="word" x="441" y="57">see</text>
+<text class="word" x="478" y="57">the</text>
+<text class="word" x="518" y="57">food</text>
+<text class="word" x="554.5" y="57">to</text>
+<text class="word" x="593.5" y="57">move</text>
+<text class="word" x="632" y="57">.</text>
+</svg></figure>
+<p>This relation may happen with units that are smaller than sentences:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="182" height="85" viewBox="0 0 182 85" role="img" aria-label="Divided world the CIA">
+<path class="arc" d="M81.5 60V42H29V56"/><path class="head" d="M25.5 54L32.5 54L29 60Z"/><path class="arc" d="M88.5 60V22H161.5V56"/><path class="head" d="M158 54L165 54L161.5 60Z"/><path class="arc" d="M168.5 60V42H128V56"/><path class="head" d="M124.5 54L131.5 54L128 60Z"/>
+<rect class="labelbg" x="38.8" y="35" width="33" height="13"/><text class="label" x="55.3" y="45.5">amod</text>
+<rect class="labelbg" x="99.5" y="15" width="51" height="13"/><text class="label" x="125" y="25.5">parataxis</text>
+<rect class="labelbg" x="137.3" y="35" width="22" height="13"/><text class="label" x="148.3" y="45.5">det</text>
+<text class="word" x="29" y="77">Divided</text>
+<text class="word" x="85" y="77">world</text>
+<text class="word" x="128" y="77">the</text>
+<text class="word" x="165" y="77">CIA</text>
+</svg></figure>
+<h3 id="paired-clauses-with-non-conjunction-connective-x-so-y-etc">Paired clauses with non-conjunction connective (&quot;X so Y&quot; etc.)</h3>
+<p>The relation is also used for clauses connected by a word like <em>so</em>, <em>then</em>, <em>therefore</em>, or <em>however</em>
+if neither clause is interpreted as modifying the other, and there is no coordinating conjunction:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="667" height="99" viewBox="0 0 667 99" role="img" aria-label="He claimed to be a wizard ; however , he turned out to be a humbug .">
+<path class="arc" d="M63 60V22H418.5V56"/><path class="head" d="M415 54L422 54L418.5 60Z"/><path class="arc" d="M425.5 60V42H301.5V56"/><path class="head" d="M298 54L305 54L301.5 60Z"/>
+<rect class="labelbg" x="215.3" y="15" width="51" height="13"/><text class="label" x="240.8" y="25.5">parataxis</text>
+<rect class="labelbg" x="341" y="35" width="45" height="13"/><text class="label" x="363.5" y="45.5">advmod</text>
+<text class="word" x="14.5" y="77">He</text>
+<text class="word" x="63" y="77">claimed</text>
+<text class="word" x="109.5" y="77">to</text>
+<text class="word" x="140" y="77">be</text>
+<text class="word" x="170" y="77">a</text>
+<text class="word" x="212" y="77">wizard</text>
+<text class="word" x="254" y="77">;</text>
+<text class="word" x="301.5" y="77">however</text><text class="tag" x="301.5" y="91">ADV</text>
+<text class="word" x="349" y="77">,</text>
+<text class="word" x="378.5" y="77">he</text>
+<text class="word" x="422" y="77">turned</text>
+<text class="word" x="468" y="77">out</text>
+<text class="word" x="500.5" y="77">to</text>
+<text class="word" x="531" y="77">be</text>
+<text class="word" x="561" y="77">a</text>
+<text class="word" x="608" y="77">humbug</text>
+<text class="word" x="655" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="405" height="99" viewBox="0 0 405 99" role="img" aria-label="I 'm hungry , so I 'm getting a bagel .">
+<path class="arc" d="M87.5 60V22H268V56"/><path class="head" d="M264.5 54L271.5 54L268 60Z"/><path class="arc" d="M275 60V42H163.5V56"/><path class="head" d="M160 54L167 54L163.5 60Z"/>
+<rect class="labelbg" x="152.3" y="15" width="51" height="13"/><text class="label" x="177.8" y="25.5">parataxis</text>
+<rect class="labelbg" x="196.8" y="35" width="45" height="13"/><text class="label" x="219.3" y="45.5">advmod</text>
+<text class="word" x="12" y="77">I</text>
+<text class="word" x="42" y="77">'m</text>
+<text class="word" x="87.5" y="77">hungry</text>
+<text class="word" x="131" y="77">,</text>
+<text class="word" x="163.5" y="77">so</text><text class="tag" x="163.5" y="91">ADV</text>
+<text class="word" x="196" y="77">I</text>
+<text class="word" x="226" y="77">'m</text>
+<text class="word" x="271.5" y="77">getting</text>
+<text class="word" x="315" y="77">a</text>
+<text class="word" x="354" y="77">bagel</text>
+<text class="word" x="393" y="77">.</text>
+</svg></figure>
+<p>The following, by contrast, are <a href="../dep/advcl.html">advcl</a> modifiers:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="377" height="99" viewBox="0 0 377 99" role="img" aria-label="Eat now so you wo n't be hungry later .">
+<path class="arc" d="M16 60V22H274V56"/><path class="head" d="M270.5 54L277.5 54L274 60Z"/><path class="arc" d="M281 60V42H93.5V56"/><path class="head" d="M90 54L97 54L93.5 60Z"/>
+<rect class="labelbg" x="129" y="15" width="32" height="13"/><text class="label" x="145" y="25.5">advcl</text>
+<rect class="labelbg" x="164.8" y="35" width="45" height="13"/><text class="label" x="187.3" y="45.5">advmod</text>
+<text class="word" x="16" y="77">Eat</text>
+<text class="word" x="54.5" y="77">now</text>
+<text class="word" x="93.5" y="77">so</text><text class="tag" x="93.5" y="91">ADV</text>
+<text class="word" x="131" y="77">you</text>
+<text class="word" x="167" y="77">wo</text>
+<text class="word" x="200" y="77">n't</text>
+<text class="word" x="232" y="77">be</text>
+<text class="word" x="277.5" y="77">hungry</text>
+<text class="word" x="329" y="77">later</text>
+<text class="word" x="365" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="388" height="99" viewBox="0 0 388 99" role="img" aria-label="If you build it , then they will come .">
+<path class="arc" d="M333.5 60V22H113.5V56"/><path class="head" d="M110 54L117 54L113.5 60Z"/><path class="arc" d="M106.5 60V42H23.5V56"/><path class="head" d="M20 54L27 54L23.5 60Z"/><path class="arc" d="M340.5 60V42H211V56"/><path class="head" d="M207.5 54L214.5 54L211 60Z"/>
+<rect class="labelbg" x="207.5" y="15" width="32" height="13"/><text class="label" x="223.5" y="25.5">advcl</text>
+<rect class="labelbg" x="50" y="35" width="30" height="13"/><text class="label" x="65" y="45.5">mark</text>
+<rect class="labelbg" x="253.3" y="35" width="45" height="13"/><text class="label" x="275.8" y="45.5">advmod</text>
+<text class="word" x="23.5" y="77">If</text><text class="tag" x="23.5" y="91">SCONJ</text>
+<text class="word" x="68" y="77">you</text>
+<text class="word" x="110" y="77">build</text>
+<text class="word" x="147" y="77">it</text>
+<text class="word" x="175" y="77">,</text>
+<text class="word" x="211" y="77">then</text><text class="tag" x="211" y="91">ADV</text>
+<text class="word" x="254.5" y="77">they</text>
+<text class="word" x="294" y="77">will</text>
+<text class="word" x="337" y="77">come</text>
+<text class="word" x="376" y="77">.</text>
+</svg></figure>
+<p>Note that <em>if</em>-clauses should almost always be analyzed as subordinate, even when <em>then</em> is present.</p>
+<h3 id="reported-speech">Reported speech</h3>
+<p>When a speech verb interrupts reported speech content, the interruption is treated as a parenthetical parataxis:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="430" height="85" viewBox="0 0 430 85" role="img" aria-label="The guy , John said , left early in the morning">
+<path class="arc" d="M238 60V22H178.5V56"/><path class="head" d="M175 54L182 54L178.5 60Z"/><path class="arc" d="M164.5 60V42H91V56"/><path class="head" d="M87.5 54L94.5 54L91 60Z"/><path class="arc" d="M171.5 60V42H206V56"/><path class="head" d="M202.5 54L209.5 54L206 60Z"/>
+<rect class="labelbg" x="182.8" y="15" width="51" height="13"/><text class="label" x="208.3" y="25.5">parataxis</text>
+<rect class="labelbg" x="110.8" y="35" width="34" height="13"/><text class="label" x="127.8" y="45.5">punct</text>
+<rect class="labelbg" x="171.8" y="35" width="34" height="13"/><text class="label" x="188.8" y="45.5">punct</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="57.5" y="77">guy</text>
+<text class="word" x="91" y="77">,</text>
+<text class="word" x="128" y="77">John</text>
+<text class="word" x="171.5" y="77">said</text>
+<text class="word" x="206" y="77">,</text>
+<text class="word" x="238" y="77">left</text>
+<text class="word" x="279" y="77">early</text>
+<text class="word" x="316" y="77">in</text>
+<text class="word" x="348" y="77">the</text>
+<text class="word" x="399" y="77">morning</text>
+</svg></figure>
+<p>See further discussion of reported speech at <a href="../dep/ccomp.html#reported-speech">ccomp</a>.</p>
+<h3 id="news-article-bylines">News article bylines</h3>
+<p>We have used the parataxis relation to connect the parts of a news article byline.
+There does not seem to be a better relation to use.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="213" height="85" viewBox="0 0 213 85" role="img" aria-label="Washington ( CNN ) :">
+<path class="arc" d="M42 60V22H126V56"/><path class="head" d="M122.5 54L129.5 54L126 60Z"/><path class="arc" d="M133 60V42H100V56"/><path class="head" d="M96.5 54L103.5 54L100 60Z"/><path class="arc" d="M140 60V42H173V56"/><path class="head" d="M169.5 54L176.5 54L173 60Z"/><path class="arc" d="M147 60V22H201V56"/><path class="head" d="M197.5 54L204.5 54L201 60Z"/>
+<rect class="labelbg" x="58.5" y="15" width="51" height="13"/><text class="label" x="84" y="25.5">parataxis</text>
+<rect class="labelbg" x="99.5" y="35" width="34" height="13"/><text class="label" x="116.5" y="45.5">punct</text>
+<rect class="labelbg" x="139.5" y="35" width="34" height="13"/><text class="label" x="156.5" y="45.5">punct</text>
+<rect class="labelbg" x="157" y="15" width="34" height="13"/><text class="label" x="174" y="25.5">punct</text>
+<text class="word" x="42" y="77">Washington</text>
+<text class="word" x="100" y="77">(</text>
+<text class="word" x="136.5" y="77">CNN</text>
+<text class="word" x="173" y="77">)</text>
+<text class="word" x="201" y="77">:</text>
+</svg></figure>
+<h3 id="interjected-clauses">Interjected Clauses</h3>
+<p>Single word or phrase interjections are analyzed as <a href="../dep/discourse.html">discourse</a>, but when a whole clause is interjected, we use the relation parataxis.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="443" height="85" viewBox="0 0 443 85" role="img" aria-label="Calafia has great fries ( they are to die for ! )">
+<path class="arc" d="M75 60V22H267V56"/><path class="head" d="M263.5 54L270.5 54L267 60Z"/><path class="arc" d="M274 60V42H199V56"/><path class="head" d="M195.5 54L202.5 54L199 60Z"/><path class="arc" d="M281 60V42H431V56"/><path class="head" d="M427.5 54L434.5 54L431 60Z"/>
+<rect class="labelbg" x="145.5" y="15" width="51" height="13"/><text class="label" x="171" y="25.5">parataxis</text>
+<rect class="labelbg" x="219.5" y="35" width="34" height="13"/><text class="label" x="236.5" y="45.5">punct</text>
+<rect class="labelbg" x="339" y="35" width="34" height="13"/><text class="label" x="356" y="45.5">punct</text>
+<text class="word" x="27" y="77">Calafia</text>
+<text class="word" x="75" y="77">has</text>
+<text class="word" x="118" y="77">great</text>
+<text class="word" x="163.5" y="77">fries</text>
+<text class="word" x="199" y="77">(</text>
+<text class="word" x="234.5" y="77">they</text>
+<text class="word" x="274" y="77">are</text>
+<text class="word" x="306.5" y="77">to</text>
+<text class="word" x="338.5" y="77">die</text>
+<text class="word" x="372.5" y="77">for</text>
+<text class="word" x="403" y="77">!</text>
+<text class="word" x="431" y="77">)</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="677" height="65" viewBox="0 0 677 65" role="img" aria-label="Just to let you all know Matt has confirmed the booking for 3rd Dec is OK .">
+<path class="arc" d="M338 40V22H85V36"/><path class="head" d="M81.5 34L88.5 34L85 40Z"/>
+<rect class="labelbg" x="186" y="15" width="51" height="13"/><text class="label" x="211.5" y="25.5">parataxis</text>
+<text class="word" x="19" y="57">Just</text>
+<text class="word" x="54.5" y="57">to</text>
+<text class="word" x="85" y="57">let</text>
+<text class="word" x="120" y="57">you</text>
+<text class="word" x="154" y="57">all</text>
+<text class="word" x="193" y="57">know</text>
+<text class="word" x="239" y="57">Matt</text>
+<text class="word" x="280" y="57">has</text>
+<text class="word" x="338" y="57">confirmed</text>
+<text class="word" x="395" y="57">the</text>
+<text class="word" x="445.5" y="57">booking</text>
+<text class="word" x="494.5" y="57">for</text>
+<text class="word" x="529.5" y="57">3rd</text>
+<text class="word" x="568" y="57">Dec</text>
+<text class="word" x="602" y="57">is</text>
+<text class="word" x="633.5" y="57">OK</text>
+<text class="word" x="665" y="57">.</text>
+</svg></figure>
+<p>In the second example, we treat the second half as the head of the dependency
+because the first half feels like a whole clause interjection, not like the main clause of the utterance.</p>
+<h3 id="tag-questions">Tag questions</h3>
+<p>We also use the parataxis relation for tag questions such as <em>isn't it?</em> or <em>haven't you?</em>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="235" height="85" viewBox="0 0 235 85" role="img" aria-label="It 's not me , is it ?">
+<path class="arc" d="M107.5 60V22H163.5V56"/><path class="head" d="M160 54L167 54L163.5 60Z"/><path class="arc" d="M170.5 60V42H139V56"/><path class="head" d="M135.5 54L142.5 54L139 60Z"/>
+<rect class="labelbg" x="110" y="15" width="51" height="13"/><text class="label" x="135.5" y="25.5">parataxis</text>
+<rect class="labelbg" x="137.8" y="35" width="34" height="13"/><text class="label" x="154.8" y="45.5">punct</text>
+<text class="word" x="12" y="77">It</text>
+<text class="word" x="40" y="77">'s</text>
+<text class="word" x="72" y="77">not</text>
+<text class="word" x="107.5" y="77">me</text>
+<text class="word" x="139" y="77">,</text>
+<text class="word" x="167" y="77">is</text>
+<text class="word" x="195" y="77">it</text>
+<text class="word" x="223" y="77">?</text>
+</svg></figure>
+<h3 id="feedback-words">Feedback words</h3>
+<p>In a sentence starting with a feedback word such as <em>yes</em> or <em>no</em> and continuing with a main clause, we take the predicate of the main clause to be the root of the sentence and attach the feedback word to this predicate with a <a href="../dep/discourse.html">discourse</a> relation:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="355" height="65" viewBox="0 0 355 65" role="img" aria-label="yes , we should apply for membership .">
+<path class="arc" d="M179 40V22H16.5V36"/><path class="head" d="M13 34L20 34L16.5 40Z"/>
+<rect class="labelbg" x="71.3" y="15" width="53" height="13"/><text class="label" x="97.8" y="25.5">discourse</text>
+<text class="word" x="16.5" y="57">yes</text>
+<text class="word" x="49" y="57">,</text>
+<text class="word" x="80" y="57">we</text>
+<text class="word" x="125.5" y="57">should</text>
+<text class="word" x="179" y="57">apply</text>
+<text class="word" x="220.5" y="57">for</text>
+<text class="word" x="283" y="57">membership</text>
+<text class="word" x="343" y="57">.</text>
+</svg></figure>
+<p>However, when the feedback is expressed by a full clause instead of a feedback word, the predicate of this clause is taken as the root and the predicate of the following clause is attached with a <a href="../dep/parataxis.html">parataxis</a> relation:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="397" height="65" viewBox="0 0 397 65" role="img" aria-label="I agree , we should apply for membership .">
+<path class="arc" d="M51.5 40V22H221V36"/><path class="head" d="M217.5 34L224.5 34L221 40Z"/>
+<rect class="labelbg" x="110.8" y="15" width="51" height="13"/><text class="label" x="136.3" y="25.5">parataxis</text>
+<text class="word" x="12" y="57">I</text>
+<text class="word" x="51.5" y="57">agree</text>
+<text class="word" x="91" y="57">,</text>
+<text class="word" x="122" y="57">we</text>
+<text class="word" x="167.5" y="57">should</text>
+<text class="word" x="221" y="57">apply</text>
+<text class="word" x="262.5" y="57">for</text>
+<text class="word" x="325" y="57">membership</text>
+<text class="word" x="385" y="57">.</text>
+</svg></figure>
+<h2 id="punctuation">Punctuation</h2>
+<p>Tokens with the relation <a href="https://universaldependencies.org/u/overview/">u-dep/punct</a> always attach to content words (except in cases of ellipsis) and can never have dependents. Since <code>punct</code> is not a normal dependency relation, the usual criteria for determining the head word do not apply.
+Instead, we use the following principles:</p>
+<ol>
+<li>A punctuation mark separating coordinated units is attached to the immediately following conjunct.</li>
+<li>A punctuation mark preceding or following a dependent unit is attached to that unit.</li>
+<li>Within the relevant unit, a punctuation mark is attached at the highest possible node that preserves projectivity.</li>
+<li>Paired punctuation marks (quotes and brackets) should be attached to the same word unless that would create non-projectivity. This word is usually the head of the phrase enclosed in the paired punctuation.</li>
+</ol>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="468" height="125" viewBox="0 0 468 125" role="img" aria-label="We have apples , pears , oranges , and bananas .">
+<path class="arc" d="M56.5 100V82H97V96"/><path class="head" d="M93.5 94L100.5 94L97 100Z"/><path class="arc" d="M104 100V62H185.5V96"/><path class="head" d="M182 94L189 94L185.5 100Z"/><path class="arc" d="M111 100V42H271.5V96"/><path class="head" d="M268 94L275 94L271.5 100Z"/><path class="arc" d="M118 100V22H401.5V96"/><path class="head" d="M398 94L405 94L401.5 100Z"/><path class="arc" d="M415.5 100V82H355.5V96"/><path class="head" d="M352 94L359 94L355.5 100Z"/><path class="arc" d="M192.5 100V82H150V96"/><path class="head" d="M146.5 94L153.5 94L150 100Z"/><path class="arc" d="M278.5 100V82H228V96"/><path class="head" d="M224.5 94L231.5 94L228 100Z"/><path class="arc" d="M408.5 100V62H322V96"/><path class="head" d="M318.5 94L325.5 94L322 100Z"/>
+<rect class="labelbg" x="66.3" y="75" width="21" height="13"/><text class="label" x="76.8" y="85.5">obj</text>
+<rect class="labelbg" x="131.3" y="55" width="27" height="13"/><text class="label" x="144.8" y="65.5">conj</text>
+<rect class="labelbg" x="177.8" y="35" width="27" height="13"/><text class="label" x="191.3" y="45.5">conj</text>
+<rect class="labelbg" x="246.3" y="15" width="27" height="13"/><text class="label" x="259.8" y="25.5">conj</text>
+<rect class="labelbg" x="376.5" y="75" width="18" height="13"/><text class="label" x="385.5" y="85.5">cc</text>
+<rect class="labelbg" x="154.3" y="75" width="34" height="13"/><text class="label" x="171.3" y="85.5">punct</text>
+<rect class="labelbg" x="236.3" y="75" width="34" height="13"/><text class="label" x="253.3" y="85.5">punct</text>
+<rect class="labelbg" x="348.3" y="55" width="34" height="13"/><text class="label" x="365.3" y="65.5">punct</text>
+<text class="word" x="16" y="117">We</text>
+<text class="word" x="56.5" y="117">have</text>
+<text class="word" x="107.5" y="117">apples</text>
+<text class="word" x="150" y="117">,</text>
+<text class="word" x="189" y="117">pears</text>
+<text class="word" x="228" y="117">,</text>
+<text class="word" x="275" y="117">oranges</text>
+<text class="word" x="322" y="117">,</text>
+<text class="word" x="355.5" y="117">and</text>
+<text class="word" x="408.5" y="117">bananas</text>
+<text class="word" x="456" y="117">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="561" height="65" viewBox="0 0 561 65" role="img" aria-label="Der Mann , den Sie gestern kennengelernt haben , kam wieder .">
+<path class="arc" d="M299 40V22H100V36"/><path class="head" d="M96.5 34L103.5 34L100 40Z"/><path class="arc" d="M306 40V22H422V36"/><path class="head" d="M418.5 34L425.5 34L422 40Z"/><path class="arc" d="M457 40V22H549V36"/><path class="head" d="M545.5 34L552.5 34L549 40Z"/>
+<rect class="labelbg" x="182.5" y="15" width="34" height="13"/><text class="label" x="199.5" y="25.5">punct</text>
+<rect class="labelbg" x="347" y="15" width="34" height="13"/><text class="label" x="364" y="25.5">punct</text>
+<rect class="labelbg" x="486" y="15" width="34" height="13"/><text class="label" x="503" y="25.5">punct</text>
+<text class="word" x="17" y="57">Der</text>
+<text class="word" x="61" y="57">Mann</text>
+<text class="word" x="100" y="57">,</text>
+<text class="word" x="133.5" y="57">den</text>
+<text class="word" x="170.5" y="57">Sie</text>
+<text class="word" x="219.5" y="57">gestern</text>
+<text class="word" x="302.5" y="57">kennengelernt</text>
+<text class="word" x="381" y="57">haben</text>
+<text class="word" x="422" y="57">,</text>
+<text class="word" x="457" y="57">kam</text>
+<text class="word" x="506.5" y="57">wieder</text>
+<text class="word" x="549" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="1419" height="105" viewBox="0 0 1419 105" role="img" aria-label="A.K.A. , AKA , or a/k/a may refer to : “ Also known as ” , used to introduce pseudonyms , aliases , etc. ( Compare f.k.a. for “ formerly known as ” . )">
+<path class="arc" d="M101 80V62H66V76"/><path class="head" d="M62.5 74L69.5 74L66 80Z"/><path class="arc" d="M201.5 80V62H136V76"/><path class="head" d="M132.5 74L139.5 74L136 80Z"/><path class="arc" d="M288.5 80V62H354V76"/><path class="head" d="M350.5 74L357.5 74L354 80Z"/><path class="arc" d="M463.5 80V62H382V76"/><path class="head" d="M378.5 74L385.5 74L382 80Z"/><path class="arc" d="M470.5 80V62H539V76"/><path class="head" d="M535.5 74L542.5 74L539 80Z"/><path class="arc" d="M604 80V62H567V76"/><path class="head" d="M563.5 74L570.5 74L567 80Z"/><path class="arc" d="M881 80V62H838V76"/><path class="head" d="M834.5 74L841.5 74L838 80Z"/><path class="arc" d="M957.5 80V62H924V76"/><path class="head" d="M920.5 74L927.5 74L924 80Z"/><path class="arc" d="M1034 80V62H991V76"/><path class="head" d="M987.5 74L994.5 74L991 80Z"/><path class="arc" d="M1048 80V22H1407V76"/><path class="head" d="M1403.5 74L1410.5 74L1407 80Z"/><path class="arc" d="M1275.5 80V62H1170V76"/><path class="head" d="M1166.5 74L1173.5 74L1170 80Z"/><path class="arc" d="M1282.5 80V62H1351V76"/><path class="head" d="M1347.5 74L1354.5 74L1351 80Z"/><path class="arc" d="M1041 80V42H1379V76"/><path class="head" d="M1375.5 74L1382.5 74L1379 80Z"/>
+<rect class="labelbg" x="66.5" y="55" width="34" height="13"/><text class="label" x="83.5" y="65.5">punct</text>
+<rect class="labelbg" x="151.8" y="55" width="34" height="13"/><text class="label" x="168.8" y="65.5">punct</text>
+<rect class="labelbg" x="304.3" y="55" width="34" height="13"/><text class="label" x="321.3" y="65.5">punct</text>
+<rect class="labelbg" x="405.8" y="55" width="34" height="13"/><text class="label" x="422.8" y="65.5">punct</text>
+<rect class="labelbg" x="487.8" y="55" width="34" height="13"/><text class="label" x="504.8" y="65.5">punct</text>
+<rect class="labelbg" x="568.5" y="55" width="34" height="13"/><text class="label" x="585.5" y="65.5">punct</text>
+<rect class="labelbg" x="842.5" y="55" width="34" height="13"/><text class="label" x="859.5" y="65.5">punct</text>
+<rect class="labelbg" x="923.8" y="55" width="34" height="13"/><text class="label" x="940.8" y="65.5">punct</text>
+<rect class="labelbg" x="995.5" y="55" width="34" height="13"/><text class="label" x="1012.5" y="65.5">punct</text>
+<rect class="labelbg" x="1210.5" y="15" width="34" height="13"/><text class="label" x="1227.5" y="25.5">punct</text>
+<rect class="labelbg" x="1205.8" y="55" width="34" height="13"/><text class="label" x="1222.8" y="65.5">punct</text>
+<rect class="labelbg" x="1299.8" y="55" width="34" height="13"/><text class="label" x="1316.8" y="65.5">punct</text>
+<rect class="labelbg" x="1193" y="35" width="34" height="13"/><text class="label" x="1210" y="45.5">punct</text>
+<text class="word" x="25" y="97">A.K.A.</text>
+<text class="word" x="66" y="97">,</text>
+<text class="word" x="101" y="97">AKA</text>
+<text class="word" x="136" y="97">,</text>
+<text class="word" x="164.5" y="97">or</text>
+<text class="word" x="201.5" y="97">a/k/a</text>
+<text class="word" x="245" y="97">may</text>
+<text class="word" x="288.5" y="97">refer</text>
+<text class="word" x="325.5" y="97">to</text>
+<text class="word" x="354" y="97">:</text>
+<text class="word" x="382" y="97">“</text>
+<text class="word" x="417.5" y="97">Also</text>
+<text class="word" x="467" y="97">known</text>
+<text class="word" x="510" y="97">as</text>
+<text class="word" x="539" y="97">”</text>
+<text class="word" x="567" y="97">,</text>
+<text class="word" x="604" y="97">used</text>
+<text class="word" x="641.5" y="97">to</text>
+<text class="word" x="693" y="97">introduce</text>
+<text class="word" x="777" y="97">pseudonyms</text>
+<text class="word" x="838" y="97">,</text>
+<text class="word" x="881" y="97">aliases</text>
+<text class="word" x="924" y="97">,</text>
+<text class="word" x="957.5" y="97">etc.</text>
+<text class="word" x="991" y="97">(</text>
+<text class="word" x="1041" y="97">Compare</text>
+<text class="word" x="1100" y="97">f.k.a.</text>
+<text class="word" x="1139.5" y="97">for</text>
+<text class="word" x="1170" y="97">“</text>
+<text class="word" x="1217.5" y="97">formerly</text>
+<text class="word" x="1279" y="97">known</text>
+<text class="word" x="1322" y="97">as</text>
+<text class="word" x="1351" y="97">”</text>
+<text class="word" x="1379" y="97">.</text>
+<text class="word" x="1407" y="97">)</text>
+</svg></figure>
+<p>See also examples at <a href="../dep/parataxis.html">parataxis</a>.</p>
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/overview/specific-syntax.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

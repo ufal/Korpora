@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>SCONJ: subordinating conjunction</title>
+<meta name="description" content="A subordinating conjunction is a word that links a subordinate clause to its head.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>SCONJ</code>: subordinating conjunction</h1>
+<h3 id="definition">Definition</h3>
+<p>A subordinating conjunction is a word that links a subordinate clause to its head.</p>
+<p>Common subtypes of subordinating conjunctions are:</p>
+<ul>
+<li>Conjunctions that mark complement clauses, like [en] <em>that</em> or <em>whether</em></li>
+<li>Conjunctions that mark adverbial clauses of different types, like [en] <em>because</em> (causal) or <em>although</em> (concessive)</li>
+<li>Non-pronominal relativizers, like [he] <em>še</em>.</li>
+</ul>
+<p>Clarifications on how to distinguish the second type from <a href="../pos/ADP.html">ADP</a>/<a href="../pos/CCONJ.html">CCONJ</a> and the third type from <a href="../pos/PRON.html">PRON</a>:</p>
+<ul>
+<li>Subordinating conjunctions contrast with coordinating conjunctions, which mark clauses (or other expression types) that are in a relation of coordination rather than subordination; see <a href="../pos/CCONJ.html">CCONJ</a>.</li>
+<li>In many languages, adverbial clauses are regularly marked by words that also function as adpositions, like [en] <em>before</em> and <em>after</em>.
+If one of the functions is clearly dominant, the tag corresponding to that function (<code>SCONJ</code> or <a href="../pos/ADP.html">ADP</a>) should be used for all occurrences,
+and the difference in syntactic function be marked only by the syntactic relation (<a href="../dep/mark.html">mark</a> vs. <a href="../dep/case.html">case</a>).
+If both functions are equally regular, then the tag may alternate with the syntactic relation (<code>mark</code>/<code>SCONJ</code> vs. <code>case</code>/<code>ADP</code>).</li>
+<li>In the case of relativizers, the tag <code>SCONJ</code> (and the relation <a href="../dep/mark.html">mark</a>) should only be used for words that mark a relative clause
+without fulfilling a syntactic role in the clause. Relative and resumptive pronouns (like [en] <em>that</em> and <em>which</em>) should be tagged <a href="../pos/PRON.html">PRON</a>.</li>
+</ul>
+<h3 id="examples">Examples</h3>
+<ul>
+<li><em>that</em> as in <em>I believe <b>that</b> he will come.</em></li>
+<li><em>if</em></li>
+<li><em>while</em></li>
+</ul>
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://glossary.sil.org/term/subordinating-conjunction">Loos, Eugene E., et al. 2003. Glossary of linguistic terms: What is a subordinating conjunction?</a></li>
+<li><a href="http://en.wikipedia.org/wiki/Conjunction_(grammar)">Wikipedia</a></li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:30 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/pos/SCONJ.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

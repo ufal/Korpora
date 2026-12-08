@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>appos: appositional modifier</title>
+<meta name="description" content="President Obama">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>appos</code>: appositional modifier</h1>
+<p>An appositional modifier of a noun is a nominal immediately following
+the first noun that serves to define, modify, name, or describe that noun. It includes
+parenthesized examples, as well as defining abbreviations in one of
+these structures.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="249" height="65" viewBox="0 0 249 65" role="img" aria-label="Sam , my brother , arrived">
+<path class="arc" d="M19.5 40V22H133.5V36"/><path class="head" d="M130 34L137 34L133.5 40Z"/>
+<rect class="labelbg" x="58.5" y="15" width="36" height="13"/><text class="label" x="76.5" y="25.5">appos</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="55" y="57">,</text>
+<text class="word" x="86" y="57">my</text>
+<text class="word" x="133.5" y="57">brother</text>
+<text class="word" x="178" y="57">,</text>
+<text class="word" x="221.5" y="57">arrived</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="217" height="65" viewBox="0 0 217 65" role="img" aria-label="Bill ( John 's cousin )">
+<path class="arc" d="M15.5 40V22H163V36"/><path class="head" d="M159.5 34L166.5 34L163 40Z"/>
+<rect class="labelbg" x="71.3" y="15" width="36" height="13"/><text class="label" x="89.3" y="25.5">appos</text>
+<text class="word" x="15.5" y="57">Bill</text>
+<text class="word" x="47" y="57">(</text>
+<text class="word" x="84" y="57">John</text>
+<text class="word" x="121" y="57">'s</text>
+<text class="word" x="163" y="57">cousin</text>
+<text class="word" x="205" y="57">)</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="397" height="65" viewBox="0 0 397 65" role="img" aria-label="The Australian Broadcasting Corporation ( ABC )">
+<path class="arc" d="M255.5 40V22H349.5V36"/><path class="head" d="M346 34L353 34L349.5 40Z"/>
+<rect class="labelbg" x="284.5" y="15" width="36" height="13"/><text class="label" x="302.5" y="25.5">appos</text>
+<text class="word" x="18" y="57">The</text>
+<text class="word" x="76.5" y="57">Australian</text>
+<text class="word" x="163" y="57">Broadcasting</text>
+<text class="word" x="255.5" y="57">Corporation</text>
+<text class="word" x="314" y="57">(</text>
+<text class="word" x="349.5" y="57">ABC</text>
+<text class="word" x="385" y="57">)</text>
+</svg></figure>
+<p><code>appos</code> is intended to be used between two nominals. In general, modulo punctuation, the two halves of an apposition can be switched.
+For example, you could also say <em>My brother, Sam, arrived.</em> There are somewhat similar constructions with titles
+where the title is less than a full nominal, such as <em>state senator Paul Mnuchin</em>, where reversal is impossible
+or would require insertion of a determiner to make a
+full nominal. Some grammatical traditions, descending from Latin, call <em>state senator</em> in such cases a “fixed (or close) apposition” and take the name as the head. However, we seem to have only one nominal not two here. For example:</p>
+<blockquote>
+<p>President Obama</p>
+</blockquote>
+<blockquote>
+<p>*Obama President</p>
+</blockquote>
+<blockquote>
+<p>state senator Paul Mnuchin</p>
+</blockquote>
+<blockquote>
+<p>*Paul Mnuchin state senator</p>
+</blockquote>
+<p><code>appos</code> should not be used in such cases. However, the examples can usually be rendered in a fuller form, corresponding to “loose (or wide) apposition” in the Latin tradition, where there are two full phrases. Then the relation <code>appos</code> is appropriate, for example:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="394" height="65" viewBox="0 0 394 65" role="img" aria-label="Paul Mnuchin , the senior Oregon state senator">
+<path class="arc" d="M74 40V22H365V36"/><path class="head" d="M361.5 34L368.5 34L365 40Z"/>
+<rect class="labelbg" x="201.5" y="15" width="36" height="13"/><text class="label" x="219.5" y="25.5">appos</text>
+<text class="word" x="19" y="57">Paul</text>
+<text class="word" x="74" y="57">Mnuchin</text>
+<text class="word" x="122" y="57">,</text>
+<text class="word" x="154" y="57">the</text>
+<text class="word" x="199" y="57">senior</text>
+<text class="word" x="256.5" y="57">Oregon</text>
+<text class="word" x="310.5" y="57">state</text>
+<text class="word" x="365" y="57">senator</text>
+</svg></figure>
+<p>As is often the case, there are borderline cases. In formal writing, punctuation is usually a good signal of apposition,
+but there are certainly cases of apposition where no punctuation is used:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="523" height="65" viewBox="0 0 523 65" role="img" aria-label="the leader of the militant Lebanese Shiite group Hassan Nasrallah">
+<path class="arc" d="M61 40V22H418V36"/><path class="head" d="M414.5 34L421.5 34L418 40Z"/><path class="arc" d="M425 40V22H488.5V36"/><path class="head" d="M485 34L492 34L488.5 40Z"/>
+<rect class="labelbg" x="221.5" y="15" width="36" height="13"/><text class="label" x="239.5" y="25.5">appos</text>
+<rect class="labelbg" x="445.8" y="15" width="22" height="13"/><text class="label" x="456.8" y="25.5">flat</text>
+<text class="word" x="16" y="57">the</text>
+<text class="word" x="61" y="57">leader</text>
+<text class="word" x="102.5" y="57">of</text>
+<text class="word" x="135" y="57">the</text>
+<text class="word" x="183.5" y="57">militant</text>
+<text class="word" x="251.5" y="57">Lebanese</text>
+<text class="word" x="314" y="57">Shiite</text>
+<text class="word" x="365" y="57">group</text>
+<text class="word" x="421.5" y="57">Hassan</text>
+<text class="word" x="488.5" y="57">Nasrallah</text>
+</svg></figure>
+<p>Good tests include to ask whether the two halves are full nominals, whether the two halves can be swapped or not, and whether
+there is case or agreement concord (in a language with rich morphology). So we have:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="320" height="105" viewBox="0 0 320 105" role="img" aria-label="I met the French actor Gaspard Ulliel">
+<path class="arc" d="M42.5 80V62H12V76"/><path class="head" d="M8.5 74L15.5 74L12 80Z"/><path class="arc" d="M180.5 80V42H84V76"/><path class="head" d="M80.5 74L87.5 74L84 80Z"/><path class="arc" d="M187.5 80V62H131V76"/><path class="head" d="M127.5 74L134.5 74L131 80Z"/><path class="arc" d="M49.5 80V22H173.5V76"/><path class="head" d="M170 74L177 74L173.5 80Z"/><path class="arc" d="M194.5 80V62H238.5V76"/><path class="head" d="M235 74L242 74L238.5 80Z"/><path class="arc" d="M245.5 80V62H299V76"/><path class="head" d="M295.5 74L302.5 74L299 80Z"/>
+<rect class="labelbg" x="10.8" y="55" width="33" height="13"/><text class="label" x="27.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="121.3" y="35" width="22" height="13"/><text class="label" x="132.3" y="45.5">det</text>
+<rect class="labelbg" x="142.8" y="55" width="33" height="13"/><text class="label" x="159.3" y="65.5">amod</text>
+<rect class="labelbg" x="101" y="15" width="21" height="13"/><text class="label" x="111.5" y="25.5">obj</text>
+<rect class="labelbg" x="198.5" y="55" width="36" height="13"/><text class="label" x="216.5" y="65.5">appos</text>
+<rect class="labelbg" x="261.3" y="55" width="22" height="13"/><text class="label" x="272.3" y="65.5">flat</text>
+<text class="word" x="12" y="97">I</text>
+<text class="word" x="46" y="97">met</text>
+<text class="word" x="84" y="97">the</text>
+<text class="word" x="131" y="97">French</text>
+<text class="word" x="184" y="97">actor</text>
+<text class="word" x="242" y="97">Gaspard</text>
+<text class="word" x="299" y="97">Ulliel</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="320" height="105" viewBox="0 0 320 105" role="img" aria-label="I met Gaspard Ulliel the French actor">
+<path class="arc" d="M42.5 80V62H12V76"/><path class="head" d="M8.5 74L15.5 74L12 80Z"/><path class="arc" d="M49.5 80V62H93V76"/><path class="head" d="M89.5 74L96.5 74L93 80Z"/><path class="arc" d="M100 80V62H157V76"/><path class="head" d="M153.5 74L160.5 74L157 80Z"/><path class="arc" d="M298 80V42H198V76"/><path class="head" d="M194.5 74L201.5 74L198 80Z"/><path class="arc" d="M305 80V62H245V76"/><path class="head" d="M241.5 74L248.5 74L245 80Z"/><path class="arc" d="M107 80V22H291V76"/><path class="head" d="M287.5 74L294.5 74L291 80Z"/>
+<rect class="labelbg" x="10.8" y="55" width="33" height="13"/><text class="label" x="27.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="60.8" y="55" width="21" height="13"/><text class="label" x="71.3" y="65.5">obj</text>
+<rect class="labelbg" x="117.5" y="55" width="22" height="13"/><text class="label" x="128.5" y="65.5">flat</text>
+<rect class="labelbg" x="237" y="35" width="22" height="13"/><text class="label" x="248" y="45.5">det</text>
+<rect class="labelbg" x="258.5" y="55" width="33" height="13"/><text class="label" x="275" y="65.5">amod</text>
+<rect class="labelbg" x="181" y="15" width="36" height="13"/><text class="label" x="199" y="25.5">appos</text>
+<text class="word" x="12" y="97">I</text>
+<text class="word" x="46" y="97">met</text>
+<text class="word" x="100" y="97">Gaspard</text>
+<text class="word" x="157" y="97">Ulliel</text>
+<text class="word" x="198" y="97">the</text>
+<text class="word" x="245" y="97">French</text>
+<text class="word" x="298" y="97">actor</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="348" height="105" viewBox="0 0 348 105" role="img" aria-label="I met Gaspard Ulliel , the French actor">
+<path class="arc" d="M42.5 80V62H12V76"/><path class="head" d="M8.5 74L15.5 74L12 80Z"/><path class="arc" d="M49.5 80V62H89.5V76"/><path class="head" d="M86 74L93 74L89.5 80Z"/><path class="arc" d="M96.5 80V62H157V76"/><path class="head" d="M153.5 74L160.5 74L157 80Z"/><path class="arc" d="M103.5 80V42H194V76"/><path class="head" d="M190.5 74L197.5 74L194 80Z"/><path class="arc" d="M326 80V42H226V76"/><path class="head" d="M222.5 74L229.5 74L226 80Z"/><path class="arc" d="M333 80V62H273V76"/><path class="head" d="M269.5 74L276.5 74L273 80Z"/><path class="arc" d="M110.5 80V22H319V76"/><path class="head" d="M315.5 74L322.5 74L319 80Z"/>
+<rect class="labelbg" x="10.8" y="55" width="33" height="13"/><text class="label" x="27.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="59" y="55" width="21" height="13"/><text class="label" x="69.5" y="65.5">obj</text>
+<rect class="labelbg" x="115.8" y="55" width="22" height="13"/><text class="label" x="126.8" y="65.5">flat</text>
+<rect class="labelbg" x="131.8" y="35" width="34" height="13"/><text class="label" x="148.8" y="45.5">punct</text>
+<rect class="labelbg" x="265" y="35" width="22" height="13"/><text class="label" x="276" y="45.5">det</text>
+<rect class="labelbg" x="286.5" y="55" width="33" height="13"/><text class="label" x="303" y="65.5">amod</text>
+<rect class="labelbg" x="196.8" y="15" width="36" height="13"/><text class="label" x="214.8" y="25.5">appos</text>
+<text class="word" x="12" y="97">I</text>
+<text class="word" x="46" y="97">met</text>
+<text class="word" x="100" y="97">Gaspard</text>
+<text class="word" x="157" y="97">Ulliel</text>
+<text class="word" x="194" y="97">,</text>
+<text class="word" x="226" y="97">the</text>
+<text class="word" x="273" y="97">French</text>
+<text class="word" x="326" y="97">actor</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="284" height="85" viewBox="0 0 284 85" role="img" aria-label="I met French actor Gaspard Ulliel">
+<path class="arc" d="M42.5 60V42H12V56"/><path class="head" d="M8.5 54L15.5 54L12 60Z"/><path class="arc" d="M144.5 60V42H95V56"/><path class="head" d="M91.5 54L98.5 54L95 60Z"/><path class="arc" d="M49.5 60V22H137.5V56"/><path class="head" d="M134 54L141 54L137.5 60Z"/><path class="arc" d="M151.5 60V42H206V56"/><path class="head" d="M202.5 54L209.5 54L206 60Z"/><path class="arc" d="M158.5 60V22H263V56"/><path class="head" d="M259.5 54L266.5 54L263 60Z"/>
+<rect class="labelbg" x="10.8" y="35" width="33" height="13"/><text class="label" x="27.3" y="45.5">nsubj</text>
+<rect class="labelbg" x="103.3" y="35" width="33" height="13"/><text class="label" x="119.8" y="45.5">amod</text>
+<rect class="labelbg" x="83" y="15" width="21" height="13"/><text class="label" x="93.5" y="25.5">obj</text>
+<rect class="labelbg" x="167.8" y="35" width="22" height="13"/><text class="label" x="178.8" y="45.5">flat</text>
+<rect class="labelbg" x="199.8" y="15" width="22" height="13"/><text class="label" x="210.8" y="25.5">flat</text>
+<text class="word" x="12" y="77">I</text>
+<text class="word" x="46" y="77">met</text>
+<text class="word" x="95" y="77">French</text>
+<text class="word" x="148" y="77">actor</text>
+<text class="word" x="206" y="77">Gaspard</text>
+<text class="word" x="263" y="77">Ulliel</text>
+</svg></figure>
+<p>While items like abbreviations are generally reversable, the determiner test suggested above doesn't quite work there, since the determiner seems to belong with the main item:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="397" height="65" viewBox="0 0 397 65" role="img" aria-label="The ABC ( Australian Broadcasting Corporation )">
+<path class="arc" d="M59.5 40V22H326.5V36"/><path class="head" d="M323 34L330 34L326.5 40Z"/>
+<rect class="labelbg" x="175" y="15" width="36" height="13"/><text class="label" x="193" y="25.5">appos</text>
+<text class="word" x="18" y="57">The</text>
+<text class="word" x="59.5" y="57">ABC</text>
+<text class="word" x="95" y="57">(</text>
+<text class="word" x="147.5" y="57">Australian</text>
+<text class="word" x="234" y="57">Broadcasting</text>
+<text class="word" x="326.5" y="57">Corporation</text>
+<text class="word" x="385" y="57">)</text>
+</svg></figure>
+<p>In the rare cases of more than one appositive nominal, all nouns should be marked as modifying the first noun, rather than being chained:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="407" height="85" viewBox="0 0 407 85" role="img" aria-label="Sam , my brother , John 's cousin , arrived">
+<path class="arc" d="M16 60V42H133.5V56"/><path class="head" d="M130 54L137 54L133.5 60Z"/><path class="arc" d="M23 60V22H294V56"/><path class="head" d="M290.5 54L297.5 54L294 60Z"/>
+<rect class="labelbg" x="56.8" y="35" width="36" height="13"/><text class="label" x="74.8" y="45.5">appos</text>
+<rect class="labelbg" x="140.5" y="15" width="36" height="13"/><text class="label" x="158.5" y="25.5">appos</text>
+<text class="word" x="19.5" y="77">Sam</text>
+<text class="word" x="55" y="77">,</text>
+<text class="word" x="86" y="77">my</text>
+<text class="word" x="133.5" y="77">brother</text>
+<text class="word" x="178" y="77">,</text>
+<text class="word" x="215" y="77">John</text>
+<text class="word" x="252" y="77">'s</text>
+<text class="word" x="294" y="77">cousin</text>
+<text class="word" x="336" y="77">,</text>
+<text class="word" x="379.5" y="77">arrived</text>
+</svg></figure>
+<p>Note however that nested apposition cannot be completely excluded. It may occur in combination with coordination:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="930" height="145" viewBox="0 0 930 145" role="img" aria-label="You can choose between four subjects , language ( German or French ) , economy , technology and art .">
+<path class="arc" d="M279 120V102H363V116"/><path class="head" d="M359.5 114L366.5 114L363 120Z"/><path class="arc" d="M377 120V62H684V116"/><path class="head" d="M680.5 114L687.5 114L684 120Z"/><path class="arc" d="M384 120V42H790V116"/><path class="head" d="M786.5 114L793.5 114L790 120Z"/><path class="arc" d="M391 120V22H884V116"/><path class="head" d="M880.5 114L887.5 114L884 120Z"/><path class="arc" d="M891 120V102H851.5V116"/><path class="head" d="M848 114L855 114L851.5 120Z"/><path class="arc" d="M370 120V102H469.5V116"/><path class="head" d="M466 114L473 114L469.5 120Z"/><path class="arc" d="M476.5 120V82H559.5V116"/><path class="head" d="M556 114L563 114L559.5 120Z"/><path class="arc" d="M566.5 120V102H519.5V116"/><path class="head" d="M516 114L523 114L519.5 120Z"/>
+<rect class="labelbg" x="303" y="95" width="36" height="13"/><text class="label" x="321" y="105.5">appos</text>
+<rect class="labelbg" x="517" y="55" width="27" height="13"/><text class="label" x="530.5" y="65.5">conj</text>
+<rect class="labelbg" x="573.5" y="35" width="27" height="13"/><text class="label" x="587" y="45.5">conj</text>
+<rect class="labelbg" x="624" y="15" width="27" height="13"/><text class="label" x="637.5" y="25.5">conj</text>
+<rect class="labelbg" x="862.3" y="95" width="18" height="13"/><text class="label" x="871.3" y="105.5">cc</text>
+<rect class="labelbg" x="401.8" y="95" width="36" height="13"/><text class="label" x="419.8" y="105.5">appos</text>
+<rect class="labelbg" x="504.5" y="75" width="27" height="13"/><text class="label" x="518" y="85.5">conj</text>
+<rect class="labelbg" x="534" y="95" width="18" height="13"/><text class="label" x="543" y="105.5">cc</text>
+<text class="word" x="17.5" y="137">You</text>
+<text class="word" x="56" y="137">can</text>
+<text class="word" x="105.5" y="137">choose</text>
+<text class="word" x="170" y="137">between</text>
+<text class="word" x="224.5" y="137">four</text>
+<text class="word" x="279" y="137">subjects</text>
+<text class="word" x="327" y="137">,</text>
+<text class="word" x="377" y="137">language</text>
+<text class="word" x="427" y="137">(</text>
+<text class="word" x="473" y="137">German</text>
+<text class="word" x="519.5" y="137">or</text>
+<text class="word" x="563" y="137">French</text>
+<text class="word" x="606" y="137">)</text>
+<text class="word" x="634" y="137">,</text>
+<text class="word" x="684" y="137">economy</text>
+<text class="word" x="734" y="137">,</text>
+<text class="word" x="790" y="137">technology</text>
+<text class="word" x="851.5" y="137">and</text>
+<text class="word" x="887.5" y="137">art</text>
+<text class="word" x="918" y="137">.</text>
+</svg></figure>
+<p><code>appos</code> is also used to link key-value pairs in addresses, signature blocs, etc. (see also the <a href="../dep/list.html">list</a> label):</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="395" height="105" viewBox="0 0 395 105" role="img" aria-label="Steve Jones Phone: 555-9814 Email: jones@abc.edf">
+<path class="arc" d="M16.5 80V62H75.5V76"/><path class="head" d="M72 74L79 74L75.5 80Z"/><path class="arc" d="M23.5 80V42H128V76"/><path class="head" d="M124.5 74L131.5 74L128 80Z"/><path class="arc" d="M30.5 80V22H261V76"/><path class="head" d="M257.5 74L264.5 74L261 80Z"/><path class="arc" d="M135 80V62H199.5V76"/><path class="head" d="M196 74L203 74L199.5 80Z"/><path class="arc" d="M268 80V62H344V76"/><path class="head" d="M340.5 74L347.5 74L344 80Z"/>
+<rect class="labelbg" x="20" y="55" width="52" height="13"/><text class="label" x="46" y="65.5">flat:name</text>
+<rect class="labelbg" x="65.3" y="35" width="21" height="13"/><text class="label" x="75.8" y="45.5">list</text>
+<rect class="labelbg" x="135.3" y="15" width="21" height="13"/><text class="label" x="145.8" y="25.5">list</text>
+<rect class="labelbg" x="149.3" y="55" width="36" height="13"/><text class="label" x="167.3" y="65.5">appos</text>
+<rect class="labelbg" x="288" y="55" width="36" height="13"/><text class="label" x="306" y="65.5">appos</text>
+<text class="word" x="23.5" y="97">Steve</text>
+<text class="word" x="75.5" y="97">Jones</text>
+<text class="word" x="131.5" y="97">Phone:</text>
+<text class="word" x="199.5" y="97">555-9814</text>
+<text class="word" x="264.5" y="97">Email:</text>
+<text class="word" x="344" y="97">jones@abc.edf</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:21 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/appos.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

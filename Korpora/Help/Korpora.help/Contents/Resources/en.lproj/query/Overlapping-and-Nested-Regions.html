@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Overlapping and nested regions</title>
+<meta name="description" content="See also: Constituency grammar and nested regions — phrase-structure trees as nested node regions.">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+
+<main>
+<h1 id="overlapping-and-nested-regions">Overlapping and nested regions</h1>
+<p><strong>See also:</strong> <a href="Constituency-and-Nested-Regions.html">Constituency grammar and nested regions</a> — phrase-structure trees as nested <code>node</code> regions.</p>
+<p>Structural regions (sentences, texts, highlights, syntax nodes, etc.) are stored as ranges over token positions. The corpus declares two orthogonal ideas:</p>
+<ol>
+<li><strong>Nested</strong> (<code>nested</code> in the JSONL header / index): regions of the same type can nest (e.g. syntax <code>node</code> inside <code>node</code>). For nested types, <strong><code>find_innermost_region</code></strong> is used where the query language needs “the” region at a token — so a token inside several layers of <code>node</code> resolves to the innermost region.</li>
+<li><strong>Overlapping</strong> (<code>overlapping</code> in the header): regions of the same type may <strong>overlap without nesting</strong> (e.g. <code>&lt;hi&gt;</code> spans in TEI). A token may be covered by multiple regions of that type; predicates like <code>[node_type=&quot;NP&quot;]</code> mean “the token lies in <strong>some</strong> NP region,” not “unique parent.”</li>
+</ol>
+<h2 id="zero-width-regions">Zero-width regions</h2>
+<p>Types listed under <strong><code>zerowidth</code></strong> (e.g. <code>del</code> for editorial marks) can have <code>start_pos == end_pos</code> (or inverted ranges per convention) so they represent <strong>gaps</strong> between tokens. Queries can attach to those boundaries (see CQL doc zero-width section).</p>
+<h2 id="query-interpretation">Query interpretation</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Typical behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nested <code>node</code></td>
+<td>Innermost region wins for attribute lookup at a position</td>
+</tr>
+<tr>
+<td>Overlapping <code>hi</code></td>
+<td>Token matches if <strong>any</strong> overlapping region satisfies the predicate</td>
+</tr>
+<tr>
+<td><code>within</code></td>
+<td>Match span must fit <strong>inside</strong> a region satisfying the constraint</td>
+</tr>
+</tbody>
+</table>
+<p>For the exact table of region-attribute restrictions, see <a href="PANDO-CQL.html">PANDO-CQL.md</a> (Regions / Within).</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="Constituency-and-Nested-Regions.html">Constituency grammar and nested regions</a> — full constituency as nested phrase-structure regions</li>
+<li><a href="Multivalue-Attributes.html">Multivalue attributes</a> — region attrs like <code>text_genre</code> can also be multivalue</li>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Index-and-Corpus-Layout.md">Index and corpus layout</a> — <code>*.rgn</code>, <code>*_attr.val</code></li>
+</ul>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Overlapping-and-Nested-Regions.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

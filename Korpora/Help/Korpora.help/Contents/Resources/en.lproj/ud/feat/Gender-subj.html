@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Gender[subj]: gender agreement with subject</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Gender[subj]</code>: gender agreement with subject</h1>
+<h2 id="gendersubj">Gender[subj]</h2>
+<p>Finite verbs in many Indo-European languages agree in person and number with their subject.
+Some languages in other families are head-marking, which means that the verbal morphology can cross-reference
+multiple core arguments, not just the subject. If the cross-reference involves the <code>Gender</code> of the argument,
+we have two layers of <code>Gender</code> on the verb: <code>Gender[subj]</code>, and (for transitive verbs) <code>Gender[obj]</code>.
+While it would be possible to make the subject layer the default and use just <code>Gender</code> for it,
+the explicit labeling of both layers is probably more helpful in such languages, as it can reduce confusion.</p>
+<p>In Basque (a <a href="http://en.wikipedia.org/wiki/Polypersonal_agreement">polypersonal language</a>),
+certain verbs overtly mark agreement with up to three arguments:
+one in the absolutive <a href="../feat/Case.html">case</a>,
+one in ergative and
+one in dative.
+Thus in <em>dakarkiogu</em> “we bring it to him/her”,
+<em>akar</em> is the stem (<em>ekarri</em> = “bring”),
+<em>d</em> stands for “it” (absolutive argument is the direct object of transitive verbs),
+<em>ki</em> stands for the dative case,
+<em>o</em> stands for “he” and
+<em>gu</em> stands for “we” (ergative argument is the subject of transitive verbs).</p>
+<p>In the informal register, there are also separate forms for masculine and feminine arguments,
+although <a href="../feat/Gender.html">gender</a> is otherwise not distinguished in Basque.</p>
+<ul>
+<li><code>Gender[erg]</code> is the gender of the ergative argument of the verb. The corresponding feature in Interset 2.041 is called <code>erggender</code>.</li>
+<li><code>Gender[dat]</code> is the gender of the dative argument of the verb. The corresponding feature in Interset 2.041 is called <code>datgender</code>.</li>
+</ul>
+<h3 id="masc-masculine-subject"><a name="Masc"><code>Masc</code></a>: masculine subject</h3>
+<p>Examples: [eu] <em>ukan <b>ezak</b></em> “have it” <code>Gender[erg]=Masc|Number[abs]=Sing|Number[erg]=Sing|Person[abs]=3|Person[erg]=2|Polite[erg]=Inf</code>
+(imperative addressing a man)</p>
+<h3 id="fem-feminine-subject"><a name="Fem"><code>Fem</code></a>: feminine subject</h3>
+<p>Examples: [eu] <em>ukan <b>ezan</b></em> “have it” <code>Gender[erg]=Fem|Number[abs]=Sing|Number[erg]=Sing|Person[abs]=3|Person[erg]=2|Polite[erg]=Inf</code>
+(imperative addressing a woman)</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:44 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Gender-subj.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

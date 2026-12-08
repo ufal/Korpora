@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Universal Dependencies</title>
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a></nav>
+<a name="ud-guidelines"></a>
+<main>
+<h1 id="universal-dependencies">Universal Dependencies</h1>
+<p><a href="https://universaldependencies.org">Universal Dependencies</a> (UD) annotates the grammar of 170 and more languages in one
+way: each word has a lemma, a universal part of speech (<code>upos</code>), features (<code>feats</code>), and a head with a relation
+(<code>deprel</code>). In Korpora these are the attributes of a UD corpus, so the pages below explain what you search for:
+<code>[upos=&quot;PROPN&quot;]</code>, <code>[feats=&quot;Case=Nom&quot;]</code>, <code>[deprel=&quot;nsubj&quot;]</code>.</p>
+<p>These are UD's universal guidelines, from the UD release named at the bottom of each page, with their examples drawn as
+dependency trees. Each language has its own pages for its features and relations. They are on
+<a href="https://universaldependencies.org/#language-">universaldependencies.org</a>, linked from each page here.</p>
+<h2 id="introduction">Introduction</h2>
+<ul class="pages">
+<li><a href="overview/introduction.html">Universal Dependencies: Short Introduction</a></li>
+<li><a href="overview/format.html">CoNLL-U Format</a></li>
+<li><a href="overview/morphology.html">Morphology</a></li>
+<li><a href="overview/syntax.html">Syntax</a></li>
+<li><a href="overview/simple-syntax.html">Simple Clauses</a></li>
+<li><a href="overview/nominal-syntax.html">Nominals</a></li>
+<li><a href="overview/complex-syntax.html">Complex Clauses</a></li>
+<li><a href="overview/specific-syntax.html">Other Constructions</a></li>
+<li><a href="overview/comparatives.html">Comparative Constructions</a></li>
+<li><a href="overview/enhanced-syntax.html">Enhanced Dependencies</a></li>
+<li><a href="overview/tokenization.html">Tokenization and Word Segmentation</a></li>
+<li><a href="overview/feat-layers.html">Layered universal features</a></li>
+<li><a href="overview/typos.html">Typos and Other Errors in Underlying Text</a></li>
+</ul>
+
+<h2 id="pos">Part-of-speech tags (<code>upos</code>)</h2>
+<table class="index">
+<tr><td><a href="pos/ADJ.html"><code>ADJ</code></a></td><td>adjective</td></tr>
+<tr><td><a href="pos/ADP.html"><code>ADP</code></a></td><td>adposition</td></tr>
+<tr><td><a href="pos/ADV.html"><code>ADV</code></a></td><td>adverb</td></tr>
+<tr><td><a href="pos/AUX.html"><code>AUX</code></a></td><td>auxiliary</td></tr>
+<tr><td><a href="pos/CCONJ.html"><code>CCONJ</code></a></td><td>coordinating conjunction</td></tr>
+<tr><td><a href="pos/DET.html"><code>DET</code></a></td><td>determiner</td></tr>
+<tr><td><a href="pos/INTJ.html"><code>INTJ</code></a></td><td>interjection</td></tr>
+<tr><td><a href="pos/NOUN.html"><code>NOUN</code></a></td><td>noun</td></tr>
+<tr><td><a href="pos/NUM.html"><code>NUM</code></a></td><td>numeral</td></tr>
+<tr><td><a href="pos/PART.html"><code>PART</code></a></td><td>particle</td></tr>
+<tr><td><a href="pos/PRON.html"><code>PRON</code></a></td><td>pronoun</td></tr>
+<tr><td><a href="pos/PROPN.html"><code>PROPN</code></a></td><td>proper noun</td></tr>
+<tr><td><a href="pos/PUNCT.html"><code>PUNCT</code></a></td><td>punctuation</td></tr>
+<tr><td><a href="pos/SCONJ.html"><code>SCONJ</code></a></td><td>subordinating conjunction</td></tr>
+<tr><td><a href="pos/SYM.html"><code>SYM</code></a></td><td>symbol</td></tr>
+<tr><td><a href="pos/VERB.html"><code>VERB</code></a></td><td>verb</td></tr>
+<tr><td><a href="pos/X.html"><code>X</code></a></td><td>other</td></tr>
+</table>
+
+<h2 id="feat">Features (<code>feats</code>)</h2>
+<table class="index">
+<tr><td><a href="feat/Abbr.html"><code>Abbr</code></a></td><td>abbreviation</td></tr>
+<tr><td><a href="feat/AdpType.html"><code>AdpType</code></a></td><td>adposition type</td></tr>
+<tr><td><a href="feat/AdvType.html"><code>AdvType</code></a></td><td>adverb type</td></tr>
+<tr><td><a href="feat/Animacy.html"><code>Animacy</code></a></td><td>animacy</td></tr>
+<tr><td><a href="feat/Aspect.html"><code>Aspect</code></a></td><td>aspect</td></tr>
+<tr><td><a href="feat/Case.html"><code>Case</code></a></td><td>case</td></tr>
+<tr><td><a href="feat/Clusivity.html"><code>Clusivity</code></a></td><td>clusivity</td></tr>
+<tr><td><a href="feat/Clusivity-obj.html"><code>Clusivity[obj]</code></a></td><td>clusivity agreement with object</td></tr>
+<tr><td><a href="feat/Clusivity-psor.html"><code>Clusivity[psor]</code></a></td><td>possessor’s clusivity</td></tr>
+<tr><td><a href="feat/Clusivity-subj.html"><code>Clusivity[subj]</code></a></td><td>clusivity agreement with subject</td></tr>
+<tr><td><a href="feat/ConjType.html"><code>ConjType</code></a></td><td>conjunction type</td></tr>
+<tr><td><a href="feat/Definite.html"><code>Definite</code></a></td><td>definiteness or state</td></tr>
+<tr><td><a href="feat/Degree.html"><code>Degree</code></a></td><td>degree</td></tr>
+<tr><td><a href="feat/Deixis.html"><code>Deixis</code></a></td><td>relative location encoded in demonstratives</td></tr>
+<tr><td><a href="feat/DeixisRef.html"><code>DeixisRef</code></a></td><td>person to which deixis is relative</td></tr>
+<tr><td><a href="feat/Echo.html"><code>Echo</code></a></td><td>is this an echo word or a reduplicative?</td></tr>
+<tr><td><a href="feat/Evident.html"><code>Evident</code></a></td><td>evidentiality</td></tr>
+<tr><td><a href="feat/ExtPos.html"><code>ExtPos</code></a></td><td>external part of speech</td></tr>
+<tr><td><a href="feat/Foreign.html"><code>Foreign</code></a></td><td>is this a foreign word?</td></tr>
+<tr><td><a href="feat/Gender.html"><code>Gender</code></a></td><td>gender</td></tr>
+<tr><td><a href="feat/Gender-dat.html"><code>Gender[dat]</code></a></td><td>gender agreement with the dative argument</td></tr>
+<tr><td><a href="feat/Gender-erg.html"><code>Gender[erg]</code></a></td><td>gender agreement with the ergative argument</td></tr>
+<tr><td><a href="feat/Gender-obj.html"><code>Gender[obj]</code></a></td><td>gender agreement with object</td></tr>
+<tr><td><a href="feat/Gender-psor.html"><code>Gender[psor]</code></a></td><td>possessor’s gender</td></tr>
+<tr><td><a href="feat/Gender-subj.html"><code>Gender[subj]</code></a></td><td>gender agreement with subject</td></tr>
+<tr><td><a href="feat/Hyph.html"><code>Hyph</code></a></td><td>hyphenated compound or part of it</td></tr>
+<tr><td><a href="feat/Mood.html"><code>Mood</code></a></td><td>mood</td></tr>
+<tr><td><a href="feat/NameType.html"><code>NameType</code></a></td><td>type of named entity</td></tr>
+<tr><td><a href="feat/NounClass.html"><code>NounClass</code></a></td><td>noun class</td></tr>
+<tr><td><a href="feat/NounType.html"><code>NounType</code></a></td><td>noun type</td></tr>
+<tr><td><a href="feat/Number.html"><code>Number</code></a></td><td>number</td></tr>
+<tr><td><a href="feat/Number-abs.html"><code>Number[abs]</code></a></td><td>number agreement with absolutive argument</td></tr>
+<tr><td><a href="feat/Number-dat.html"><code>Number[dat]</code></a></td><td>number agreement with dative argument</td></tr>
+<tr><td><a href="feat/Number-erg.html"><code>Number[erg]</code></a></td><td>number agreement with ergative argument</td></tr>
+<tr><td><a href="feat/Number-obj.html"><code>Number[obj]</code></a></td><td>number agreement with object</td></tr>
+<tr><td><a href="feat/Number-psed.html"><code>Number[psed]</code></a></td><td>possessed object’s number</td></tr>
+<tr><td><a href="feat/Number-psor.html"><code>Number[psor]</code></a></td><td>possessor’s number</td></tr>
+<tr><td><a href="feat/Number-subj.html"><code>Number[subj]</code></a></td><td>number agreement with subject</td></tr>
+<tr><td><a href="feat/NumForm.html"><code>NumForm</code></a></td><td>numeral form</td></tr>
+<tr><td><a href="feat/NumType.html"><code>NumType</code></a></td><td>numeral type</td></tr>
+<tr><td><a href="feat/PartType.html"><code>PartType</code></a></td><td>particle type</td></tr>
+<tr><td><a href="feat/Person.html"><code>Person</code></a></td><td>person</td></tr>
+<tr><td><a href="feat/Person-abs.html"><code>Person[abs]</code></a></td><td>person agreement with the absolutive argument</td></tr>
+<tr><td><a href="feat/Person-dat.html"><code>Person[dat]</code></a></td><td>person agreement with the dative argument</td></tr>
+<tr><td><a href="feat/Person-erg.html"><code>Person[erg]</code></a></td><td>person agreement with the ergative argument</td></tr>
+<tr><td><a href="feat/Person-obj.html"><code>Person[obj]</code></a></td><td>person agreement with object</td></tr>
+<tr><td><a href="feat/Person-psor.html"><code>Person[psor]</code></a></td><td>possessor’s person</td></tr>
+<tr><td><a href="feat/Person-subj.html"><code>Person[subj]</code></a></td><td>person agreement with subject</td></tr>
+<tr><td><a href="feat/Polarity.html"><code>Polarity</code></a></td><td>polarity</td></tr>
+<tr><td><a href="feat/Polite.html"><code>Polite</code></a></td><td>politeness</td></tr>
+<tr><td><a href="feat/Polite-abs.html"><code>Polite[abs]</code></a></td><td>politeness agreement with absolutive argument</td></tr>
+<tr><td><a href="feat/Polite-dat.html"><code>Polite[dat]</code></a></td><td>politeness agreement with dative argument</td></tr>
+<tr><td><a href="feat/Polite-erg.html"><code>Polite[erg]</code></a></td><td>politeness agreement with ergative argument</td></tr>
+<tr><td><a href="feat/Poss.html"><code>Poss</code></a></td><td>possessive</td></tr>
+<tr><td><a href="feat/PrepCase.html"><code>PrepCase</code></a></td><td>case form sensitive to prepositions</td></tr>
+<tr><td><a href="feat/PronType.html"><code>PronType</code></a></td><td>pronominal type</td></tr>
+<tr><td><a href="feat/PunctSide.html"><code>PunctSide</code></a></td><td>which side of paired punctuation is this?</td></tr>
+<tr><td><a href="feat/PunctType.html"><code>PunctType</code></a></td><td>punctuation type</td></tr>
+<tr><td><a href="feat/Reflex.html"><code>Reflex</code></a></td><td>reflexive</td></tr>
+<tr><td><a href="feat/Style.html"><code>Style</code></a></td><td>style or sublanguage to which this word form belongs</td></tr>
+<tr><td><a href="feat/Subcat.html"><code>Subcat</code></a></td><td>subcategorization</td></tr>
+<tr><td><a href="feat/Tense.html"><code>Tense</code></a></td><td>tense</td></tr>
+<tr><td><a href="feat/Typo.html"><code>Typo</code></a></td><td>is this a misspelled word?</td></tr>
+<tr><td><a href="feat/VerbForm.html"><code>VerbForm</code></a></td><td>form of verb or deverbative</td></tr>
+<tr><td><a href="feat/VerbType.html"><code>VerbType</code></a></td><td>verb type</td></tr>
+<tr><td><a href="feat/Voice.html"><code>Voice</code></a></td><td>voice</td></tr>
+</table>
+
+<h2 id="dep">Relations (<code>deprel</code>)</h2>
+<table class="index">
+<tr><td><a href="dep/acl.html"><code>acl</code></a></td><td>clausal modifier of noun (adnominal clause)</td></tr>
+<tr><td><a href="dep/acl-relcl.html"><code>acl:relcl</code></a></td><td>relative clause modifier</td></tr>
+<tr><td><a href="dep/advcl.html"><code>advcl</code></a></td><td>adverbial clause modifier</td></tr>
+<tr><td><a href="dep/advcl-relcl.html"><code>advcl:relcl</code></a></td><td>adverbial relative clause modifier</td></tr>
+<tr><td><a href="dep/advmod.html"><code>advmod</code></a></td><td>adverbial modifier</td></tr>
+<tr><td><a href="dep/advmod-emph.html"><code>advmod:emph</code></a></td><td>emphasizing word, intensifier</td></tr>
+<tr><td><a href="dep/advmod-lmod.html"><code>advmod:lmod</code></a></td><td>locative adverbial modifier</td></tr>
+<tr><td><a href="dep/amod.html"><code>amod</code></a></td><td>adjectival modifier</td></tr>
+<tr><td><a href="dep/appos.html"><code>appos</code></a></td><td>appositional modifier</td></tr>
+<tr><td><a href="dep/aux.html"><code>aux</code></a></td><td>auxiliary</td></tr>
+<tr><td><a href="dep/aux-pass.html"><code>aux:pass</code></a></td><td>passive auxiliary</td></tr>
+<tr><td><a href="dep/case.html"><code>case</code></a></td><td>case marking</td></tr>
+<tr><td><a href="dep/cc.html"><code>cc</code></a></td><td>coordinating conjunction</td></tr>
+<tr><td><a href="dep/cc-preconj.html"><code>cc:preconj</code></a></td><td>preconjunct</td></tr>
+<tr><td><a href="dep/ccomp.html"><code>ccomp</code></a></td><td>clausal complement</td></tr>
+<tr><td><a href="dep/clf.html"><code>clf</code></a></td><td>classifier</td></tr>
+<tr><td><a href="dep/compound.html"><code>compound</code></a></td><td>compound</td></tr>
+<tr><td><a href="dep/compound-lvc.html"><code>compound:lvc</code></a></td><td>light verb construction</td></tr>
+<tr><td><a href="dep/compound-prt.html"><code>compound:prt</code></a></td><td>phrasal verb particle</td></tr>
+<tr><td><a href="dep/compound-redup.html"><code>compound:redup</code></a></td><td>reduplicated compounds</td></tr>
+<tr><td><a href="dep/compound-svc.html"><code>compound:svc</code></a></td><td>serial verb compounds</td></tr>
+<tr><td><a href="dep/conj.html"><code>conj</code></a></td><td>conjunct</td></tr>
+<tr><td><a href="dep/cop.html"><code>cop</code></a></td><td>copula</td></tr>
+<tr><td><a href="dep/csubj.html"><code>csubj</code></a></td><td>clausal subject</td></tr>
+<tr><td><a href="dep/csubj-outer.html"><code>csubj:outer</code></a></td><td>outer clause clausal subject</td></tr>
+<tr><td><a href="dep/csubj-pass.html"><code>csubj:pass</code></a></td><td>clausal passive subject</td></tr>
+<tr><td><a href="dep/dep.html"><code>dep</code></a></td><td>unspecified dependency</td></tr>
+<tr><td><a href="dep/det.html"><code>det</code></a></td><td>determiner</td></tr>
+<tr><td><a href="dep/det-numgov.html"><code>det:numgov</code></a></td><td>pronominal quantifier governing the case of the noun</td></tr>
+<tr><td><a href="dep/det-nummod.html"><code>det:nummod</code></a></td><td>pronominal quantifier agreeing in case with the noun</td></tr>
+<tr><td><a href="dep/det-poss.html"><code>det:poss</code></a></td><td>possessive determiner</td></tr>
+<tr><td><a href="dep/discourse.html"><code>discourse</code></a></td><td>discourse element</td></tr>
+<tr><td><a href="dep/dislocated.html"><code>dislocated</code></a></td><td>dislocated elements</td></tr>
+<tr><td><a href="dep/expl.html"><code>expl</code></a></td><td>expletive</td></tr>
+<tr><td><a href="dep/expl-impers.html"><code>expl:impers</code></a></td><td>impersonal expletive</td></tr>
+<tr><td><a href="dep/expl-pass.html"><code>expl:pass</code></a></td><td>reflexive pronoun used in reflexive passive</td></tr>
+<tr><td><a href="dep/expl-pv.html"><code>expl:pv</code></a></td><td>reflexive clitic with an inherently reflexive verb</td></tr>
+<tr><td><a href="dep/fixed.html"><code>fixed</code></a></td><td>fixed multiword expression</td></tr>
+<tr><td><a href="dep/flat.html"><code>flat</code></a></td><td>flat expression</td></tr>
+<tr><td><a href="dep/flat-foreign.html"><code>flat:foreign</code></a></td><td>foreign words</td></tr>
+<tr><td><a href="dep/flat-name.html"><code>flat:name</code></a></td><td>names</td></tr>
+<tr><td><a href="dep/goeswith.html"><code>goeswith</code></a></td><td>goes with</td></tr>
+<tr><td><a href="dep/iobj.html"><code>iobj</code></a></td><td>indirect object</td></tr>
+<tr><td><a href="dep/list.html"><code>list</code></a></td><td>list</td></tr>
+<tr><td><a href="dep/mark.html"><code>mark</code></a></td><td>marker</td></tr>
+<tr><td><a href="dep/nmod.html"><code>nmod</code></a></td><td>nominal modifier</td></tr>
+<tr><td><a href="dep/nmod-poss.html"><code>nmod:poss</code></a></td><td>possessive nominal modifier</td></tr>
+<tr><td><a href="dep/nmod-tmod.html"><code>nmod:tmod</code></a></td><td>temporal modifier</td></tr>
+<tr><td><a href="dep/nsubj.html"><code>nsubj</code></a></td><td>nominal subject</td></tr>
+<tr><td><a href="dep/nsubj-outer.html"><code>nsubj:outer</code></a></td><td>outer clause nominal subject</td></tr>
+<tr><td><a href="dep/nsubj-pass.html"><code>nsubj:pass</code></a></td><td>passive nominal subject</td></tr>
+<tr><td><a href="dep/nummod.html"><code>nummod</code></a></td><td>numeric modifier</td></tr>
+<tr><td><a href="dep/nummod-gov.html"><code>nummod:gov</code></a></td><td>numeric modifier governing the case of the noun</td></tr>
+<tr><td><a href="dep/obj.html"><code>obj</code></a></td><td>object</td></tr>
+<tr><td><a href="dep/obl.html"><code>obl</code></a></td><td>oblique nominal</td></tr>
+<tr><td><a href="dep/obl-agent.html"><code>obl:agent</code></a></td><td>oblique agent in passive construction</td></tr>
+<tr><td><a href="dep/obl-arg.html"><code>obl:arg</code></a></td><td>oblique argument</td></tr>
+<tr><td><a href="dep/obl-lmod.html"><code>obl:lmod</code></a></td><td>locative modifier</td></tr>
+<tr><td><a href="dep/obl-tmod.html"><code>obl:tmod</code></a></td><td>temporal modifier</td></tr>
+<tr><td><a href="dep/orphan.html"><code>orphan</code></a></td><td>orphan</td></tr>
+<tr><td><a href="dep/parataxis.html"><code>parataxis</code></a></td><td>parataxis</td></tr>
+<tr><td><a href="dep/punct.html"><code>punct</code></a></td><td>punctuation</td></tr>
+<tr><td><a href="dep/reparandum.html"><code>reparandum</code></a></td><td>overridden disfluency</td></tr>
+<tr><td><a href="dep/root.html"><code>root</code></a></td><td>root</td></tr>
+<tr><td><a href="dep/vocative.html"><code>vocative</code></a></td><td>vocative</td></tr>
+<tr><td><a href="dep/xcomp.html"><code>xcomp</code></a></td><td>open clausal complement</td></tr>
+</table>
+
+</main>
+</body>
+</html>

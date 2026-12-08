@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Multivalue attributes</title>
+<meta name="description" content="Multivalue (MV) attributes store sets of atomic values as a single string using | as separator (e.g. Poem|Song, artist|writer). The corpus header (corpus.info / JSONL header) lists which attributes…">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+
+<main>
+<h1 id="multivalue-attributes">Multivalue attributes</h1>
+<p>Multivalue (MV) attributes store <strong>sets</strong> of atomic values as a single string using <strong><code>|</code></strong> as separator (e.g. <code>Poem|Song</code>, <code>artist|writer</code>). The corpus header (<code>corpus.info</code> / JSONL header) lists which attributes are multivalue.</p>
+<p><strong>Not the same as UD <code>feats</code>:</strong> the pipe character is also used in <strong>morphological feature bundles</strong> (<code>Case=Nom|Number=Sing</code>), but semantics and indexing differ. See <a href="#kv-pipe-attributes-ud-feats">KV pipe attributes (UD <code>feats</code>)</a> below.</p>
+<h2 id="semantics">Semantics</h2>
+<ul>
+<li><strong>Equality / inequality</strong>: <code>[wsd=&quot;artist&quot;]</code> matches if the token’s <code>wsd</code> field contains <strong>artist</strong> as a component (not only the full string <code>artist|writer</code>). The same logic applies to region attributes like <code>text_genre</code> when declared multivalue: comparisons use component membership, not exact string equality.</li>
+<li><strong>Main lexicon vs components</strong>: Stored token values may be the full pipe-joined string. The engine uses a <strong>component lexicon</strong> and <strong><code>.mv.rev</code></strong> postings (RG-5f) for efficient seed resolution on EQ queries.</li>
+<li><strong>Reverse indexes</strong>: For positional MV attrs, optional <code>attr.mv.lex</code>, <code>attr.mv.rev</code>, … speed up “find all positions with component X”.</li>
+<li><strong><code>nvals(attr)</code></strong>: In token conditions, <strong><code>[nvals(wsd)&gt;1]</code></strong> compares the number of non-empty <code>|</code>-separated components to an integer (see <a href="PANDO-CQL.html">PANDO-CQL.md</a>). Equality uses a single <strong><code>=</code></strong> (e.g. <strong><code>nvals(wsd)=2</code></strong>), not <code>==</code>.</li>
+</ul>
+<h2 id="indexing">Indexing</h2>
+<p><code>pando-index</code> / <code>StreamingBuilder</code> writes:</p>
+<ul>
+<li><code>corpus.info</code> line <code>multivalue=attr1,attr2,...</code></li>
+<li>For each listed positional MV attr, MV sidecar files next to the main lexicon.</li>
+</ul>
+<p>The indexer writes these files for each declared multivalue attribute; queries resolve EQ and component lookups through them.</p>
+<h2 id="count--freq-and-pipe-explosion"><code>count</code> / <code>freq</code> and pipe explosion</h2>
+<p>For <strong>single-column</strong> <code>count</code> / <code>freq</code> on a <strong>multivalue</strong> positional attribute, the CLI <strong>splits</strong> decoded bucket keys on <code>|</code> after aggregation so each row is a <strong>component</strong> (RG-5f-style reporting). This applies to both <code>count by wsd</code> and <code>count by a.wsd</code> — the corpus strips the <code>token.</code> prefix when checking multivalue. Totals and percentages refer to <strong>match rows</strong>; component totals can exceed token count when one token has multiple components.</p>
+<h3 id="composite-keys-debugging">Composite keys (debugging)</h3>
+<ul>
+<li><strong><code>--no-mv-explode</code></strong>: skip that explosion; keep <strong>lexicon</strong> keys as returned from the bucket decoder (often pipe-joined strings).</li>
+</ul>
+<h2 id="kv-pipe-attributes-ud-feats">KV pipe attributes (UD <code>feats</code>)</h2>
+<p><strong>KV pipe</strong> fields store <strong>Universal Dependencies</strong>-style morphological bundles: several <strong><code>Name=Value</code></strong> pairs in one string, separated by <strong><code>|</code></strong> (e.g. <code>Number=Plur|Mood=Ind|Tense=Pres</code>). That is <strong>not</strong> MV “pick one sense from a set”: the pipe <strong>joins features</strong>, not alternate labels.</p>
+<h3 id="declaration">Declaration</h3>
+<ul>
+<li><strong><code>corpus.info</code></strong>: <code>kv_pipe=feats</code> (comma-separated if several columns use this encoding).</li>
+<li><strong>JSONL v2 header</strong>: <code>&quot;kv_pipe&quot;: [&quot;feats&quot;]</code> — each name must appear in <code>positional</code> and must <strong>not</strong> appear in <code>multivalue</code> (see <a href="https://github.com/ufal/pando/blob/a7dbe56/dev/PANDO-JSONL-V2.md">PANDO-JSONL-V2.md</a>).</li>
+</ul>
+<h3 id="combined-feats-default">Combined <code>feats</code> (default)</h3>
+<p>With <strong><code>split_feats</code> false</strong> (the usual case for UD), the indexer keeps a <strong>single</strong> positional attribute <strong><code>feats</code></strong>. On disk you get the normal positional family: <code>feats.dat</code>, <code>feats.lex</code>, <code>feats.rev</code>, … — one lexicon entry per <strong>full</strong> bundle string.</p>
+<p>Queries use <strong><code>feats/Feature</code></strong> only — <strong><code>.</code></strong> is reserved for <strong><code>name.attr</code></strong> (token label or region binding), not UD sub-keys (see the <a href="PANDO-CQL-Reference.html#feature-fields-featsfeature">reference</a>). For those sub-keys the engine <strong>does not</strong> require a separate indexed column per feature: it resolves the value <strong>at query time</strong> by parsing the stored UD string on each candidate token (and uses the same logic for <strong><code>freq</code> / <code>tabulate</code> / aggregates</strong> on <code>feats/Feature</code>). There are <strong>no</strong> <code>feats_Number.mv.*</code> style component indexes like MV: the “special filenames” story is different from multivalue sidecars.</p>
+<h3 id="split-feats-optional">Split feats (optional)</h3>
+<p>With <strong><code>pando-index --split-feats</code></strong> or JSONL <strong><code>split_feats: true</code></strong>, the indexer <strong>decomposes</strong> each bundle into <strong>separate positional attributes</strong> named <strong><code>feats#&lt;FeatureName&gt;</code></strong> (e.g. <code>feats#Number</code>, <code>feats#Mood</code>). That keeps them distinct from <strong>region</strong> attributes flattened as <strong><code>feats_&lt;Field&gt;</code></strong> (struct <code>feats</code>, field <code>Number</code> → <code>feats_Number</code>). Each split column gets its <strong>own</strong> <code>.dat</code> / <code>.lex</code> / <code>.rev</code> files. <strong>Legacy</strong> indexes may still use <strong><code>feats_&lt;FeatureName&gt;</code></strong> for UD split columns; the query normalizer accepts <strong><code>feats/Feature</code></strong> → <code>feats#Feature</code> or legacy <code>feats_Feature</code> when present.</p>
+<h3 id="relation-to-multivalue">Relation to multivalue</h3>
+<ul>
+<li><strong><code>feats</code></strong> must <strong>not</strong> be listed under <strong><code>multivalue</code></strong>: the pipe means <strong>feature pairs</strong>, not a multivalue set.</li>
+<li>MV <strong><code>|</code></strong> = unordered set of components with <strong><code>.mv.*</code></strong> indexes; KV <strong><code>|</code></strong> = ordered <strong>Key=Val</strong> pairs inside one morphological field.</li>
+</ul>
+<h3 id="key-only-segments-future">Key-only segments (future)</h3>
+<p>Some UD-style columns (notably <strong>MISC</strong> in CoNLL-U) can contain <strong>flags without <code>=value</code></strong>. The query-time parser currently expects <strong><code>FeatureName=</code></strong> to locate a value; a bare <strong><code>|Key|</code></strong> between pipes is <strong>not</strong> interpreted as <strong><code>Key=True</code></strong> yet. A reasonable future rule would be to treat such tokens as <strong><code>Key=True</code></strong> (or another sentential truth value); <strong>left unspecified for now</strong>.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="PANDO-CQL-Reference.html#feature-fields-featsfeature">Reference</a> — <code>feats/…</code> syntax and aggregates</li>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Index-and-Corpus-Layout.md">Index and corpus layout</a> — <code>corpus.info</code> keys</li>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/CLI-Reference.md">CLI reference</a> — <code>pando</code> flags, <code>pando-index --split-feats</code></li>
+</ul>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Multivalue-Attributes.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

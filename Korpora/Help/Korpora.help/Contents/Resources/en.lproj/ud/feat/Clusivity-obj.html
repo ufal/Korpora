@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Clusivity[obj]: clusivity agreement with object</title>
+<meta name="description" content="Includes the listener, i.e. we = I + you (+ optionally they).">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Clusivity[obj]</code>: clusivity agreement with object</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Ex">Ex</a></td>
+  <td><a href="#In">In</a></td>
+</tr>
+</table>
+<p>Clusivity is a feature of first-person plural personal <a href="../pos/PRON.html">pronouns</a>.
+As such, it can also be reflected by inflection of <a href="../pos/VERB.html">verbs</a>, e.g. in Mbyá Guaraní.</p>
+<p>Some languages are head-marking, which means that the verbal morphology can cross-reference
+multiple core arguments, not just the subject. If the cross-reference involves the <code>Clusivity</code> of the argument,
+we have two layers of <code>Clusivity</code> on the verb: <code>Clusivity[subj]</code>, and (for transitive verbs) <code>Clusivity[obj]</code>.
+While it would be possible to make the subject layer the default and use just <code>Clusivity</code> for it,
+the explicit labeling of both layers is probably more helpful in such languages, as it can reduce confusion.</p>
+<h3 id="in-inclusive-object"><a name="In"><code>In</code></a>: inclusive object</h3>
+<p>Includes the listener, i.e. <em>we</em> = <em>I + you</em> (+ optionally <em>they</em>).</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[gun] <em>Ñande, <b>ñanderayvu</b> ra'e, añete'i po ra'e, chejaryi.</em> “She truly loves us (me+you), my grandmother.” (lit. 1.PL.INCL, B1.PL.INCL-R-love MIR, truth=DIM EPIS MIR, B1.SG-grandmother)</li>
+</ul>
+<h3 id="ex-exclusive-object"><a name="Ex"><code>Ex</code></a>: exclusive object</h3>
+<p>Excludes the listener, i.e. <em>we</em> = <em>I + they.</em></p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[gun] <em>Ore upecha orejaryi <b>orereroayvu</b>.</em> “Our grandmothers advised us (me+them) like this.” (lit. 1.PL.EXCL like.this B1.PL.EXCL-grandmother B1.PL.EXCL-R-COM-speak)</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:36 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Clusivity-obj.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

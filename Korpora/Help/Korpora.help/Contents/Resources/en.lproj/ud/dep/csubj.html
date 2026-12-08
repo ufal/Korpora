@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>csubj: clausal subject</title>
+<meta name="description" content="See also expletive subject examples under expl that use csubj.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>csubj</code>: clausal subject</h1>
+<p>A clausal subject is a clausal syntactic subject of a clause, i.e.,
+the subject is itself a clause. The governor of this relation might
+not always be a verb: when the verb is a copular verb, the root of the
+clause is the complement of the copular verb. The dependent is the main lexical verb or other
+predicate of the subject clause.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="246" height="85" viewBox="0 0 246 85" role="img" aria-label="That he lied surprised me .">
+<path class="arc" d="M144.5 60V42H99V56"/><path class="head" d="M95.5 54L102.5 54L99 60Z"/><path class="arc" d="M85 60V22H20V56"/><path class="head" d="M16.5 54L23.5 54L20 60Z"/><path class="arc" d="M92 60V42H57.5V56"/><path class="head" d="M54 54L61 54L57.5 60Z"/><path class="arc" d="M151.5 60V42H202.5V56"/><path class="head" d="M199 54L206 54L202.5 60Z"/>
+<rect class="labelbg" x="105.8" y="35" width="32" height="13"/><text class="label" x="121.8" y="45.5">csubj</text>
+<rect class="labelbg" x="37.5" y="15" width="30" height="13"/><text class="label" x="52.5" y="25.5">mark</text>
+<rect class="labelbg" x="58.3" y="35" width="33" height="13"/><text class="label" x="74.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="166.5" y="35" width="21" height="13"/><text class="label" x="177" y="45.5">obj</text>
+<text class="word" x="20" y="77">That</text>
+<text class="word" x="57.5" y="77">he</text>
+<text class="word" x="92" y="77">lied</text>
+<text class="word" x="148" y="77">surprised</text>
+<text class="word" x="202.5" y="77">me</text>
+<text class="word" x="234" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="260" height="85" viewBox="0 0 260 85" role="img" aria-label="Whether he lied is unknown .">
+<path class="arc" d="M195 60V22H123V56"/><path class="head" d="M119.5 54L126.5 54L123 60Z"/><path class="arc" d="M109 60V22H32V56"/><path class="head" d="M28.5 54L35.5 54L32 60Z"/><path class="arc" d="M116 60V42H81.5V56"/><path class="head" d="M78 54L85 54L81.5 60Z"/><path class="arc" d="M202 60V42H149V56"/><path class="head" d="M145.5 54L152.5 54L149 60Z"/>
+<rect class="labelbg" x="143" y="15" width="32" height="13"/><text class="label" x="159" y="25.5">csubj</text>
+<rect class="labelbg" x="55.5" y="15" width="30" height="13"/><text class="label" x="70.5" y="25.5">mark</text>
+<rect class="labelbg" x="82.3" y="35" width="33" height="13"/><text class="label" x="98.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="163.5" y="35" width="24" height="13"/><text class="label" x="175.5" y="45.5">cop</text>
+<text class="word" x="32" y="77">Whether</text>
+<text class="word" x="81.5" y="77">he</text>
+<text class="word" x="116" y="77">lied</text>
+<text class="word" x="149" y="77">is</text>
+<text class="word" x="198.5" y="77">unknown</text>
+<text class="word" x="248" y="77">.</text>
+</svg></figure>
+<p><strong>New from v2:</strong> The <code>csubj</code> relation is also used for the clausal subject of a passive verb or verb group. For languages
+that have a grammaticalized passive transformation, it is strongly recommended to use the subtype <a href="../dep/csubj-pass.html">csubj:pass</a> in
+such cases. If the subject is of a copular clause whose predicate is itself a clause, <a href="../dep/csubj-outer.html">csubj:outer</a> may be used.</p>
+<p>See also expletive subject examples under <a href="../dep/expl.html">expl</a> that use <code>csubj</code>.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:36 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/csubj.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

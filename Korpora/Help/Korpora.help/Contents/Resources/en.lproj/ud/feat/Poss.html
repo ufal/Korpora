@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Poss: possessive</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Poss</code>: possessive</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Yes">Yes</a></td>
+</tr>
+</table>
+<p>Boolean feature of pronouns, determiners or adjectives.  It tells
+whether the word is possessive.</p>
+<p>While many tagsets would have &quot;possessive&quot; as one of the various
+pronoun types, this feature is intentionally separate from
+<a href="../feat/PronType.html">PronType</a>, as it is orthogonal to pronominal types. Several of the
+pronominal types can be optionally possessive, and adjectives can too.</p>
+<h3 id="yes-it-is-possessive"><a name="Yes"><code>Yes</code></a>: it is possessive</h3>
+<p>Note that there is no <code>No</code> value. If the word is not possessive, the
+<code>Poss</code> feature will just not be mentioned in the <code>FEAT</code> column. (Which
+means that empty value has the <code>No</code> meaning.)</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[en] <em>my, your, his, mine, yours, whose</em></li>
+<li>[cs] possessive determiners: <em>můj, tvůj, jeho, její, náš, váš, svůj, čí, jejichž</em></li>
+<li>[cs] possessive adjectives: <em>otcův</em> &quot;father's&quot;, <em>matčin</em> &quot;mother's&quot;</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:59 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Poss.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

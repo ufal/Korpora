@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>mark: marker</title>
+<meta name="description" content="Infinitive markers (e.g. English to, German zu) in infinitival clauses are also attached as mark:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>mark</code>: marker</h1>
+<p>A marker is the word marking a clause as subordinate to
+another clause. For a <a href="../dep/ccomp.html">complement clause</a>, this is words like [en] <em>that</em>
+or <em>whether.</em> For an <a href="../dep/advcl.html">adverbial clause</a>, the marker is typically a
+<a href="../pos/SCONJ.html">subordinating conjunction</a> like [en] <em>while</em> or <em>although.</em> The marker is a dependent of the
+subordinate clause head. In a <a href="../overview/complex-syntax.html">relative clause</a>, it is a normally uninflected word, which simply introduces a relative clause, such as [he] <em>še</em>. (In this last use, one needs to distinguish between relative clause markers, which are <code>mark</code>, from relative pronouns such as [en] <em>who</em> or <em>that</em>, which fill a regular verbal argument or modifier grammatical relation.)</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="407" height="65" viewBox="0 0 407 65" role="img" aria-label="Forces engaged in fighting after insurgents attacked">
+<path class="arc" d="M374.5 40V22H237.5V36"/><path class="head" d="M234 34L241 34L237.5 40Z"/>
+<rect class="labelbg" x="291" y="15" width="30" height="13"/><text class="label" x="306" y="25.5">mark</text>
+<text class="word" x="26.5" y="57">Forces</text>
+<text class="word" x="89.5" y="57">engaged</text>
+<text class="word" x="138" y="57">in</text>
+<text class="word" x="183.5" y="57">fighting</text>
+<text class="word" x="237.5" y="57">after</text>
+<text class="word" x="300" y="57">insurgents</text>
+<text class="word" x="374.5" y="57">attacked</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="264" height="65" viewBox="0 0 264 65" role="img" aria-label="He says that you like to swim">
+<path class="arc" d="M171.5 40V22H95V36"/><path class="head" d="M91.5 34L98.5 34L95 40Z"/>
+<rect class="labelbg" x="118.3" y="15" width="30" height="13"/><text class="label" x="133.3" y="25.5">mark</text>
+<text class="word" x="14.5" y="57">He</text>
+<text class="word" x="53" y="57">says</text>
+<text class="word" x="95" y="57">that</text>
+<text class="word" x="134" y="57">you</text>
+<text class="word" x="171.5" y="57">like</text>
+<text class="word" x="204.5" y="57">to</text>
+<text class="word" x="242.5" y="57">swim</text>
+</svg></figure>
+<p>Infinitive markers (e.g. English <em>to,</em> German <em>zu</em>) in infinitival clauses are also attached as <code>mark</code>:</p>
+<pre><code class="language-sdparse">Er kam wieder , um das Werk zu Ende zu bringen \n He came again , so-that the work to end to bring
+mark(bringen, um)
+mark(bringen, zu-10)
+mark(bring, so-that)
+mark(bring, to-22)
+</code></pre>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:50 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/mark.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

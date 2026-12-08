@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>parataxis: parataxis</title>
+<meta name="description" content="The following material is duplicated in the syntax overview.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>parataxis</code>: parataxis</h1>
+<p>The parataxis relation (from Greek for &quot;place side by side&quot;) is a
+relation between a word (often the main predicate of a sentence) and other
+elements, such as a sentential parenthetical or a clause after a “:” or
+a “;”, placed side by side without any explicit
+coordination, subordination, or argument relation with the head word. Parataxis is a discourse-like equivalent of coordination, and so usually obeys an iconic ordering. Hence it is normal for the first part of a sentence to be the head and the second part to be the parataxis dependent, regardless of the headedness properties of the language.  But things do get more complicated, such as cases of parentheticals, which appear medially.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="264" height="65" viewBox="0 0 264 65" role="img" aria-label="Let 's face it we 're annoyed">
+<path class="arc" d="M15.5 40V22H232V36"/><path class="head" d="M228.5 34L235.5 34L232 40Z"/>
+<rect class="labelbg" x="98.3" y="15" width="51" height="13"/><text class="label" x="123.8" y="25.5">parataxis</text>
+<text class="word" x="15.5" y="57">Let</text>
+<text class="word" x="47" y="57">'s</text>
+<text class="word" x="82.5" y="57">face</text>
+<text class="word" x="118" y="57">it</text>
+<text class="word" x="149" y="57">we</text>
+<text class="word" x="182" y="57">'re</text>
+<text class="word" x="232" y="57">annoyed</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="430" height="85" viewBox="0 0 430 85" role="img" aria-label="The guy , John said , left early in the morning">
+<path class="arc" d="M238 60V22H178.5V56"/><path class="head" d="M175 54L182 54L178.5 60Z"/><path class="arc" d="M164.5 60V42H91V56"/><path class="head" d="M87.5 54L94.5 54L91 60Z"/><path class="arc" d="M171.5 60V42H206V56"/><path class="head" d="M202.5 54L209.5 54L206 60Z"/>
+<rect class="labelbg" x="182.8" y="15" width="51" height="13"/><text class="label" x="208.3" y="25.5">parataxis</text>
+<rect class="labelbg" x="110.8" y="35" width="34" height="13"/><text class="label" x="127.8" y="45.5">punct</text>
+<rect class="labelbg" x="171.8" y="35" width="34" height="13"/><text class="label" x="188.8" y="45.5">punct</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="57.5" y="77">guy</text>
+<text class="word" x="91" y="77">,</text>
+<text class="word" x="128" y="77">John</text>
+<text class="word" x="171.5" y="77">said</text>
+<text class="word" x="206" y="77">,</text>
+<text class="word" x="238" y="77">left</text>
+<text class="word" x="279" y="77">early</text>
+<text class="word" x="316" y="77">in</text>
+<text class="word" x="348" y="77">the</text>
+<text class="word" x="399" y="77">morning</text>
+</svg></figure>
+<h2 id="an-inventory-of-constructions-to-which-parataxis-has-been-applied">An inventory of constructions to which parataxis has been applied</h2>
+<p><em>The following material is duplicated in the <a href="../overview/specific-syntax.html#paratactic-constructions">syntax overview</a>.</em></p>
+<h3 id="side-by-side-sentences-run-on-sentences">Side-by-side sentences (&quot;run-on sentences&quot;)</h3>
+<p>The parataxis relation is used for a pair of what could have been standalone sentences,
+but which are being treated together as a single sentence. This may happen because sentence
+segmentation of the sentence was done primarily following the presence of sentence-final punctuation,
+and these clauses are joined by punctuation such as a colon or comma, or not delimited by punctuation
+at all. In a spoken corpus, it may happen because what is labeled as a sentence is more
+commonly an utterance turn. Even if the treebanker is doing the sentence division, it may
+happen because there seems to be a clear discourse relation linking two clauses.
+Sometimes there are more than two sentences joined in this way. In this case we make all the later sentences
+dependents of the first one, to maximize similarity to the analysis used for conjunction.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="644" height="85" viewBox="0 0 644 85" role="img" aria-label="Bearded dragons are sight hunters , they need to see the food to move .">
+<path class="arc" d="M244 60V22H366V56"/><path class="head" d="M362.5 54L369.5 54L366 60Z"/><path class="arc" d="M373 60V42H289V56"/><path class="head" d="M285.5 54L292.5 54L289 60Z"/>
+<rect class="labelbg" x="279.5" y="15" width="51" height="13"/><text class="label" x="305" y="25.5">parataxis</text>
+<rect class="labelbg" x="314" y="35" width="34" height="13"/><text class="label" x="331" y="45.5">punct</text>
+<text class="word" x="31.5" y="77">Bearded</text>
+<text class="word" x="98" y="77">dragons</text>
+<text class="word" x="149" y="77">are</text>
+<text class="word" x="190" y="77">sight</text>
+<text class="word" x="244" y="77">hunters</text>
+<text class="word" x="289" y="77">,</text>
+<text class="word" x="324.5" y="77">they</text>
+<text class="word" x="369.5" y="77">need</text>
+<text class="word" x="407.5" y="77">to</text>
+<text class="word" x="441" y="77">see</text>
+<text class="word" x="478" y="77">the</text>
+<text class="word" x="518" y="77">food</text>
+<text class="word" x="554.5" y="77">to</text>
+<text class="word" x="593.5" y="77">move</text>
+<text class="word" x="632" y="77">.</text>
+</svg></figure>
+<p>This relation may happen with units that are smaller than sentences:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="182" height="85" viewBox="0 0 182 85" role="img" aria-label="Divided world the CIA">
+<path class="arc" d="M81.5 60V42H29V56"/><path class="head" d="M25.5 54L32.5 54L29 60Z"/><path class="arc" d="M88.5 60V22H161.5V56"/><path class="head" d="M158 54L165 54L161.5 60Z"/><path class="arc" d="M168.5 60V42H128V56"/><path class="head" d="M124.5 54L131.5 54L128 60Z"/>
+<rect class="labelbg" x="38.8" y="35" width="33" height="13"/><text class="label" x="55.3" y="45.5">amod</text>
+<rect class="labelbg" x="99.5" y="15" width="51" height="13"/><text class="label" x="125" y="25.5">parataxis</text>
+<rect class="labelbg" x="137.3" y="35" width="22" height="13"/><text class="label" x="148.3" y="45.5">det</text>
+<text class="word" x="29" y="77">Divided</text>
+<text class="word" x="85" y="77">world</text>
+<text class="word" x="128" y="77">the</text>
+<text class="word" x="165" y="77">CIA</text>
+</svg></figure>
+<h3 id="paired-clauses-with-non-conjunction-connective-x-so-y-etc">Paired clauses with non-conjunction connective (&quot;X so Y&quot; etc.)</h3>
+<p>The relation is also used for clauses connected by a word like <em>so</em>, <em>then</em>, <em>therefore</em>, or <em>however</em>
+if neither clause is interpreted as modifying the other, and there is no coordinating conjunction:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="667" height="99" viewBox="0 0 667 99" role="img" aria-label="He claimed to be a wizard ; however , he turned out to be a humbug .">
+<path class="arc" d="M63 60V22H418.5V56"/><path class="head" d="M415 54L422 54L418.5 60Z"/><path class="arc" d="M425.5 60V42H301.5V56"/><path class="head" d="M298 54L305 54L301.5 60Z"/>
+<rect class="labelbg" x="215.3" y="15" width="51" height="13"/><text class="label" x="240.8" y="25.5">parataxis</text>
+<rect class="labelbg" x="341" y="35" width="45" height="13"/><text class="label" x="363.5" y="45.5">advmod</text>
+<text class="word" x="14.5" y="77">He</text>
+<text class="word" x="63" y="77">claimed</text>
+<text class="word" x="109.5" y="77">to</text>
+<text class="word" x="140" y="77">be</text>
+<text class="word" x="170" y="77">a</text>
+<text class="word" x="212" y="77">wizard</text>
+<text class="word" x="254" y="77">;</text>
+<text class="word" x="301.5" y="77">however</text><text class="tag" x="301.5" y="91">ADV</text>
+<text class="word" x="349" y="77">,</text>
+<text class="word" x="378.5" y="77">he</text>
+<text class="word" x="422" y="77">turned</text>
+<text class="word" x="468" y="77">out</text>
+<text class="word" x="500.5" y="77">to</text>
+<text class="word" x="531" y="77">be</text>
+<text class="word" x="561" y="77">a</text>
+<text class="word" x="608" y="77">humbug</text>
+<text class="word" x="655" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="405" height="99" viewBox="0 0 405 99" role="img" aria-label="I 'm hungry , so I 'm getting a bagel .">
+<path class="arc" d="M87.5 60V22H268V56"/><path class="head" d="M264.5 54L271.5 54L268 60Z"/><path class="arc" d="M275 60V42H163.5V56"/><path class="head" d="M160 54L167 54L163.5 60Z"/>
+<rect class="labelbg" x="152.3" y="15" width="51" height="13"/><text class="label" x="177.8" y="25.5">parataxis</text>
+<rect class="labelbg" x="196.8" y="35" width="45" height="13"/><text class="label" x="219.3" y="45.5">advmod</text>
+<text class="word" x="12" y="77">I</text>
+<text class="word" x="42" y="77">'m</text>
+<text class="word" x="87.5" y="77">hungry</text>
+<text class="word" x="131" y="77">,</text>
+<text class="word" x="163.5" y="77">so</text><text class="tag" x="163.5" y="91">ADV</text>
+<text class="word" x="196" y="77">I</text>
+<text class="word" x="226" y="77">'m</text>
+<text class="word" x="271.5" y="77">getting</text>
+<text class="word" x="315" y="77">a</text>
+<text class="word" x="354" y="77">bagel</text>
+<text class="word" x="393" y="77">.</text>
+</svg></figure>
+<p>The following, by contrast, are <a href="../dep/advcl.html">advcl</a> modifiers:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="377" height="99" viewBox="0 0 377 99" role="img" aria-label="Eat now so you wo n't be hungry later .">
+<path class="arc" d="M16 60V22H274V56"/><path class="head" d="M270.5 54L277.5 54L274 60Z"/><path class="arc" d="M281 60V42H93.5V56"/><path class="head" d="M90 54L97 54L93.5 60Z"/>
+<rect class="labelbg" x="129" y="15" width="32" height="13"/><text class="label" x="145" y="25.5">advcl</text>
+<rect class="labelbg" x="164.8" y="35" width="45" height="13"/><text class="label" x="187.3" y="45.5">advmod</text>
+<text class="word" x="16" y="77">Eat</text>
+<text class="word" x="54.5" y="77">now</text>
+<text class="word" x="93.5" y="77">so</text><text class="tag" x="93.5" y="91">ADV</text>
+<text class="word" x="131" y="77">you</text>
+<text class="word" x="167" y="77">wo</text>
+<text class="word" x="200" y="77">n't</text>
+<text class="word" x="232" y="77">be</text>
+<text class="word" x="277.5" y="77">hungry</text>
+<text class="word" x="329" y="77">later</text>
+<text class="word" x="365" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="388" height="99" viewBox="0 0 388 99" role="img" aria-label="If you build it , then they will come .">
+<path class="arc" d="M333.5 60V22H113.5V56"/><path class="head" d="M110 54L117 54L113.5 60Z"/><path class="arc" d="M106.5 60V42H23.5V56"/><path class="head" d="M20 54L27 54L23.5 60Z"/><path class="arc" d="M340.5 60V42H211V56"/><path class="head" d="M207.5 54L214.5 54L211 60Z"/>
+<rect class="labelbg" x="207.5" y="15" width="32" height="13"/><text class="label" x="223.5" y="25.5">advcl</text>
+<rect class="labelbg" x="50" y="35" width="30" height="13"/><text class="label" x="65" y="45.5">mark</text>
+<rect class="labelbg" x="253.3" y="35" width="45" height="13"/><text class="label" x="275.8" y="45.5">advmod</text>
+<text class="word" x="23.5" y="77">If</text><text class="tag" x="23.5" y="91">SCONJ</text>
+<text class="word" x="68" y="77">you</text>
+<text class="word" x="110" y="77">build</text>
+<text class="word" x="147" y="77">it</text>
+<text class="word" x="175" y="77">,</text>
+<text class="word" x="211" y="77">then</text><text class="tag" x="211" y="91">ADV</text>
+<text class="word" x="254.5" y="77">they</text>
+<text class="word" x="294" y="77">will</text>
+<text class="word" x="337" y="77">come</text>
+<text class="word" x="376" y="77">.</text>
+</svg></figure>
+<p>Note that <em>if</em>-clauses should almost always be analyzed as subordinate, even when <em>then</em> is present.</p>
+<h3 id="reported-speech">Reported speech</h3>
+<p>When a speech verb interrupts reported speech content, the interruption is treated as a parenthetical parataxis:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="430" height="85" viewBox="0 0 430 85" role="img" aria-label="The guy , John said , left early in the morning">
+<path class="arc" d="M238 60V22H178.5V56"/><path class="head" d="M175 54L182 54L178.5 60Z"/><path class="arc" d="M164.5 60V42H91V56"/><path class="head" d="M87.5 54L94.5 54L91 60Z"/><path class="arc" d="M171.5 60V42H206V56"/><path class="head" d="M202.5 54L209.5 54L206 60Z"/>
+<rect class="labelbg" x="182.8" y="15" width="51" height="13"/><text class="label" x="208.3" y="25.5">parataxis</text>
+<rect class="labelbg" x="110.8" y="35" width="34" height="13"/><text class="label" x="127.8" y="45.5">punct</text>
+<rect class="labelbg" x="171.8" y="35" width="34" height="13"/><text class="label" x="188.8" y="45.5">punct</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="57.5" y="77">guy</text>
+<text class="word" x="91" y="77">,</text>
+<text class="word" x="128" y="77">John</text>
+<text class="word" x="171.5" y="77">said</text>
+<text class="word" x="206" y="77">,</text>
+<text class="word" x="238" y="77">left</text>
+<text class="word" x="279" y="77">early</text>
+<text class="word" x="316" y="77">in</text>
+<text class="word" x="348" y="77">the</text>
+<text class="word" x="399" y="77">morning</text>
+</svg></figure>
+<p>See further discussion of reported speech at <a href="../dep/ccomp.html#reported-speech">ccomp</a>.</p>
+<h3 id="news-article-bylines">News article bylines</h3>
+<p>We have used the parataxis relation to connect the parts of a news article byline.
+There does not seem to be a better relation to use.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="213" height="85" viewBox="0 0 213 85" role="img" aria-label="Washington ( CNN ) :">
+<path class="arc" d="M42 60V22H126V56"/><path class="head" d="M122.5 54L129.5 54L126 60Z"/><path class="arc" d="M133 60V42H100V56"/><path class="head" d="M96.5 54L103.5 54L100 60Z"/><path class="arc" d="M140 60V42H173V56"/><path class="head" d="M169.5 54L176.5 54L173 60Z"/><path class="arc" d="M147 60V22H201V56"/><path class="head" d="M197.5 54L204.5 54L201 60Z"/>
+<rect class="labelbg" x="58.5" y="15" width="51" height="13"/><text class="label" x="84" y="25.5">parataxis</text>
+<rect class="labelbg" x="99.5" y="35" width="34" height="13"/><text class="label" x="116.5" y="45.5">punct</text>
+<rect class="labelbg" x="139.5" y="35" width="34" height="13"/><text class="label" x="156.5" y="45.5">punct</text>
+<rect class="labelbg" x="157" y="15" width="34" height="13"/><text class="label" x="174" y="25.5">punct</text>
+<text class="word" x="42" y="77">Washington</text>
+<text class="word" x="100" y="77">(</text>
+<text class="word" x="136.5" y="77">CNN</text>
+<text class="word" x="173" y="77">)</text>
+<text class="word" x="201" y="77">:</text>
+</svg></figure>
+<h3 id="interjected-clauses">Interjected clauses</h3>
+<p>Single word or phrase interjections are analyzed as <a href="../dep/discourse.html">discourse</a>, but when a whole clause is interjected, we use the relation parataxis.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="443" height="85" viewBox="0 0 443 85" role="img" aria-label="Calafia has great fries ( they are to die for ! )">
+<path class="arc" d="M75 60V22H267V56"/><path class="head" d="M263.5 54L270.5 54L267 60Z"/><path class="arc" d="M274 60V42H199V56"/><path class="head" d="M195.5 54L202.5 54L199 60Z"/><path class="arc" d="M281 60V42H431V56"/><path class="head" d="M427.5 54L434.5 54L431 60Z"/>
+<rect class="labelbg" x="145.5" y="15" width="51" height="13"/><text class="label" x="171" y="25.5">parataxis</text>
+<rect class="labelbg" x="219.5" y="35" width="34" height="13"/><text class="label" x="236.5" y="45.5">punct</text>
+<rect class="labelbg" x="339" y="35" width="34" height="13"/><text class="label" x="356" y="45.5">punct</text>
+<text class="word" x="27" y="77">Calafia</text>
+<text class="word" x="75" y="77">has</text>
+<text class="word" x="118" y="77">great</text>
+<text class="word" x="163.5" y="77">fries</text>
+<text class="word" x="199" y="77">(</text>
+<text class="word" x="234.5" y="77">they</text>
+<text class="word" x="274" y="77">are</text>
+<text class="word" x="306.5" y="77">to</text>
+<text class="word" x="338.5" y="77">die</text>
+<text class="word" x="372.5" y="77">for</text>
+<text class="word" x="403" y="77">!</text>
+<text class="word" x="431" y="77">)</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="677" height="65" viewBox="0 0 677 65" role="img" aria-label="Just to let you all know Matt has confirmed the booking for 3rd Dec is OK .">
+<path class="arc" d="M338 40V22H85V36"/><path class="head" d="M81.5 34L88.5 34L85 40Z"/>
+<rect class="labelbg" x="186" y="15" width="51" height="13"/><text class="label" x="211.5" y="25.5">parataxis</text>
+<text class="word" x="19" y="57">Just</text>
+<text class="word" x="54.5" y="57">to</text>
+<text class="word" x="85" y="57">let</text>
+<text class="word" x="120" y="57">you</text>
+<text class="word" x="154" y="57">all</text>
+<text class="word" x="193" y="57">know</text>
+<text class="word" x="239" y="57">Matt</text>
+<text class="word" x="280" y="57">has</text>
+<text class="word" x="338" y="57">confirmed</text>
+<text class="word" x="395" y="57">the</text>
+<text class="word" x="445.5" y="57">booking</text>
+<text class="word" x="494.5" y="57">for</text>
+<text class="word" x="529.5" y="57">3rd</text>
+<text class="word" x="568" y="57">Dec</text>
+<text class="word" x="602" y="57">is</text>
+<text class="word" x="633.5" y="57">OK</text>
+<text class="word" x="665" y="57">.</text>
+</svg></figure>
+<p>In the second example, we treat the second half as the head of the dependency
+because the first half feels like a whole clause interjection, not like the main clause of the utterance.</p>
+<h3 id="tag-questions">Tag questions</h3>
+<p>We also use the parataxis relation for tag questions such as <em>isn't it?</em> or <em>haven't you?</em>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="235" height="85" viewBox="0 0 235 85" role="img" aria-label="It 's not me , is it ?">
+<path class="arc" d="M107.5 60V22H163.5V56"/><path class="head" d="M160 54L167 54L163.5 60Z"/><path class="arc" d="M170.5 60V42H139V56"/><path class="head" d="M135.5 54L142.5 54L139 60Z"/>
+<rect class="labelbg" x="110" y="15" width="51" height="13"/><text class="label" x="135.5" y="25.5">parataxis</text>
+<rect class="labelbg" x="137.8" y="35" width="34" height="13"/><text class="label" x="154.8" y="45.5">punct</text>
+<text class="word" x="12" y="77">It</text>
+<text class="word" x="40" y="77">'s</text>
+<text class="word" x="72" y="77">not</text>
+<text class="word" x="107.5" y="77">me</text>
+<text class="word" x="139" y="77">,</text>
+<text class="word" x="167" y="77">is</text>
+<text class="word" x="195" y="77">it</text>
+<text class="word" x="223" y="77">?</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:10 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/parataxis.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

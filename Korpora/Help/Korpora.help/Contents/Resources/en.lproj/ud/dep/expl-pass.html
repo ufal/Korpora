@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>expl:pass: reflexive pronoun used in reflexive passive</title>
+<meta name="description" content="For example, in Czech:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>expl:pass</code>: reflexive pronoun used in reflexive passive</h1>
+<p>Reflexive pronouns (see the feature <a href="../feat/Reflex.html">Reflex</a>) are used in various constructions in Slavic, Romance and Germanic languages,
+including so-called <em>reflexive passive,</em> which in UD uses the relation subtype <code>expl:pass</code>.</p>
+<p>For example, in Czech:</p>
+<pre><code class="language-sdparse">To se řekne snadno . \n It is said easily .
+expl:pass(řekne, se)
+expl:pass(said, is)
+nsubj:pass(řekne, To)
+nsubj:pass(said, It)
+advmod(řekne, snadno)
+advmod(said, easily)
+punct(řekne, .-5)
+punct(said, .-11)
+</code></pre>
+<p>In the following Czech example, <em>archeologická výstava</em> “archaeological exhibition” has switched to the nominative,
+it became the subject and thus we are dealing with the reflexive passive and not with an impersonal construction
+(<a href="../dep/expl-impers.html">expl:impers</a>).</p>
+<p>[cs] <em>Rovněž se připravuje archeologická výstava.</em> “An archaeological exhibition is also being prepared.”</p>
+<pre><code class="language-sdparse">Rovněž se připravuje archeologická výstava . \n Also REFL prepares archaeological exhibition .
+punct(připravuje, .-6)
+punct(prepares, .-13)
+expl:pass(připravuje, se)
+expl:pass(prepares, REFL)
+advmod(připravuje, Rovněž)
+advmod(prepares, Also)
+nsubj:pass(připravuje, výstava)
+nsubj:pass(prepares, exhibition)
+amod(výstava, archeologická)
+amod(exhibition, archaeological)
+</code></pre>
+<p>Compare the Czech example with Polish where <em>wystawę archeologiczną</em> “archaeological exhibition” is in the accusative case,
+hence it is still the object and not a subject, hence it is a reflexive impersonal construction and not a reflexive passive.</p>
+<p>[pl] <em>Przygotowuje się również wystawę archeologiczną.</em> “An archaeological exhibition is also being prepared.”</p>
+<pre><code class="language-sdparse">Przygotowuje się również wystawę archeologiczną . \n Prepares REFL also exhibition archaeological .
+punct(Przygotowuje, .-6)
+punct(Prepares, .-13)
+expl:impers(Przygotowuje, się)
+expl:impers(Prepares, REFL)
+advmod(Przygotowuje, również)
+advmod(Prepares, also)
+obj(Przygotowuje, wystawę)
+obj(Prepares, exhibition)
+amod(wystawę, archeologiczną)
+amod(exhibition, archaeological)
+</code></pre>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:45 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/expl-pass.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

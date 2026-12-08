@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>orphan: orphan</title>
+<meta name="description" content="See further discussion of ellipsis.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>orphan</code>: orphan</h1>
+<p>The 'orphan' relation is used in cases of head <a href="http://universaldependencies.org/u/overview/specific-syntax.html#ellipsis">ellipsis</a> where simple promotion would result in an unnatural
+and misleading dependency relation. The typical case is predicate ellipsis where one of the core arguments
+has to be promoted to clausal head.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="276" height="85" viewBox="0 0 276 85" role="img" aria-label="Marie won gold and Peter bronze">
+<path class="arc" d="M61.5 60V42H23V56"/><path class="head" d="M19.5 54L26.5 54L23 60Z"/><path class="arc" d="M68.5 60V42H110.5V56"/><path class="head" d="M107 54L114 54L110.5 60Z"/><path class="arc" d="M75.5 60V22H188.5V56"/><path class="head" d="M185 54L192 54L188.5 60Z"/><path class="arc" d="M195.5 60V42H151.5V56"/><path class="head" d="M148 54L155 54L151.5 60Z"/><path class="arc" d="M202.5 60V42H249V56"/><path class="head" d="M245.5 54L252.5 54L249 60Z"/>
+<rect class="labelbg" x="25.8" y="35" width="33" height="13"/><text class="label" x="42.3" y="45.5">nsubj</text>
+<rect class="labelbg" x="79" y="35" width="21" height="13"/><text class="label" x="89.5" y="45.5">obj</text>
+<rect class="labelbg" x="118.5" y="15" width="27" height="13"/><text class="label" x="132" y="25.5">conj</text>
+<rect class="labelbg" x="164.5" y="35" width="18" height="13"/><text class="label" x="173.5" y="45.5">cc</text>
+<rect class="labelbg" x="205.8" y="35" width="40" height="13"/><text class="label" x="225.8" y="45.5">orphan</text>
+<text class="word" x="23" y="77">Marie</text>
+<text class="word" x="68.5" y="77">won</text>
+<text class="word" x="110.5" y="77">gold</text>
+<text class="word" x="151.5" y="77">and</text>
+<text class="word" x="195.5" y="77">Peter</text>
+<text class="word" x="249" y="77">bronze</text>
+</svg></figure>
+<p>In this example, the subject <em>Peter</em> is promoted to the head position in the second conjunct. Attaching
+the object <em>bronze</em> to the subject is necessary to preserve the integrity of the clause, but using the
+standard relation <a href="../dep/obj.html">obj</a> would be misleading because <em>bronze</em> is not the object of <em>Peter</em>. Therefore,
+the <code>orphan</code> relation is used to indicate that this is a non-standard attachment. By contrast, the coordinating
+conjunction <em>and</em> performs essentially the same function as in the non-elliptical case and therefore retains
+its normal relation <code>cc</code>.</p>
+<p>See further discussion of <a href="http://universaldependencies.org/u/overview/specific-syntax.html#ellipsis">ellipsis</a>.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:09 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/orphan.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Constituency grammar and nested regions</title>
+<meta name="description" content="Pando does not run a constituent parser. It indexes structural regions you supply. When those regions encode phrase-structure (constituency) trees as nested spans over tokens, you can query that…">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+
+<main>
+<h1 id="constituency-grammar-and-nested-regions">Constituency grammar and nested regions</h1>
+<p>Pando does <strong>not</strong> run a constituent parser. It <strong>indexes</strong> structural regions you supply. When those regions encode <strong>phrase-structure (constituency) trees</strong> as <strong>nested spans</strong> over tokens, you can query that structure with the same CQL tools as other region types.</p>
+<p>This page explains that modeling story and how it connects to the <code>nested</code> flag and <strong>innermost</strong> region resolution.</p>
+<h2 id="what-constituency-means-here">What “constituency” means here</h2>
+<p>A <strong>constituent tree</strong> is usually drawn as nested phrases (S → NP VP → …). In Pando, each constituent is a <strong>region</strong>: a half-open span over corpus positions <code>(start, end)</code> with a <strong>label</strong> stored as a region attribute (e.g. category <code>NP</code>, <code>VP</code>, <code>S</code>).</p>
+<p>That matches common exports from:</p>
+<ul>
+<li>bracketed or <strong>Penn Treebank</strong>-style annotations converted to spans</li>
+<li>XML/TEI phrase markup flattened to token ranges</li>
+<li>any pipeline that emits <strong>one region per node</strong> and <strong>nesting</strong> when one constituent lies inside another</li>
+</ul>
+<p>So “using full constituency grammar” in Pando means: <strong>your corpus encodes the full tree as nested <code>node</code> (or similarly named) regions</strong> with consistent labels—not that the engine parses raw text into trees.</p>
+<h2 id="index-and-header-contract">Index and header contract</h2>
+<p>Typical JSONL / <code>corpus.info</code> ingredients:</p>
+<table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structural type for constituents</td>
+<td><code>structural</code> includes <code>node</code></td>
+</tr>
+<tr>
+<td>Node label</td>
+<td><code>region_attrs</code> maps <code>node</code> → <code>type</code> (indexed as <strong><code>node_type</code></strong> in queries: <code>struct_attr</code>)</td>
+</tr>
+<tr>
+<td>Nesting</td>
+<td><code>nested</code> includes <code>node</code> so the engine treats regions of this type as <strong>properly nested</strong></td>
+</tr>
+</tbody>
+</table>
+<p>With <code>nested</code>, lookups at a token position use the <strong>innermost</strong> region that contains that position (see <code>StructuralAttr::find_innermost_region</code> in the indexer). For a token inside several nested <code>node</code> regions, attribute conditions like <code>[node_type=&quot;NP&quot;]</code> consult that <strong>innermost</strong> node unless you use semantics that intentionally scan all covering regions (see <a href="Overlapping-and-Nested-Regions.html">Overlapping and nested regions</a>).</p>
+<p><strong>Nested vs overlapping:</strong> Phrase-structure trees are <strong>nested</strong> (no crossing branches). If two regions of the <strong>same</strong> type <strong>cross</strong> without containment, that is <strong>overlapping</strong> mode and uses different semantics (e.g. <code>hi</code> highlights). Declare <code>nested</code> for constituency-style <code>node</code> regions; reserve <code>overlapping</code> for types that need it.</p>
+<h2 id="query-patterns">Query patterns</h2>
+<p>Normative syntax and the multivalue / region table is in <a href="PANDO-CQL-Reference.html#multivalue-attributes-and-overlapping-regions">the reference</a>. Typical constituency-style patterns:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[node_type=&quot;NP&quot;]</code></td>
+<td>Token lies in some <code>node</code> region whose type is <code>NP</code> (with nested semantics, innermost drives default attribute resolution)</td>
+</tr>
+<tr>
+<td><code>within node_type=&quot;NP&quot;</code></td>
+<td>The whole match span must stay inside a region that satisfies the <code>node</code> type constraint</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>named tokens</strong> and global <code>::</code> filters when you need to relate positions or add extra constraints; see the main CQL doc.</p>
+<h2 id="named-regions-in-hits">Named regions in hits</h2>
+<p>A named region anchor (<code>np:&lt;node cat=&quot;NP&quot;&gt;</code>) binds a region for each hit. pando-server's
+<code>/query</code> reports it per hit in <code>named_regions</code> (<code>struct</code>, <code>region_idx</code>, <code>start</code>, <code>end</code>, and
+<code>id</code> when the structure has an <code>id</code> attribute) and as a hit group with the region's span and
+token ids (<code>{&quot;name&quot;: &quot;np&quot;, &quot;region&quot;: &quot;node&quot;, &quot;start&quot;: …, &quot;end&quot;: …, &quot;region_id&quot;: …, &quot;tok_ids&quot;: […]}</code>); the result's <code>groups</code> list the region names after the query tokens, so a
+UI (flexicorp) highlights the whole constituent under that name, not only the matched token.</p>
+<h2 id="dependencies-vs-constituents">Dependencies vs constituents</h2>
+<p><strong>Dependency</strong> (UD-style) links are a <strong>separate</strong> index: governors, dependents, <code>child</code>/<code>parent</code>, <code>dcoll</code>, etc. See <a href="Dependency-Queries.html">Dependency queries</a>.</p>
+<p>A corpus can carry <strong>both</strong>: UD tokens + <code>deprel</code>/<code>head</code> for syntax-as-graph, and <strong>nested <code>node</code> regions</strong> for phrase-structure. They answer different questions; neither replaces the other.</p>
+<h2 id="example-corpus">Example corpus</h2>
+<p>A corpus with constituency declares <code>nested: [&quot;node&quot;]</code> in its JSONL header and has <code>node</code> regions with <code>attrs.type</code> (e.g. <code>NP</code>, <code>S</code>, <code>VP</code>, <code>CLAUSE</code>); see <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Index-and-Corpus-Layout.md">Index and corpus layout</a> for the header fields and the <code>region</code> records.</p>
+<h2 id="modeling-scope">Modeling scope</h2>
+<ul>
+<li>
+<p><strong><code>nvals(node_type)</code></strong> (see <a href="PANDO-CQL-Reference.html#multivalue-attributes-and-overlapping-regions">the reference</a>) reports the number of distinct pipe-separated <strong>components</strong> across covering <code>node</code> regions at a token when the structure is nested or overlapping. For <strong>geometric</strong> containment (“inside an NP”), <code>within</code> / <code>containing</code> over region spans match how Pando represents constituency.</p>
+</li>
+<li>
+<p><strong>Discontinuous constituents</strong> (one logical node over non-adjacent tokens) are not a single contiguous span in the index; model them with <strong>multiple</strong> regions or another annotation layer that fits your pipeline.</p>
+</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="Overlapping-and-Nested-Regions.html">Overlapping and nested regions</a> — <code>nested</code> vs <code>overlapping</code>, zero-width</li>
+<li><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Index-and-Corpus-Layout.md">Index and corpus layout</a> — <code>*.rgn</code>, <code>*_attr.val</code></li>
+<li><a href="Multivalue-Attributes.html">Multivalue attributes</a> — when labels are <strong>sets</strong> on tokens or regions, not tree nodes</li>
+</ul>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Constituency-and-Nested-Regions.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

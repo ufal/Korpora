@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>NounClass: noun class</title>
+<meta name="description" content="(from https://en.wikipedia.org/wiki/Noun_class)">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>NounClass</code>: noun class</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td rowspan="5" style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Bantu1">Bantu1</a></td>
+  <td><a href="#Bantu2">Bantu2</a></td>
+  <td><a href="#Bantu3">Bantu3</a></td>
+  <td><a href="#Bantu4">Bantu4</a></td>
+  <td><a href="#Bantu5">Bantu5</a></td>
+  <td><a href="#Bantu6">Bantu6</a></td>
+  <td><a href="#Bantu7">Bantu7</a></td>
+  <td><a href="#Bantu8">Bantu8</a></td>
+  <td><a href="#Bantu9">Bantu9</a></td>
+  <td><a href="#Bantu10">Bantu10</a></td>
+</tr>
+<tr>
+  <td><a href="#Bantu11">Bantu11</a></td>
+  <td><a href="#Bantu12">Bantu12</a></td>
+  <td><a href="#Bantu13">Bantu13</a></td>
+  <td><a href="#Bantu14">Bantu14</a></td>
+  <td><a href="#Bantu15">Bantu15</a></td>
+  <td><a href="#Bantu16">Bantu16</a></td>
+  <td><a href="#Bantu17">Bantu17</a></td>
+  <td><a href="#Bantu18">Bantu18</a></td>
+  <td><a href="#Bantu19">Bantu19</a></td>
+  <td><a href="#Bantu20">Bantu20</a></td>
+</tr>
+<tr>
+  <td><a href="#Bantu21">Bantu21</a></td>
+  <td><a href="#Bantu22">Bantu22</a></td>
+  <td><a href="#Bantu23">Bantu23</a></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+</tr>
+<tr>
+  <td><a href="#Wol1">Wol1</a></td>
+  <td><a href="#Wol2">Wol2</a></td>
+  <td><a href="#Wol3">Wol3</a></td>
+  <td><a href="#Wol4">Wol4</a></td>
+  <td><a href="#Wol5">Wol5</a></td>
+  <td><a href="#Wol6">Wol6</a></td>
+  <td><a href="#Wol7">Wol7</a></td>
+  <td><a href="#Wol8">Wol8</a></td>
+  <td><a href="#Wol9">Wol9</a></td>
+  <td><a href="#Wol10">Wol10</a></td>
+</tr>
+<tr>
+  <td><a href="#Wol11">Wol11</a></td>
+  <td><a href="#Wol12">Wol12</a></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+  <td></td>
+</tr>
+</table>
+<p><code>NounClass</code> is similar to <a href="../feat/Gender.html">Gender</a> and <a href="../feat/Animacy.html">Animacy</a> because it is to a large part
+a lexical category of <a href="../pos/NOUN.html">nouns</a> and other parts of speech inflect for it
+to show agreement (<a href="../pos/PRON.html">pronouns</a>, <a href="../pos/ADJ.html">adjectives</a>,
+<a href="../pos/DET.html">determiners</a>, <a href="../pos/NUM.html">numerals</a>, <a href="../pos/VERB.html">verbs</a>).</p>
+<p>The distinction between gender and noun class is not sharp and is partially
+conditioned by the traditional terminology of a given language family. In general,
+the feature is called gender if the number of possible values is relatively low
+(typically 2-4) and the partition correlates with sex of people and animals.
+In language families where the number of categories is high (10-20), the feature
+is usually called noun class. No language family uses both the features.</p>
+<p>In Bantu languages, the noun class also encodes <a href="../feat/Number.html">Number</a>; therefore it is
+a lexical-inflectional feature of nouns. The words should be annotated with
+the <code>Number</code> feature in addition to <code>NounClass</code>, despite the fact that people
+who know Bantu could infer the number from the noun class. The lemma of the
+noun should be its singular form.</p>
+<p>The set of values of this feature is specific for a language family or group.
+Within the group, it is possible to identify classes that have similar meaning
+across languages (although some classes may have merged or disappeared in
+some languages in the group). The value of the <code>NounClass</code> feature consists
+of a short identifier of the language group (e.g., <code>Bantu</code>), and the number
+of the class (there is a standardized class numbering system accepted by
+scholars of the various Bantu languages; similar numbering systems should be
+created for the other families that have noun classes).</p>
+<h2 id="list-of-noun-classes-in-swahili">List of noun classes in Swahili</h2>
+<p>(from <a href="https://en.wikipedia.org/wiki/Noun_class#Bantu_languages">https://en.wikipedia.org/wiki/Noun_class</a>)</p>
+<table class="wikitable">
+<tbody><tr>
+<th>Class number</th>
+<th>Prefix</th>
+<th>Typical meaning</th>
+</tr>
+<tr>
+<td>1</td>
+<td><i>m-, mw-, mu-</i></td>
+<td>singular: persons</td>
+</tr>
+<tr>
+<td>2</td>
+<td><i>wa-, w-</i></td>
+<td>plural: persons (a plural counterpart of class 1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><i>m-, mw-, mu-</i></td>
+<td>singular: plants</td>
+</tr>
+<tr>
+<td>4</td>
+<td><i>mi-, my-</i></td>
+<td>plural: plants (a plural counterpart of class 3)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><i>ji-, j-,</i> Ø-</td>
+<td>singular: fruits</td>
+</tr>
+<tr>
+<td>6</td>
+<td><i>ma-, m-</i></td>
+<td>plural: fruits (a plural counterpart of class 5, 9, 11, seldom 1)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><i>ki-, ch-</i></td>
+<td>singular: things</td>
+</tr>
+<tr>
+<td>8</td>
+<td><i>vi-, vy-</i></td>
+<td>plural: things (a plural counterpart of class 7)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><i>n-, ny-, m-,</i> Ø-</td>
+<td>singular: animals, things</td>
+</tr>
+<tr>
+<td>10</td>
+<td><i>n-, ny-, m-,</i> Ø-</td>
+<td>plural: animals, things (a plural counterpart of class 9 and 11)</td>
+</tr>
+<tr>
+<td>11</td>
+<td><i>u-, w-, uw-</i></td>
+<td>singular: no clear semantics</td>
+</tr>
+<tr>
+<td>15</td>
+<td><i>ku-, kw-</i></td>
+<td>verbal nouns</td>
+</tr>
+<tr>
+<td>16</td>
+<td><i>pa-</i></td>
+<td>locative meanings: close to something</td>
+</tr>
+<tr>
+<td>17</td>
+<td><i>ku-</i></td>
+<td>indefinite locative or directive meaning</td>
+</tr>
+<tr>
+<td>18</td>
+<td><i>mu-, m-</i></td>
+<td>locative meanings: inside something</td>
+</tr>
+</tbody></table>
+<h3 id="bantu1-singular-persons"><a name="Bantu1"><code>Bantu1</code></a>: singular, persons</h3>
+<p>The corresponding plural class is <code>Bantu2</code>.</p>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[sw] <em><b>mtoto</b></em> “child”</li>
+</ul>
+<h3 id="bantu2-plural-persons"><a name="Bantu2"><code>Bantu2</code></a>: plural, persons</h3>
+<p>The corresponding singular class is <code>Bantu1</code>.</p>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[sw] <em><b>watoto</b></em> “children”</li>
+</ul>
+<h3 id="bantu3-singular-plants-thin-objects"><a name="Bantu3"><code>Bantu3</code></a>: singular, plants, thin objects</h3>
+<p>The corresponding plural class is <code>Bantu4</code>.</p>
+<h4 id="examples-2">Examples</h4>
+<ul>
+<li>[sw] <em><b>mti</b></em> “tree”</li>
+</ul>
+<h3 id="bantu4-plural-plants-thin-objects"><a name="Bantu4"><code>Bantu4</code></a>: plural, plants, thin objects</h3>
+<p>The corresponding singular class is <code>Bantu3</code>.</p>
+<h4 id="examples-3">Examples</h4>
+<ul>
+<li>[sw] <em><b>miti</b></em> “trees”</li>
+</ul>
+<h3 id="bantu5-singular-fruits-round-objects-paired-things"><a name="Bantu5"><code>Bantu5</code></a>: singular, fruits, round objects, paired things</h3>
+<p>The corresponding plural class is <code>Bantu6</code>.</p>
+<h4 id="examples-4">Examples</h4>
+<ul>
+<li>[sw] <em><b>jiwe</b></em> “stone”</li>
+</ul>
+<h3 id="bantu6-plural-fruits-round-objects-paired-things"><a name="Bantu6"><code>Bantu6</code></a>: plural, fruits, round objects, paired things</h3>
+<p>The corresponding singular class is <code>Bantu5</code>, also <code>Bantu9</code>, <code>Bantu11</code>, seldomly <code>Bantu1</code>.</p>
+<h4 id="examples-5">Examples</h4>
+<ul>
+<li>[sw] <em><b>mawe</b></em> “stones”</li>
+</ul>
+<h3 id="bantu7-singular-things-diminutives"><a name="Bantu7"><code>Bantu7</code></a>: singular, things, diminutives</h3>
+<p>The corresponding plural class is <code>Bantu8</code>.</p>
+<h4 id="examples-6">Examples</h4>
+<ul>
+<li>[sw] <em><b>kitabu</b></em> “book”</li>
+</ul>
+<h3 id="bantu8-plural-things-diminutives"><a name="Bantu8"><code>Bantu8</code></a>: plural, things, diminutives</h3>
+<p>The corresponding singular class is <code>Bantu7</code>.</p>
+<h4 id="examples-7">Examples</h4>
+<ul>
+<li>[sw] <em><b>vitabu</b></em> “books”</li>
+</ul>
+<h3 id="bantu9-singular-animals-things"><a name="Bantu9"><code>Bantu9</code></a>: singular, animals, things</h3>
+<p>The corresponding plural class is <code>Bantu10</code> or <code>Bantu6</code>.</p>
+<h4 id="examples-8">Examples</h4>
+<ul>
+<li>[sw] <em><b>ndege</b></em> “bird”</li>
+</ul>
+<h3 id="bantu10-plural-animals-things"><a name="Bantu10"><code>Bantu10</code></a>: plural, animals, things</h3>
+<p>The corresponding singular class is <code>Bantu9</code>.</p>
+<h4 id="examples-9">Examples</h4>
+<ul>
+<li>[sw] <em><b>ndege</b></em> “birds” (plural of the noun is identical to singular; however, verbs agree with the <em><b>zi-</b></em> prefix in plural and with <em>i-</em> in singular)</li>
+</ul>
+<h3 id="bantu11-long-thin-objects-natural-phenomena-abstracts"><a name="Bantu11"><code>Bantu11</code></a>: long thin objects, natural phenomena, abstracts</h3>
+<h4 id="examples-10">Examples</h4>
+<ul>
+<li>[sw] <em><b>utoto</b></em> “childhood”</li>
+</ul>
+<h3 id="bantu12-singular-small-things-diminutives"><a name="Bantu12"><code>Bantu12</code></a>: singular, small things, diminutives</h3>
+<p>The corresponding plural class is <code>Bantu13</code> or <code>Bantu14</code>.</p>
+<h4 id="examples-11">Examples</h4>
+<ul>
+<li>[lg] <em>embwa</em> “dog” → <em><b>akabwa</b></em> “puppy”</li>
+</ul>
+<h3 id="bantu13-plural-or-mass-small-amount-of-mass"><a name="Bantu13"><code>Bantu13</code></a>: plural or mass, small amount of mass</h3>
+<h4 id="examples-12">Examples</h4>
+<ul>
+<li>[lg] <em>mazzi</em> “water” → <em><b>otuzzi</b></em> “drop of water”</li>
+</ul>
+<h3 id="bantu14-plural-diminutives"><a name="Bantu14"><code>Bantu14</code></a>: plural, diminutives</h3>
+<p>In Ganda, this is the plural counterpart of <code>Bantu12</code>.</p>
+<h4 id="examples-13">Examples</h4>
+<ul>
+<li>[lg] <em><b>obubwa</b></em> “puppies”</li>
+</ul>
+<h3 id="bantu15-verbal-nouns-infinitives"><a name="Bantu15"><code>Bantu15</code></a>: verbal nouns, infinitives</h3>
+<h4 id="examples-14">Examples</h4>
+<ul>
+<li>[sw] <em>-soma</em> “read” → <em><b>kusoma</b></em> “reading; to read”</li>
+</ul>
+<h3 id="bantu16-definite-location-close-to-something"><a name="Bantu16"><code>Bantu16</code></a>: definite location, close to something</h3>
+<h4 id="examples-15">Examples</h4>
+<ul>
+<li>[sw] <em><b>pahali</b></em> “place”</li>
+</ul>
+<h3 id="bantu17-indefinite-location-direction-movement"><a name="Bantu17"><code>Bantu17</code></a>: indefinite location, direction, movement</h3>
+<h4 id="examples-16">Examples</h4>
+<ul>
+<li>[sw] <em><b>kule</b></em> “there”</li>
+</ul>
+<h3 id="bantu18-definite-location-inside-something"><a name="Bantu18"><code>Bantu18</code></a>: definite location, inside something</h3>
+<h4 id="examples-17">Examples</h4>
+<ul>
+<li>[sw] <em><b>mule</b></em> “in there”</li>
+</ul>
+<h3 id="bantu19-little-bit-of-pejorative-plural"><a name="Bantu19"><code>Bantu19</code></a>: little bit of, pejorative plural</h3>
+<p>Bantu class 19 may signify “a little bit of” or a plural with a pejorative nuance, as in Hunde.</p>
+<h4 id="examples-18">Examples</h4>
+<ul>
+<li>[hke] <em><b>hyùndù</b></em> “a bit of porridge”</li>
+<li>[hke] <em><b>hìkátsì</b></em> “frail females”</li>
+<li>[hke] <em><b>hyábánà</b></em> “thin children”</li>
+</ul>
+<h3 id="bantu20-singular-augmentatives"><a name="Bantu20"><code>Bantu20</code></a>: singular, augmentatives</h3>
+<p>In Ganda, the corresponding plural class is <code>Bantu6</code> or <code>Bantu22</code>.</p>
+<h4 id="examples-19">Examples</h4>
+<ul>
+<li>[lg] <em>musajja</em> “man” → <em><b>ogusajja</b></em> “giant”</li>
+</ul>
+<h3 id="bantu21-singular-augmentatives-derogatives"><a name="Bantu21"><code>Bantu21</code></a>: singular, augmentatives, derogatives</h3>
+<h4 id="examples-20">Examples</h4>
+<ul>
+<li>[ve] <em><b>ḓinga</b></em> “large lump of earth”</li>
+<li>[ve] <em><b>ḓanḓa</b></em> “big clumsy hand”</li>
+</ul>
+<h3 id="bantu22-plural-augmentatives"><a name="Bantu22"><code>Bantu22</code></a>: plural, augmentatives</h3>
+<p>The corresponding singular class is <code>Bantu20</code>.</p>
+<h4 id="examples-21">Examples</h4>
+<ul>
+<li>[lg] <em><b>agasajja</b></em> “giants”</li>
+</ul>
+<h3 id="bantu23-location-with-place-names"><a name="Bantu23"><code>Bantu23</code></a>: location with place names</h3>
+<h4 id="examples-22">Examples</h4>
+<ul>
+<li>[lg] <em><b>elugala</b></em> “at Lugala”</li>
+</ul>
+<h2 id="noun-classes-in-wolof">Noun Classes in Wolof</h2>
+<!-- https://github.com/UniversalDependencies/docs/issues/592 -->
+<p>Wolof is a non-Bantu Niger-Congo language. It has noun classes but their semantics
+cannot be easily mapped on the Bantu classes. The class is morphologically unmarked
+on nouns (although it is an inherent property of the lexeme) but determiners have
+to show agreement with the class.</p>
+<p>The Wolof noun class system lacks semantic coherence. One reason for this is that
+in Wolof noun classification is sometimes based on other factors than semantics,
+including phonology and morphology. And still these are just some tendencies, but in
+most cases there is no clear semantics, phonology or morphology that can explain the
+classification in Wolof.</p>
+<h4 id="examples-23">Examples</h4>
+<p>The following table shows the forms of proximate demonstratives in the first ten noun classes;
+classes 2 and 8 are plural, the rest are singular.</p>
+<table class="wikitable">
+<tr><td><tt>Wol1</tt></td><td><tt>Wol2</tt></td><td><tt>Wol3</tt></td><td><tt>Wol4</tt></td><td><tt>Wol5</tt></td><td><tt>Wol6</tt></td><td><tt>Wol7</tt></td><td><tt>Wol8</tt></td><td><tt>Wol9</tt></td><td><tt>Wol10</tt></td><td>English</td></tr>
+<tr><td><i>ki</i></td><td></td><td><i>gi</i></td><td><i>ji</i></td><td><i>bi</i></td><td><i>mi</i></td><td><i>li</i></td><td></td><td><i>si</i></td><td><i>wi</i></td><td>“this”</td></tr>
+<tr><td></td><td><i>ñi</i></td><td></td><td></td><td></td><td></td><td></td><td><i>yi</i></td><td></td><td></td><td>“these”</td></tr>
+</table>
+<p>Wolof classes 11 and 12, although behaving like noun classes, have meanings that are adverbial rather than nominal:
+class 11 is for location, class 12 for manner.</p>
+<table class="wikitable">
+<tr><td><tt>Wol11</tt></td><td><tt>Wol12</tt></td></tr>
+<tr><td><i>fi</i> “here”</td><td><i>ni</i> “so”</td></tr>
+</table>
+<h3 id="wol1-wolof-noun-class-1k-singular-human"><a name="Wol1"><code>Wol1</code></a>: Wolof noun class 1/k (singular human)</h3>
+<h4 id="examples-24">Examples</h4>
+<ul>
+<li>[wo] <em>nitug Afrig <b>ki</b></em></li>
+</ul>
+<h3 id="wol2-wolof-noun-class-2ñ-plural-human"><a name="Wol2"><code>Wol2</code></a>: Wolof noun class 2/ñ (plural human)</h3>
+<h4 id="examples-25">Examples</h4>
+<ul>
+<li>[wo] <em>jigéen <b>ñi</b></em></li>
+</ul>
+<h3 id="wol3-wolof-noun-class-3g-singular"><a name="Wol3"><code>Wol3</code></a>: Wolof noun class 3/g (singular)</h3>
+<h4 id="examples-26">Examples</h4>
+<ul>
+<li>[wo] <em>dexug Gaambi <b>gi</b></em></li>
+</ul>
+<h3 id="wol4-wolof-noun-class-4j-singular"><a name="Wol4"><code>Wol4</code></a>: Wolof noun class 4/j (singular)</h3>
+<h4 id="examples-27">Examples</h4>
+<ul>
+<li>[wo] <em><b>jenn</b> jamono <b>ji</b></em></li>
+</ul>
+<h3 id="wol5-wolof-noun-class-5b-singular"><a name="Wol5"><code>Wol5</code></a>: Wolof noun class 5/b (singular)</h3>
+<p>For example, “dog” is in the b class.</p>
+<h4 id="examples-28">Examples</h4>
+<ul>
+<li>[wo] <em>xaj <b>bi</b></em> “this dog” (dog class-DEF.PROX)</li>
+<li>[wo] <em>xaj <b>ba</b></em> “that dog” (dog class-DEF.REMT)</li>
+<li>[wo] <em>buur <b>bi</b></em></li>
+</ul>
+<h3 id="wol6-wolof-noun-class-6m-singular"><a name="Wol6"><code>Wol6</code></a>: Wolof noun class 6/m (singular)</h3>
+<p>For example, “sheep” is in the m class.</p>
+<h4 id="examples-29">Examples</h4>
+<ul>
+<li>[wo] <em>xar <b>mi</b></em> “this sheep” (sheep class-DEF.PROX)</li>
+<li>[wo] <em>at <b>mi</b></em></li>
+</ul>
+<h3 id="wol7-wolof-noun-class-7l-singular"><a name="Wol7"><code>Wol7</code></a>: Wolof noun class 7/l (singular)</h3>
+<h4 id="examples-30">Examples</h4>
+<ul>
+<li>[wo] <em>ndongo <b>li</b></em></li>
+</ul>
+<h3 id="wol8-wolof-noun-class-8y-plural-non-human"><a name="Wol8"><code>Wol8</code></a>: Wolof noun class 8/y (plural non-human)</h3>
+<h4 id="examples-31">Examples</h4>
+<ul>
+<li>[wo] <em>nguur <b>yii</b></em></li>
+</ul>
+<h3 id="wol9-wolof-noun-class-9s-singular"><a name="Wol9"><code>Wol9</code></a>: Wolof noun class 9/s (singular)</h3>
+<h4 id="examples-32">Examples</h4>
+<ul>
+<li>[wo] <em>sàmm <b>si</b></em></li>
+</ul>
+<h3 id="wol10-wolof-noun-class-10w-singular"><a name="Wol10"><code>Wol10</code></a>: Wolof noun class 10/w (singular)</h3>
+<h4 id="examples-33">Examples</h4>
+<ul>
+<li>[wo] <em>sama nag <b>wa</b></em></li>
+</ul>
+<h3 id="wol11-wolof-noun-class-11f-location"><a name="Wol11"><code>Wol11</code></a>: Wolof noun class 11/f (location)</h3>
+<h4 id="examples-34">Examples</h4>
+<ul>
+<li>[wo] <em><b>fi</b></em> “here”</li>
+<li>[wo] <em><b>fa</b></em> “there”</li>
+</ul>
+<h3 id="wol12-wolof-noun-class-12n-manner"><a name="Wol12"><code>Wol12</code></a>: Wolof noun class 12/n (manner)</h3>
+<h4 id="examples-35">Examples</h4>
+<ul>
+<li>[wo] <em><b>ni</b></em> “so”</li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:50 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/NounClass.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

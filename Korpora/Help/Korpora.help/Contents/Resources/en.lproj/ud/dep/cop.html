@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>cop: copula</title>
+<meta name="description" content="As a concrete example, in many European languages the equivalent of the English verb to be is the only word that can appear with the cop relation. In Spanish and related languages, both ser and estar…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>cop</code>: copula</h1>
+<p>A <code>cop</code> (copula) is the relation of a function word used to link a subject to a <a href="../overview/simple-syntax.html#nonverbal-clauses">nonverbal predicate</a>, including the expression of identity predication (e.g. sentences like &quot;Kim is the President&quot;).
+It is often a verb but nonverbal (pronominal) copulas are also frequent in the world's languages.
+Verbal copulas are tagged <a href="../pos/AUX.html">AUX</a>, not <code>VERB</code>. Pronominal copulas are tagged <a href="../pos/PRON.html">PRON</a> or <a href="../pos/DET.html">DET</a>.</p>
+<p>The <code>cop</code> relation
+should only be used for pure copulas that add at most TAME categories to the meaning of the predicate,
+which means that most languages have at most one copula, and only when the nonverbal predicate is treated
+as the head of the clause.</p>
+<p>As a concrete example, in many European languages the equivalent of the English verb <em>to be</em> is the only word that can appear with the <code>cop</code> relation. In Spanish and related languages, both <em>ser</em> and <em>estar</em> can be copulas. In Czech and related languages, both <em>být</em> and <em>bývat</em> are copulas (because they are morphological variants of the same lexeme, and the reason they have two lemmas is that aspect-related morphology is treated as derivational in these languages). In contrast, the equivalents of <em>to become</em> are not copulas despite the fact that traditional grammar may label them as such. Existential <em>to be</em> can be copula only if it is the same verb as in equivalence clauses <em>(John is a teacher)</em>. If a language uses two different verbs, then the existential one is not a copula. Some more discussion of the topic is archived <a href="https://universaldependencies.org/v2/copula.html#guidelines-for-udv2">here</a>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="117" height="85" viewBox="0 0 117 85" role="img" aria-label="Bill is honest">
+<path class="arc" d="M86.5 60V22H15.5V56"/><path class="head" d="M12 54L19 54L15.5 60Z"/><path class="arc" d="M93.5 60V42H47V56"/><path class="head" d="M43.5 54L50.5 54L47 60Z"/>
+<rect class="labelbg" x="34.5" y="15" width="33" height="13"/><text class="label" x="51" y="25.5">nsubj</text>
+<rect class="labelbg" x="58.3" y="35" width="24" height="13"/><text class="label" x="70.3" y="45.5">cop</text>
+<text class="word" x="15.5" y="77">Bill</text>
+<text class="word" x="47" y="77">is</text>
+<text class="word" x="90" y="77">honest</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="202" height="125" viewBox="0 0 202 125" role="img" aria-label="Ivan is the best dancer">
+<path class="arc" d="M164.5 100V22H18.5V96"/><path class="head" d="M15 94L22 94L18.5 100Z"/><path class="arc" d="M171.5 100V42H53V96"/><path class="head" d="M49.5 94L56.5 94L53 100Z"/><path class="arc" d="M178.5 100V62H85V96"/><path class="head" d="M81.5 94L88.5 94L85 100Z"/><path class="arc" d="M185.5 100V82H124.5V96"/><path class="head" d="M121 94L128 94L124.5 100Z"/>
+<rect class="labelbg" x="75" y="15" width="33" height="13"/><text class="label" x="91.5" y="25.5">nsubj</text>
+<rect class="labelbg" x="100.3" y="35" width="24" height="13"/><text class="label" x="112.3" y="45.5">cop</text>
+<rect class="labelbg" x="120.8" y="55" width="22" height="13"/><text class="label" x="131.8" y="65.5">det</text>
+<rect class="labelbg" x="138.5" y="75" width="33" height="13"/><text class="label" x="155" y="85.5">amod</text>
+<text class="word" x="18.5" y="117">Ivan</text>
+<text class="word" x="53" y="117">is</text>
+<text class="word" x="85" y="117">the</text>
+<text class="word" x="124.5" y="117">best</text>
+<text class="word" x="175" y="117">dancer</text>
+</svg></figure>
+<p>The copula <em>be</em> is not treated as the head of a clause, but rather the nonverbal predicate, as exemplified above.</p>
+<p>Such an analysis is motivated by the fact that many languages often or always lack an overt copula in such
+constructions, as in the the following Russian and Hebrew examples:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="139" height="99" viewBox="0 0 139 99" role="img" aria-label="Ivan lučšij tancor">
+<path class="arc" d="M110 60V22H18.5V56"/><path class="head" d="M15 54L22 54L18.5 60Z"/><path class="arc" d="M117 60V42H62.5V56"/><path class="head" d="M59 54L66 54L62.5 60Z"/>
+<rect class="labelbg" x="47.8" y="15" width="33" height="13"/><text class="label" x="64.3" y="25.5">nsubj</text>
+<rect class="labelbg" x="73.3" y="35" width="33" height="13"/><text class="label" x="89.8" y="45.5">amod</text>
+<text class="word" x="18.5" y="77">Ivan</text><text class="wordgloss" x="18.5" y="91">Ivan</text>
+<text class="word" x="62.5" y="77">lučšij</text><text class="wordgloss" x="62.5" y="91">best</text>
+<text class="word" x="113.5" y="77">tancor</text><text class="wordgloss" x="113.5" y="91">dancer</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="69" height="84" viewBox="0 0 69 84" role="img" aria-label="ani Kim">
+<path class="arc" d="M51.5 40V22H15V36"/><path class="head" d="M11.5 34L18.5 34L15 40Z"/>
+<rect class="labelbg" x="16.8" y="15" width="33" height="13"/><text class="label" x="33.3" y="25.5">nsubj</text>
+<text class="word" x="15" y="57">ani</text>
+<text class="word" x="51.5" y="57">Kim</text>
+<text class="gloss" x="6" y="78">I am Kim</text>
+</svg></figure>
+<p>In informal English, this may also arise.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="300" height="65" viewBox="0 0 300 65" role="img" aria-label="Email usually free if you have Wifi.">
+<path class="arc" d="M126.5 40V22H22.5V36"/><path class="head" d="M19 34L26 34L22.5 40Z"/>
+<rect class="labelbg" x="58" y="15" width="33" height="13"/><text class="label" x="74.5" y="25.5">nsubj</text>
+<text class="word" x="22.5" y="57">Email</text>
+<text class="word" x="76.5" y="57">usually</text>
+<text class="word" x="126.5" y="57">free</text>
+<text class="word" x="161" y="57">if</text>
+<text class="word" x="194" y="57">you</text>
+<text class="word" x="235.5" y="57">have</text>
+<text class="word" x="280" y="57">Wifi.</text>
+</svg></figure>
+<p>This analysis is adopted also when the predicate is a prepositional phrase, provided that the same copula
+(or absence thereof) is used here, in which case the nominal part of the
+prepositional phrase is the head of the clause.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="145" height="105" viewBox="0 0 145 105" role="img" aria-label="Sue is in shape">
+<path class="arc" d="M113.5 80V22H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M120.5 80V42H52V76"/><path class="head" d="M48.5 74L55.5 74L52 80Z"/><path class="arc" d="M127.5 80V62H80V76"/><path class="head" d="M76.5 74L83.5 74L80 80Z"/>
+<rect class="labelbg" x="49.3" y="15" width="33" height="13"/><text class="label" x="65.8" y="25.5">nsubj</text>
+<rect class="labelbg" x="74.3" y="35" width="24" height="13"/><text class="label" x="86.3" y="45.5">cop</text>
+<rect class="labelbg" x="89.3" y="55" width="29" height="13"/><text class="label" x="103.8" y="65.5">case</text>
+<text class="word" x="18" y="97">Sue</text>
+<text class="word" x="52" y="97">is</text>
+<text class="word" x="80" y="97">in</text>
+<text class="word" x="120.5" y="97">shape</text>
+</svg></figure>
+<!--A parallel can also be drawn to so-called raising-to-object or small clause constructions in English.
+Under the basic analysis proposed for SD, the predicate complement is
+not linked to its subject argument, but in the enhanced representation
+(see below), the linkage is then parallel to the treatment in a zero
+copula language:
+
+~~~ sdparse
+I judge Ivan the best dancer
+nsubj(judge-2, I-1)
+obj(judge-2, Ivan-3)
+xcomp(judge-2, dancer-6)
+det(dancer-6, the-4)
+amod(dancer-6, best-5)
+nsubj(dancer-6, Ivan-3)
+~~~
+-->
+<p>If the copula is accompanied by other verbal auxiliaries for tense, aspect, etc., then they are also given a flat structure, and taken as dependents of the lexical predicate:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="179" height="105" viewBox="0 0 179 105" role="img" aria-label="Sue has been helpful">
+<path class="arc" d="M145 80V22H18V76"/><path class="head" d="M14.5 74L21.5 74L18 80Z"/><path class="arc" d="M159 80V62H99.5V76"/><path class="head" d="M96 74L103 74L99.5 80Z"/><path class="arc" d="M152 80V42H57V76"/><path class="head" d="M53.5 74L60.5 74L57 80Z"/>
+<rect class="labelbg" x="65" y="15" width="33" height="13"/><text class="label" x="81.5" y="25.5">nsubj</text>
+<rect class="labelbg" x="117.3" y="55" width="24" height="13"/><text class="label" x="129.3" y="65.5">cop</text>
+<rect class="labelbg" x="93" y="35" width="23" height="13"/><text class="label" x="104.5" y="45.5">aux</text>
+<text class="word" x="18" y="97">Sue</text>
+<text class="word" x="57" y="97">has</text>
+<text class="word" x="99.5" y="97">been</text>
+<text class="word" x="152" y="97">helpful</text>
+</svg></figure>
+<p>The motivation for this choice is that this structure is parallel to the flat structure which we give to auxiliary verbs accompanying verbs. In particular, in languages such as English, it is often very difficult to decide whether to regard a participle as a verb or an adjective.  Perhaps the following sentence is such a case:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="383" height="105" viewBox="0 0 383 105" role="img" aria-label="The presence of troops will be destabilizing .">
+<path class="arc" d="M303.5 80V22H74.5V76"/><path class="head" d="M71 74L78 74L74.5 80Z"/><path class="arc" d="M317.5 80V62H248V76"/><path class="head" d="M244.5 74L251.5 74L248 80Z"/><path class="arc" d="M310.5 80V42H214V76"/><path class="head" d="M210.5 74L217.5 74L214 80Z"/>
+<rect class="labelbg" x="172.5" y="15" width="33" height="13"/><text class="label" x="189" y="25.5">nsubj</text>
+<rect class="labelbg" x="260.3" y="55" width="45" height="13"/><text class="label" x="282.8" y="65.5">cop/aux</text>
+<rect class="labelbg" x="250.8" y="35" width="23" height="13"/><text class="label" x="262.3" y="45.5">aux</text>
+<text class="word" x="18" y="97">The</text>
+<text class="word" x="74.5" y="97">presence</text>
+<text class="word" x="125.5" y="97">of</text>
+<text class="word" x="168" y="97">troops</text>
+<text class="word" x="214" y="97">will</text>
+<text class="word" x="248" y="97">be</text>
+<text class="word" x="310.5" y="97">destabilizing</text>
+<text class="word" x="371" y="97">.</text>
+</svg></figure>
+<p>While a part of speech (and associated deprel: <code>cop</code> vs. <code>aux</code>) has to be decided in such cases, it would be unfortunate if the choice of part of speech also changed the dependency structure. Note, however, that the exact distribution of the copula construction is subject to language-specific variation.</p>
+<p>Finally, the <code>cop</code> may mark a <a href="../overview/complex-syntax.html#predicate-clauses">predicate clause</a>, i.e., a full clause serving as the predicate within an outer copular clause.
+In such cases, <a href="../dep/nsubj-outer.html">nsubj:outer</a> or <a href="../dep/csubj-outer.html">csubj:outer</a> can be used to distinguish the outer subject:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="480" height="205" viewBox="0 0 480 205" role="img" aria-label="-ROOT- The problem is that this has never been tried .">
+<path class="arc" d="M424 180V42H135V176"/><path class="head" d="M131.5 174L138.5 174L135 180Z"/><path class="arc" d="M427.2 180V62H182V176"/><path class="head" d="M178.5 174L185.5 174L182 180Z"/><path class="arc" d="M430.4 180V82H216V176"/><path class="head" d="M212.5 174L219.5 174L216 180Z"/><path class="arc" d="M433.6 180V102H255.5V176"/><path class="head" d="M252 174L259 174L255.5 180Z"/><path class="arc" d="M436.8 180V122H294V176"/><path class="head" d="M290.5 174L297.5 174L294 180Z"/><path class="arc" d="M440 180V142H338V176"/><path class="head" d="M334.5 174L341.5 174L338 180Z"/><path class="arc" d="M443.2 180V162H386.5V176"/><path class="head" d="M383 174L390 174L386.5 180Z"/><path class="arc" d="M30 180V22H420.8V176"/><path class="head" d="M417.3 174L424.3 174L420.8 180Z"/>
+<rect class="labelbg" x="249" y="35" width="61" height="13"/><text class="label" x="279.5" y="45.5">nsubj:outer</text>
+<rect class="labelbg" x="292.6" y="55" width="24" height="13"/><text class="label" x="304.6" y="65.5">cop</text>
+<rect class="labelbg" x="308.2" y="75" width="30" height="13"/><text class="label" x="323.2" y="85.5">mark</text>
+<rect class="labelbg" x="315.6" y="95" width="58" height="13"/><text class="label" x="344.6" y="105.5">nsubj:pass</text>
+<rect class="labelbg" x="353.9" y="115" width="23" height="13"/><text class="label" x="365.4" y="125.5">aux</text>
+<rect class="labelbg" x="366.5" y="135" width="45" height="13"/><text class="label" x="389" y="145.5">advmod</text>
+<rect class="labelbg" x="390.4" y="155" width="49" height="13"/><text class="label" x="414.9" y="165.5">aux:pass</text>
+<rect class="labelbg" x="212.4" y="15" width="26" height="13"/><text class="label" x="225.4" y="25.5">root</text>
+<text class="word" x="30" y="197">-ROOT-</text>
+<text class="word" x="82" y="197">The</text>
+<text class="word" x="135" y="197">problem</text>
+<text class="word" x="182" y="197">is</text>
+<text class="word" x="216" y="197">that</text>
+<text class="word" x="255.5" y="197">this</text>
+<text class="word" x="294" y="197">has</text>
+<text class="word" x="338" y="197">never</text>
+<text class="word" x="386.5" y="197">been</text>
+<text class="word" x="432" y="197">tried</text>
+<text class="word" x="468" y="197">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="334" height="105" viewBox="0 0 334 105" role="img" aria-label="The important thing is to keep calm .">
+<path class="arc" d="M229.5 80V22H136.5V76"/><path class="head" d="M133 74L140 74L136.5 80Z"/><path class="arc" d="M236.5 80V42H174V76"/><path class="head" d="M170.5 74L177.5 74L174 80Z"/><path class="arc" d="M243.5 80V62H202.5V76"/><path class="head" d="M199 74L206 74L202.5 80Z"/><path class="arc" d="M250.5 80V62H285.5V76"/><path class="head" d="M282 74L289 74L285.5 80Z"/>
+<rect class="labelbg" x="152.5" y="15" width="61" height="13"/><text class="label" x="183" y="25.5">nsubj:outer</text>
+<rect class="labelbg" x="193.3" y="35" width="24" height="13"/><text class="label" x="205.3" y="45.5">cop</text>
+<rect class="labelbg" x="208" y="55" width="30" height="13"/><text class="label" x="223" y="65.5">mark</text>
+<rect class="labelbg" x="249" y="55" width="38" height="13"/><text class="label" x="268" y="65.5">xcomp</text>
+<text class="word" x="18" y="97">The</text>
+<text class="word" x="75.5" y="97">important</text>
+<text class="word" x="136.5" y="97">thing</text>
+<text class="word" x="174" y="97">is</text>
+<text class="word" x="202.5" y="97">to</text>
+<text class="word" x="240" y="97">keep</text>
+<text class="word" x="285.5" y="97">calm</text>
+<text class="word" x="322" y="97">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:35 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/cop.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

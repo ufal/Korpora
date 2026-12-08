@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>discourse: discourse element</title>
+<meta name="description" content="[^1]: Bullets, by contrast, are considered punctuation and attach as punct.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>discourse</code>: discourse element</h1>
+<p>The <code>discourse</code> relation is used for discourse expressions and markers with grammatical properties
+that distinguish them from expressions appearing in typical syntagmatic relations
+(like <a href="../dep/advmod.html">advmod</a>, <a href="../dep/obl.html">obl</a>, <a href="../dep/advcl.html">advcl</a>, <a href="../dep/parataxis.html">parataxis</a>, <a href="../dep/vocative.html">vocative</a>, etc.).
+Most centrally this includes:</p>
+<ul>
+<li><a href="../pos/INTJ.html">interjections</a>: expressive words (<em>oh</em>, <em>Welcome</em>), feedback markers (<em>yes</em>, <em>uh-huh</em>), fillers (<em>um</em>)</li>
+<li><a href="../pos/PART.html">particles</a> that cannot be classified as adverbs, adpositions, etc. in the language.
+Such particles may carry a range of pragmatic meanings, including:
+<ul>
+<li>question particles (Kʼicheʼ <em>la</em>, Mandarin <em>ne</em>)</li>
+<li>vocative particles (Arabic <em>ya</em>, Coptic/Greek <em>ō</em>)</li>
+</ul>
+</li>
+<li>list enumerators (e.g. <em>1.</em>, <em>(a)</em> marking an item in a sequence)</li>
+<li>emojis/emoticons with an extra-syntactic expressive function</li>
+</ul>
+<p>[^1]: Bullets, by contrast, are considered <a href="../pos/PUNCT.html">punctuation</a> and attach as <a href="../dep/punct.html">punct</a>.</p>
+<p>These discourse elements are attached to the head of the most relevant nearby unit, often a clause.</p>
+<p>While many expressions carry pragmatics, <code>discourse</code> is reserved as a syntactic function
+for constructions signaling discourse meaning in grammatically distinctive ways.
+The precise criteria for identifying such constructions must be decided on a language-specific basis,
+bearing in mind that grammaticalization lies on a continuum. In English, for example, we exclude
+from <code>discourse</code> any items from the lexical class of adverbs (<em>actually</em>) and
+prepositional phrases (<em>in other words</em>); these are simply <a href="../dep/advmod.html">advmod</a> and <a href="../dep/obl.html">obl</a>, respectively,
+even when functioning pragmatically as discourse markers.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="388" height="125" viewBox="0 0 388 125" role="img" aria-label="I am 21 , well , will be in November .">
+<path class="arc" d="M70.4 100V62H12V96"/><path class="head" d="M8.5 94L15.5 94L12 100Z"/><path class="arc" d="M74.1 100V82H43.5V96"/><path class="head" d="M40 94L47 94L43.5 100Z"/><path class="arc" d="M77.9 100V42H232.6V96"/><path class="head" d="M229.1 94L236.1 94L232.6 100Z"/><path class="arc" d="M236.9 100V62H146V96"/><path class="head" d="M142.5 94L149.5 94L146 100Z"/><path class="arc" d="M241.1 100V82H205V96"/><path class="head" d="M201.5 94L208.5 94L205 100Z"/><path class="arc" d="M245.4 100V62H319V96"/><path class="head" d="M315.5 94L322.5 94L319 100Z"/><path class="arc" d="M326 100V82H269V96"/><path class="head" d="M265.5 94L272.5 94L269 100Z"/><path class="arc" d="M81.6 100V22H376V96"/><path class="head" d="M372.5 94L379.5 94L376 100Z"/><path class="arc" d="M132 100V82H105V96"/><path class="head" d="M101.5 94L108.5 94L105 100Z"/><path class="arc" d="M139 100V82H173V96"/><path class="head" d="M169.5 94L176.5 94L173 100Z"/>
+<rect class="labelbg" x="24.7" y="55" width="33" height="13"/><text class="label" x="41.2" y="65.5">nsubj</text>
+<rect class="labelbg" x="46.8" y="75" width="24" height="13"/><text class="label" x="58.8" y="85.5">cop</text>
+<rect class="labelbg" x="129.7" y="35" width="51" height="13"/><text class="label" x="155.2" y="45.5">parataxis</text>
+<rect class="labelbg" x="164.9" y="55" width="53" height="13"/><text class="label" x="191.4" y="65.5">discourse</text>
+<rect class="labelbg" x="211.6" y="75" width="23" height="13"/><text class="label" x="223.1" y="85.5">aux</text>
+<rect class="labelbg" x="271.7" y="55" width="21" height="13"/><text class="label" x="282.2" y="65.5">obl</text>
+<rect class="labelbg" x="283" y="75" width="29" height="13"/><text class="label" x="297.5" y="85.5">case</text>
+<rect class="labelbg" x="211.8" y="15" width="34" height="13"/><text class="label" x="228.8" y="25.5">punct</text>
+<rect class="labelbg" x="101.5" y="75" width="34" height="13"/><text class="label" x="118.5" y="85.5">punct</text>
+<rect class="labelbg" x="139" y="75" width="34" height="13"/><text class="label" x="156" y="85.5">punct</text>
+<text class="word" x="12" y="117">I</text>
+<text class="word" x="43.5" y="117">am</text>
+<text class="word" x="76" y="117">21</text>
+<text class="word" x="105" y="117">,</text>
+<text class="word" x="139" y="117">well</text>
+<text class="word" x="173" y="117">,</text>
+<text class="word" x="205" y="117">will</text>
+<text class="word" x="239" y="117">be</text>
+<text class="word" x="269" y="117">in</text>
+<text class="word" x="322.5" y="117">November</text>
+<text class="word" x="376" y="117">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="212" height="65" viewBox="0 0 212 65" role="img" aria-label="Iguazu is in Argentina :)">
+<path class="arc" d="M148.5 40V22H200V36"/><path class="head" d="M196.5 34L203.5 34L200 40Z"/>
+<rect class="labelbg" x="147.8" y="15" width="53" height="13"/><text class="label" x="174.3" y="25.5">discourse</text>
+<text class="word" x="26.5" y="57">Iguazu</text>
+<text class="word" x="69" y="57">is</text>
+<text class="word" x="97" y="57">in</text>
+<text class="word" x="148.5" y="57">Argentina</text>
+<text class="word" x="200" y="57">:)</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="354" height="99" viewBox="0 0 354 99" role="img" aria-label="5 . Cool for 10 minutes and serve .">
+<path class="arc" d="M88 60V22H21.5V56"/><path class="head" d="M18 54L25 54L21.5 60Z"/><path class="arc" d="M14.5 60V42H52V56"/><path class="head" d="M48.5 54L55.5 54L52 60Z"/>
+<rect class="labelbg" x="28.3" y="15" width="53" height="13"/><text class="label" x="54.8" y="25.5">discourse</text>
+<rect class="labelbg" x="16.3" y="35" width="34" height="13"/><text class="label" x="33.3" y="45.5">punct</text>
+<text class="word" x="18" y="77">5</text><text class="tag" x="18" y="91">NUM</text>
+<text class="word" x="52" y="77">.</text>
+<text class="word" x="88" y="77">Cool</text>
+<text class="word" x="126.5" y="77">for</text>
+<text class="word" x="158.5" y="77">10</text>
+<text class="word" x="206.5" y="77">minutes</text>
+<text class="word" x="258.5" y="77">and</text>
+<text class="word" x="303" y="77">serve</text>
+<text class="word" x="342" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="1032" height="105" viewBox="0 0 1032 105" role="img" aria-label="To enter the stadium , you must not have — ( a ) a weapon ; ( b ) any food ; and ( c ) any drink .">
+<path class="arc" d="M537 80V62H442V76"/><path class="head" d="M438.5 74L445.5 74L442 80Z"/><path class="arc" d="M751.5 80V62H646V76"/><path class="head" d="M642.5 74L649.5 74L646 80Z"/><path class="arc" d="M989.5 80V62H879V76"/><path class="head" d="M875.5 74L882.5 74L879 80Z"/><path class="arc" d="M544 80V42H744.5V76"/><path class="head" d="M741 74L748 74L744.5 80Z"/><path class="arc" d="M551 80V22H975.5V76"/><path class="head" d="M972 74L979 74L975.5 80Z"/><path class="arc" d="M982.5 80V42H817.5V76"/><path class="head" d="M814 74L821 74L817.5 80Z"/>
+<rect class="labelbg" x="463" y="55" width="53" height="13"/><text class="label" x="489.5" y="65.5">discourse</text>
+<rect class="labelbg" x="672.3" y="55" width="53" height="13"/><text class="label" x="698.8" y="65.5">discourse</text>
+<rect class="labelbg" x="907.8" y="55" width="53" height="13"/><text class="label" x="934.3" y="65.5">discourse</text>
+<rect class="labelbg" x="630.8" y="35" width="27" height="13"/><text class="label" x="644.3" y="45.5">conj</text>
+<rect class="labelbg" x="749.8" y="15" width="27" height="13"/><text class="label" x="763.3" y="25.5">conj</text>
+<rect class="labelbg" x="891" y="35" width="18" height="13"/><text class="label" x="900" y="45.5">cc</text>
+<text class="word" x="13.5" y="97">To</text>
+<text class="word" x="53" y="97">enter</text>
+<text class="word" x="95" y="97">the</text>
+<text class="word" x="145.5" y="97">stadium</text>
+<text class="word" x="192" y="97">,</text>
+<text class="word" x="225" y="97">you</text>
+<text class="word" x="267.5" y="97">must</text>
+<text class="word" x="309" y="97">not</text>
+<text class="word" x="349.5" y="97">have</text>
+<text class="word" x="386" y="97">—</text>
+<text class="word" x="414" y="97">(</text>
+<text class="word" x="442" y="97">a</text>
+<text class="word" x="470" y="97">)</text>
+<text class="word" x="498" y="97">a</text>
+<text class="word" x="544" y="97">weapon</text>
+<text class="word" x="590" y="97">;</text>
+<text class="word" x="618" y="97">(</text>
+<text class="word" x="646" y="97">b</text>
+<text class="word" x="674" y="97">)</text>
+<text class="word" x="707" y="97">any</text>
+<text class="word" x="748" y="97">food</text>
+<text class="word" x="784" y="97">;</text>
+<text class="word" x="817.5" y="97">and</text>
+<text class="word" x="851" y="97">(</text>
+<text class="word" x="879" y="97">c</text>
+<text class="word" x="907" y="97">)</text>
+<text class="word" x="940" y="97">any</text>
+<text class="word" x="982.5" y="97">drink</text>
+<text class="word" x="1020" y="97">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:41 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/discourse.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

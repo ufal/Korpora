@@ -322,7 +322,7 @@ a feature was there in the Manatee era, it was carried over in 0.4 on the new en
 | Windows and concordances restored after a quit; the document File menu | n/a | done | 0.5.2, 0.6 | 0.6 smoke test (with "Close windows when quitting" off) |
 | Updates (Sparkle 2, `docs/sparkle.md`) | n/a | done | 0.5 | updates 0.5 → 0.5.1, 0.5.1 → 0.5.2, 0.5.3 → 0.6, 0.6 → 0.7 |
 | Sentence trees: arcs under a line, the Arcs \| Tree window, export, the query as a tree (`docs/trees.md`) | done | done | 0.7 | used by the user while it was built (2026-12-03); 0.7 smoke test: the query tree, Show Tree, Arcs, the inspector, PDF export |
-| Help: an Apple Help Book with the Korpora guide and tutorial, pando's query docs, UD's universal guidelines (`docs/help.md`) | n/a | planned | | |
+| Help: an Apple Help Book with the Korpora guide and tutorial, pando's query docs, UD's universal guidelines (`docs/help.md`) | n/a | the book (pando and UD sections), the Help menu; the guide and tutorial to write | | anchors opened in Tips (macOS 27), 2026-12-08 |
 | Signed, notarized releases | n/a | 0.4-0.7 published | 0.7 is the latest (2026-12-03) | VM smoke tests on macOS 15.7.7 as above; the Sparkle update 0.6 → 0.7 |
 
 Tests today (2026-12-03, `scripts/pando-spike.sh test`): `KorporaEngine` 227 (XCTest), app 504 (Swift Testing), all passing.

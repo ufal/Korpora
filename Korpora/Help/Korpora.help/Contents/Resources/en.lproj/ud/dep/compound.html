@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>compound: compound</title>
+<meta name="description" content="The compound relation is used to analyze compounds, that is, combinations of lexemes that morphosyntactically behave as single words. Commonly occurring cases are:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>compound</code>: compound</h1>
+<p>The <code>compound</code> relation is used to analyze compounds, that is, combinations of lexemes that morphosyntactically behave as single words. Commonly occurring cases are:</p>
+<ul>
+<li>Nominal compounds written as separate words, for example English <em><b>apple juice</b></em>.</li>
+<li>Particle verbs where the particle is realized as a separate word (which may alternate with affixed particles), for example Swedish <em><b>byta ut</b></em> ('exchange'; cf. <em><b>utbytt</b></em>, 'exchanged'). The subtype <a href="../dep/compound-prt.html">compound:prt</a> is commonly used in this case.</li>
+<li>Serial verbs, for which the subtype <a href="../dep/compound-svc.html">compound:svc</a> is commonly used, as in this Nupe example <a href="https://doi.org/10.4324/9780429243592">(Tallerman 2014)</a>:</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="165" height="118" viewBox="0 0 165 118" role="img" aria-label="Musa bé lá èbi">
+<path class="arc" d="M61 60V42H22.5V56"/><path class="head" d="M19 54L26 54L22.5 60Z"/><path class="arc" d="M68 60V42H108V56"/><path class="head" d="M104.5 54L111.5 54L108 60Z"/><path class="arc" d="M75 60V22H147V56"/><path class="head" d="M143.5 54L150.5 54L147 60Z"/>
+<rect class="labelbg" x="25.3" y="35" width="33" height="13"/><text class="label" x="41.8" y="45.5">nsubj</text>
+<rect class="labelbg" x="49.5" y="35" width="77" height="13"/><text class="label" x="88" y="45.5">compound:svc</text>
+<rect class="labelbg" x="100.5" y="15" width="21" height="13"/><text class="label" x="111" y="25.5">obj</text>
+<text class="word" x="22.5" y="77">Musa</text><text class="wordgloss" x="22.5" y="91">Musa</text>
+<text class="word" x="68" y="77">bé</text><text class="wordgloss" x="68" y="91">came</text>
+<text class="word" x="108" y="77">lá</text><text class="wordgloss" x="108" y="91">took</text>
+<text class="word" x="147" y="77">èbi</text><text class="wordgloss" x="147" y="91">knife</text>
+<text class="gloss" x="6" y="112">Musa came to take the knife</text>
+</svg></figure>
+<p>Each language that uses <code>compound</code> should develop its own specific criteria based on morphosyntax (rather than lexicalization or semantic idiomaticity), though elsewhere the term “compound” may be used more broadly.</p>
+<p><strong>See also:</strong></p>
+<ul>
+<li><a href="https://universaldependencies.org/workgroups/newdoc/two_nominals.html">Two Nominals working group</a>.</li>
+<li><a href="../dep/expl.html#reflexives">Expletive reflexives</a></li>
+</ul>
+<h2 id="english-examples">English Examples</h2>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="97" height="65" viewBox="0 0 97 65" role="img" aria-label="phone book">
+<path class="arc" d="M75.5 40V22H25V36"/><path class="head" d="M21.5 34L28.5 34L25 40Z"/>
+<rect class="labelbg" x="21.8" y="15" width="57" height="13"/><text class="label" x="50.3" y="25.5">compound</text>
+<text class="word" x="25" y="57">phone</text>
+<text class="word" x="75.5" y="57">book</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="141" height="65" viewBox="0 0 141 65" role="img" aria-label="ice cream flavors">
+<path class="arc" d="M55.5 40V22H15V36"/><path class="head" d="M11.5 34L18.5 34L15 40Z"/><path class="arc" d="M114.5 40V22H62.5V36"/><path class="head" d="M59 34L66 34L62.5 40Z"/>
+<rect class="labelbg" x="6.8" y="15" width="57" height="13"/><text class="label" x="35.3" y="25.5">compound</text>
+<rect class="labelbg" x="60" y="15" width="57" height="13"/><text class="label" x="88.5" y="25.5">compound</text>
+<text class="word" x="15" y="57">ice</text>
+<text class="word" x="59" y="57">cream</text>
+<text class="word" x="114.5" y="57">flavors</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="322" height="65" viewBox="0 0 322 65" role="img" aria-label="Sam took out a 3 million dollar loan">
+<path class="arc" d="M303 40V22H257V36"/><path class="head" d="M253.5 34L260.5 34L257 40Z"/>
+<rect class="labelbg" x="251.5" y="15" width="57" height="13"/><text class="label" x="280" y="25.5">compound</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="62.5" y="57">took</text>
+<text class="word" x="102" y="57">out</text>
+<text class="word" x="134" y="57">a</text>
+<text class="word" x="162" y="57">3</text>
+<text class="word" x="204" y="57">million</text>
+<text class="word" x="257" y="57">dollar</text>
+<text class="word" x="303" y="57">loan</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="300" height="65" viewBox="0 0 300 65" role="img" aria-label="Sam took out a $ 3 million loan">
+<path class="arc" d="M281 40V22H162V36"/><path class="head" d="M158.5 34L165.5 34L162 40Z"/>
+<rect class="labelbg" x="193" y="15" width="57" height="13"/><text class="label" x="221.5" y="25.5">compound</text>
+<text class="word" x="19.5" y="57">Sam</text>
+<text class="word" x="62.5" y="57">took</text>
+<text class="word" x="102" y="57">out</text>
+<text class="word" x="134" y="57">a</text>
+<text class="word" x="162" y="57">$</text>
+<text class="word" x="190" y="57">3</text>
+<text class="word" x="232" y="57">million</text>
+<text class="word" x="281" y="57">loan</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="65" height="65" viewBox="0 0 65 65" role="img" aria-label="put up">
+<path class="arc" d="M16.5 40V22H51V36"/><path class="head" d="M47.5 34L54.5 34L51 40Z"/>
+<rect class="labelbg" x="-3.8" y="15" width="75" height="13"/><text class="label" x="33.8" y="25.5">compound:prt</text>
+<text class="word" x="16.5" y="57">put</text>
+<text class="word" x="51" y="57">up</text>
+</svg></figure>
+<h3 id="not-compound">Not <code>compound</code></h3>
+<p>Just because an expression is lexicalized or idiomatic does not mean <code>compound</code> applies.
+In English, adjective-noun combinations, prepositional phrases, and light verb constructions are better described with other relations:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="72" height="65" viewBox="0 0 72 65" role="img" aria-label="hot dog">
+<path class="arc" d="M54 40V22H16V36"/><path class="head" d="M12.5 34L19.5 34L16 40Z"/>
+<rect class="labelbg" x="18.5" y="15" width="33" height="13"/><text class="label" x="35" y="25.5">amod</text>
+<text class="word" x="16" y="57">hot</text>
+<text class="word" x="54" y="57">dog</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="149" height="85" viewBox="0 0 149 85" role="img" aria-label="the state of play">
+<path class="arc" d="M54 60V42H16V56"/><path class="head" d="M12.5 54L19.5 54L16 60Z"/><path class="arc" d="M61 60V22H127V56"/><path class="head" d="M123.5 54L130.5 54L127 60Z"/><path class="arc" d="M134 60V42H95.5V56"/><path class="head" d="M92 54L99 54L95.5 60Z"/>
+<rect class="labelbg" x="24" y="35" width="22" height="13"/><text class="label" x="35" y="45.5">det</text>
+<rect class="labelbg" x="77" y="15" width="34" height="13"/><text class="label" x="94" y="25.5">nmod</text>
+<rect class="labelbg" x="100.3" y="35" width="29" height="13"/><text class="label" x="114.8" y="45.5">case</text>
+<text class="word" x="16" y="77">the</text>
+<text class="word" x="57.5" y="77">state</text>
+<text class="word" x="95.5" y="77">of</text>
+<text class="word" x="130.5" y="77">play</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="140" height="85" viewBox="0 0 140 85" role="img" aria-label="make a decision">
+<path class="arc" d="M22.5 60V22H105V56"/><path class="head" d="M101.5 54L108.5 54L105 60Z"/><path class="arc" d="M112 60V42H61V56"/><path class="head" d="M57.5 54L64.5 54L61 60Z"/>
+<rect class="labelbg" x="53.3" y="15" width="21" height="13"/><text class="label" x="63.8" y="25.5">obj</text>
+<rect class="labelbg" x="75.5" y="35" width="22" height="13"/><text class="label" x="86.5" y="45.5">det</text>
+<text class="word" x="22.5" y="77">make</text>
+<text class="word" x="61" y="77">a</text>
+<text class="word" x="108.5" y="77">decision</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:29 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/compound.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>root: root</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>root</code>: root</h1>
+<p>The <code>root</code> grammatical relation points to the root of the sentence. A fake node <code>ROOT</code> is used as the governor. The <code>ROOT</code> node is indexed with 0, since the indexing of real words in the sentence starts at 1. (The <code>ROOT</code> node is not represented
+explicitly in CoNLL-U.)</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="247" height="65" viewBox="0 0 247 65" role="img" aria-label="ROOT I love French fries .">
+<path class="arc" d="M99.5 16V36"/><path class="head" d="M96 34L103 34L99.5 40Z"/>
+<rect class="labelbg" x="86.5" y="10" width="26" height="13"/><text class="label" x="99.5" y="20.5">root</text>
+<text class="word" x="24.5" y="57">ROOT</text>
+<text class="word" x="65" y="57">I</text>
+<text class="word" x="99.5" y="57">love</text>
+<text class="word" x="149" y="57">French</text>
+<text class="word" x="199.5" y="57">fries</text>
+<text class="word" x="235" y="57">.</text>
+</svg></figure>
+<p><strong>New from v2:</strong> There should be just one node with the <code>root</code> dependency relation in every tree.
+If the main predicate is not present (due to ellipsis) and there are multiple orphaned dependents,
+one of these is promoted to the head (root) position and the other orphans are attached to it.
+(This rule has in practice been followed since release v1.2 but was not explicitly stated in the
+original v1 guidelines.)</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="313" height="125" viewBox="0 0 313 125" role="img" aria-label="ROOT And Robert the fourth place .">
+<path class="arc" d="M113.5 100V82H71.5V96"/><path class="head" d="M68 94L75 94L71.5 100Z"/><path class="arc" d="M120.5 100V42H255.5V96"/><path class="head" d="M252 94L259 94L255.5 100Z"/><path class="arc" d="M127.5 100V22H301V96"/><path class="head" d="M297.5 94L304.5 94L301 100Z"/><path class="arc" d="M269.5 100V82H211.5V96"/><path class="head" d="M208 94L215 94L211.5 100Z"/><path class="arc" d="M262.5 100V62H167V96"/><path class="head" d="M163.5 94L170.5 94L167 100Z"/><path class="arc" d="M120.5 16V96"/><path class="head" d="M117 94L124 94L120.5 100Z"/>
+<rect class="labelbg" x="83.5" y="75" width="18" height="13"/><text class="label" x="92.5" y="85.5">cc</text>
+<rect class="labelbg" x="168" y="35" width="40" height="13"/><text class="label" x="188" y="45.5">orphan</text>
+<rect class="labelbg" x="197.3" y="15" width="34" height="13"/><text class="label" x="214.3" y="25.5">punct</text>
+<rect class="labelbg" x="224" y="75" width="33" height="13"/><text class="label" x="240.5" y="85.5">amod</text>
+<rect class="labelbg" x="203.8" y="55" width="22" height="13"/><text class="label" x="214.8" y="65.5">det</text>
+<rect class="labelbg" x="107.5" y="10" width="26" height="13"/><text class="label" x="120.5" y="20.5">root</text>
+<text class="word" x="24.5" y="117">ROOT</text>
+<text class="word" x="71.5" y="117">And</text>
+<text class="word" x="120.5" y="117">Robert</text>
+<text class="word" x="167" y="117">the</text>
+<text class="word" x="211.5" y="117">fourth</text>
+<text class="word" x="262.5" y="117">place</text>
+<text class="word" x="301" y="117">.</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:13 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/root.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

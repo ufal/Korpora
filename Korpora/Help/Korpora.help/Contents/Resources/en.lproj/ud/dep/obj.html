@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>obj: object</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>obj</code>: object</h1>
+<p>The object of a verb is the second most core argument of a verb after the subject.
+Typically, it is the noun phrase that denotes the entity acted upon or which undergoes a change of state or motion (the proto-patient).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="190" height="65" viewBox="0 0 190 65" role="img" aria-label="She gave me a raise">
+<path class="arc" d="M60.5 40V22H169V36"/><path class="head" d="M165.5 34L172.5 34L169 40Z"/>
+<rect class="labelbg" x="104.3" y="15" width="21" height="13"/><text class="label" x="114.8" y="25.5">obj</text>
+<text class="word" x="18" y="57">She</text>
+<text class="word" x="60.5" y="57">gave</text>
+<text class="word" x="100.5" y="57">me</text>
+<text class="word" x="132" y="57">a</text>
+<text class="word" x="169" y="57">raise</text>
+</svg></figure>
+<p>In languages distinguishing morphological <a href="../feat/Case.html">cases</a>, the
+object will often be marked by the accusative case. If a verb dictates
+another case (dative, genitive…), the fundamental question is whether
+such cases qualify as core in the given language. Often these cases
+are oblique, regardless of the presence or absence of an adposition.
+Consequently they cannot use the <code>obj</code> relation and must use <a href="../dep/obl.html">obl</a>,
+even if the traditional grammar calls such dependents “objects”.</p>
+<p>If there are two or more objects, one of them should be <code>obj</code> and the
+others should be <a href="../dep/iobj.html">iobj</a>. In such cases it is necessary to decide what
+is the most directly affected object <em>(patient).</em>
+If there is just one object, it should likely be <code>obj</code>
+unless it is morphosyntactically more similar to clear cases
+of <a href="../dep/iobj.html">iobj</a> in the language than it is to prototypical patient arguments.</p>
+<!--In general, if there is just one (core) object, it should be labeled `obj`,
+regardless of the morphological case or semantic role that it bears.-->
+<!--The one exception is when there is a clausal complement.
+Then the clausal complement is regarded as a “clausal object” and an object nominal will be an [iobj]().-->
+<p>There is further discussion of the two kinds of object at <a href="../dep/iobj.html">iobj</a>.
+If possible, language-specific documentation should be available to help identify the primary (or direct) object.</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:01 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/obj.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

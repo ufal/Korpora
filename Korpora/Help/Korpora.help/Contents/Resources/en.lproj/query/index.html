@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Query Language</title>
+<meta name="description" content="The pages below are pando's own documentation, at the version of pando that comes with Korpora.">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a></nav>
+<a name="query-language"></a>
+<main>
+<h1 id="query-language">Query Language</h1>
+<p>Korpora searches with <strong>pando</strong>, and a query is written in pando's query language, <em>pando CQL</em>: the family of CQP and
+Manatee (KonText, Sketch Engine), with dependencies added. A few examples:</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;house&quot;</code></td>
+<td>the word <em>house</em></td>
+</tr>
+<tr>
+<td><code>[lemma=&quot;go&quot;]</code></td>
+<td>every form of <em>go</em></td>
+</tr>
+<tr>
+<td><code>[upos=&quot;ADJ&quot;] [upos=&quot;NOUN&quot;]</code></td>
+<td>an adjective followed by a noun</td>
+</tr>
+<tr>
+<td><code>[lemma=&quot;.*ness&quot;]</code></td>
+<td>lemmas ending in <em>-ness</em> (a quoted value is a regular expression over the whole value)</td>
+</tr>
+<tr>
+<td><code>[upos=&quot;VERB&quot;] &gt; [deprel=&quot;obj&quot;]</code></td>
+<td>a verb and its object, wherever the object is in the sentence</td>
+</tr>
+<tr>
+<td><code>v:[upos=&quot;VERB&quot;] &gt; [deprel=&quot;obj&quot;] ~ [deprel=&quot;nsubj&quot;]</code></td>
+<td>a verb with an object and a subject</td>
+</tr>
+<tr>
+<td><code>[upos=&quot;VERB&quot; &amp; not child [deprel=&quot;obj&quot;]]</code></td>
+<td>verbs without an object</td>
+</tr>
+</tbody>
+</table>
+<h2 id="in-korpora">In Korpora</h2>
+<ul>
+<li><strong>Type the query</strong> in the field at the top of the concordance window. As you type, the field colours the query,
+completes the corpus's attributes and their values, and draws a dependency query as a tree under the field
+(View ▸ Show Query Tree).</li>
+<li><strong>The tokens of a query are its nodes.</strong> Each has its colour in the concordance and the trees. Name a token to refer to
+it (<code>v:[upos=&quot;VERB&quot;]</code>).</li>
+<li><strong>Counting is in the Query menu.</strong> pando's documentation also describes commands written after a <code>;</code> (<code>count by</code>,
+<code>freq by</code>, <code>coll</code>, <code>sort</code>), and its command line options (<code>--json</code>, <code>--limit</code>). In Korpora the commands are
+Query ▸ Frequencies…, Collocations…, Sort… and Operations…, and they count by the query's nodes. The options are
+pando's command line only.</li>
+<li><strong>Other query languages.</strong> A query that starts with <code>CWB</code>, <code>MANATEE</code>, <code>PMLTQ</code> or <code>TIGER</code> (in capitals) is read in that
+language. Korpora searches with it, but it can't colour its nodes or count by them: those need pando CQL.</li>
+</ul>
+<h2 id="pandos-documentation">pando’s documentation</h2>
+<p>The pages below are pando's own documentation, at the version of pando that comes with Korpora.</p>
+<ul class="pages">
+<li><a href="PANDO-CQL.html">Pando Corpus Query Language</a>: A tutorial: tokens, regular expressions, names, dependencies, regions, counting.</li>
+<li><a href="PANDO-CQL-Reference.html">Pando-CQL reference</a>: Everything the query language has, in one reference.</li>
+<li><a href="Dependency-Queries.html">Dependency queries</a>: Heads and dependents: &gt;, &lt;, &gt;&gt;, ~, child and parent restrictions.</li>
+<li><a href="Query-Language-and-CQL.html">Query languages</a>: The dialects: CWB/CQP, Manatee (KonText, Sketch Engine), PML-TQ, TIGER.</li>
+<li><a href="Multivalue-Attributes.html">Multivalue attributes</a>: Attributes with several values, and UD's feats.</li>
+<li><a href="Collocations-and-Keyness.html">Collocations and keyness</a>: Collocations and keyness.</li>
+<li><a href="Overlapping-and-Nested-Regions.html">Overlapping and nested regions</a>: Regions inside regions, and regions that overlap.</li>
+<li><a href="Constituency-and-Nested-Regions.html">Constituency grammar and nested regions</a>: Phrase-structure trees as nested regions.</li>
+<li><a href="Aligned-Corpora-and-Parallel-Queries.html">Aligned corpora and parallel queries</a>: Parallel corpora.</li>
+</ul>
+
+</main>
+</body>
+</html>

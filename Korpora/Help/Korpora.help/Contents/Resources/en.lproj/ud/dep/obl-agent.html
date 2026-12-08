@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>obl:agent: oblique agent in passive construction</title>
+<meta name="description" content="In English, the agent is marked by the preposition by:">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>obl:agent</code>: oblique agent in passive construction</h1>
+<p>The relation <code>obl:agent</code> is used for agents of passive verbs. It is a subtype of <a href="../dep/obl.html">obl</a>, which covers all oblique nominals.
+<code>obl:agent</code> is a <a href="../index.html#dep">semi-mandatory subtype</a>, i.e. it should be used if the language has passives with oblique agents.</p>
+<p>In English, the agent is marked by the preposition <em>by</em>:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="278" height="85" viewBox="0 0 278 85" role="img" aria-label="The cat was chased by the dog">
+<path class="arc" d="M139.5 60V42H55.5V56"/><path class="head" d="M52 54L59 54L55.5 60Z"/><path class="arc" d="M146.5 60V22H256.5V56"/><path class="head" d="M253 54L260 54L256.5 60Z"/><path class="arc" d="M263.5 60V42H188.5V56"/><path class="head" d="M185 54L192 54L188.5 60Z"/>
+<rect class="labelbg" x="68.5" y="35" width="58" height="13"/><text class="label" x="97.5" y="45.5">nsubj:pass</text>
+<rect class="labelbg" x="175.5" y="15" width="52" height="13"/><text class="label" x="201.5" y="25.5">obl:agent</text>
+<rect class="labelbg" x="211.5" y="35" width="29" height="13"/><text class="label" x="226" y="45.5">case</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="55.5" y="77">cat</text>
+<text class="word" x="93" y="77">was</text>
+<text class="word" x="143" y="77">chased</text>
+<text class="word" x="188.5" y="77">by</text>
+<text class="word" x="222" y="77">the</text>
+<text class="word" x="260" y="77">dog</text>
+</svg></figure>
+<p>In Czech, the agent is a nominal in the instrumental <a href="../feat/Case.html">Case</a>:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="312" height="79" viewBox="0 0 312 79" role="img" aria-label="Cena byla udělena děkanem fakulty .">
+<path class="arc" d="M119 40V22H187V36"/><path class="head" d="M183.5 34L190.5 34L187 40Z"/>
+<rect class="labelbg" x="127" y="15" width="52" height="13"/><text class="label" x="153" y="25.5">obl:agent</text>
+<text class="word" x="22" y="57">Cena</text><text class="wordgloss" x="22" y="71">Prize</text>
+<text class="word" x="66.5" y="57">byla</text><text class="wordgloss" x="66.5" y="71">was</text>
+<text class="word" x="119" y="57">udělena</text><text class="wordgloss" x="119" y="71">awarded</text>
+<text class="word" x="187" y="57">děkanem</text><text class="wordgloss" x="187" y="71">by-dean</text>
+<text class="word" x="254.5" y="57">fakulty</text><text class="wordgloss" x="254.5" y="71">of-faculty</text>
+<text class="word" x="300" y="57">.</text><text class="wordgloss" x="300" y="71">.</text>
+</svg></figure>
+<p>Typical agents are animate but it is not a rule.
+Inanimate agents may be sometimes difficult to distinguish from instruments,
+which are also coded by the instrumental case.
+Instruments are attached using the simple relation <a href="../dep/obl.html">obl</a>.
+Consider the following two examples, the first one is active and the second is passive.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="191" height="79" viewBox="0 0 191 79" role="img" aria-label="Praštil psa klackem .">
+<path class="arc" d="M25 40V22H127.5V36"/><path class="head" d="M124 34L131 34L127.5 40Z"/>
+<rect class="labelbg" x="65.8" y="15" width="21" height="13"/><text class="label" x="76.3" y="25.5">obl</text>
+<text class="word" x="25" y="57">Praštil</text><text class="wordgloss" x="25" y="71">He-hit</text>
+<text class="word" x="71" y="57">psa</text><text class="wordgloss" x="71" y="71">dog</text>
+<text class="word" x="127.5" y="57">klackem</text><text class="wordgloss" x="127.5" y="71">with-a-stick</text>
+<text class="word" x="179" y="57">.</text><text class="wordgloss" x="179" y="71">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="235" height="79" viewBox="0 0 235 79" role="img" aria-label="Pes byl praštěn klackem .">
+<path class="arc" d="M103 40V22H171.5V36"/><path class="head" d="M168 34L175 34L171.5 40Z"/>
+<rect class="labelbg" x="126.8" y="15" width="21" height="13"/><text class="label" x="137.3" y="25.5">obl</text>
+<text class="word" x="17.5" y="57">Pes</text><text class="wordgloss" x="17.5" y="71">Dog</text>
+<text class="word" x="54.5" y="57">byl</text><text class="wordgloss" x="54.5" y="71">was</text>
+<text class="word" x="103" y="57">praštěn</text><text class="wordgloss" x="103" y="71">hit</text>
+<text class="word" x="171.5" y="57">klackem</text><text class="wordgloss" x="171.5" y="71">with-a-stick</text>
+<text class="word" x="223" y="57">.</text><text class="wordgloss" x="223" y="71">.</text>
+</svg></figure>
+<p>However, in passive sentences like <em>Byl přejet autem</em> “He was run over by a car,”
+the car could be analyzed as an inanimate agent, but also as an instrument,
+which is supported by the plausibility of the active counterpart,
+<em>Přejeli ho autem</em> “They ran over him with a car.”</p>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:39:04 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/obl-agent.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

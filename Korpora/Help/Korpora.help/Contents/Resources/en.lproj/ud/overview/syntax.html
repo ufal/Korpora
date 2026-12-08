@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Syntax</title>
+<meta name="description" content="In the rest of this document, we discuss the fundamental principles of our dependency annotation, focusing on aspects that are common to both the basic and the enhanced representation. For more…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1 id="syntax-general-principles">Syntax: General Principles</h1>
+<p>Syntactic annotation in the UD scheme consists of typed dependency relations between words. The <em>basic</em> dependency representation forms a tree, where exactly one word is the head of the sentence, dependent on a notional ROOT and all other words are dependent
+on another word in the sentence, as exemplified below (where we explicitly represent the root dependency which will
+otherwise be left implicit).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="372" height="105" viewBox="0 0 372 105" role="img" aria-label="ROOT she wanted to buy and eat an apple">
+<path class="arc" d="M116 80V62H70V76"/><path class="head" d="M66.5 74L73.5 74L70 80Z"/><path class="arc" d="M195.4 80V62H164.5V76"/><path class="head" d="M161 74L168 74L164.5 80Z"/><path class="arc" d="M123 80V42H189.3V76"/><path class="head" d="M185.8 74L192.8 74L189.3 80Z"/><path class="arc" d="M278.5 80V62H237.5V76"/><path class="head" d="M234 74L241 74L237.5 80Z"/><path class="arc" d="M201.6 80V42H271.5V76"/><path class="head" d="M268 74L275 74L271.5 80Z"/><path class="arc" d="M352.5 80V62H308.5V76"/><path class="head" d="M305 74L312 74L308.5 80Z"/><path class="arc" d="M207.7 80V22H345.5V76"/><path class="head" d="M342 74L349 74L345.5 80Z"/><path class="arc" d="M119.5 16V76"/><path class="head" d="M116 74L123 74L119.5 80Z"/>
+<rect class="labelbg" x="76.5" y="55" width="33" height="13"/><text class="label" x="93" y="65.5">nsubj</text>
+<rect class="labelbg" x="165" y="55" width="30" height="13"/><text class="label" x="180" y="65.5">mark</text>
+<rect class="labelbg" x="137.2" y="35" width="38" height="13"/><text class="label" x="156.2" y="45.5">xcomp</text>
+<rect class="labelbg" x="249" y="55" width="18" height="13"/><text class="label" x="258" y="65.5">cc</text>
+<rect class="labelbg" x="223" y="35" width="27" height="13"/><text class="label" x="236.5" y="45.5">conj</text>
+<rect class="labelbg" x="319.5" y="55" width="22" height="13"/><text class="label" x="330.5" y="65.5">det</text>
+<rect class="labelbg" x="266.1" y="15" width="21" height="13"/><text class="label" x="276.6" y="25.5">obj</text>
+<rect class="labelbg" x="106.5" y="10" width="26" height="13"/><text class="label" x="119.5" y="20.5">root</text>
+<text class="word" x="24.5" y="97">ROOT</text>
+<text class="word" x="70" y="97">she</text>
+<text class="word" x="119.5" y="97">wanted</text>
+<text class="word" x="164.5" y="97">to</text>
+<text class="word" x="198.5" y="97">buy</text>
+<text class="word" x="237.5" y="97">and</text>
+<text class="word" x="275" y="97">eat</text>
+<text class="word" x="308.5" y="97">an</text>
+<text class="word" x="349" y="97">apple</text>
+</svg></figure>
+<p>In addition to the basic dependency representation, which is obligatory for all UD treebanks, it is possible to give an <em>enhanced</em> dependency representation, which adds (and in a few cases changes) relations in order to give a more complete
+basis for semantic interpretation. The enhanced representation is in general
+not a tree but a general graph structure, as shown below (enhanced dependencies in blue).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="372" height="124" viewBox="0 0 372 124" role="img" aria-label="ROOT she wanted to buy and eat an apple">
+<path class="arc" d="M119.5 80V62H70V76"/><path class="head" d="M66.5 74L73.5 74L70 80Z"/><path class="arc" d="M24.5 80V42H112.5V76"/><path class="head" d="M109 74L116 74L112.5 80Z"/><path class="arc" d="M195.4 80V62H164.5V76"/><path class="head" d="M161 74L168 74L164.5 80Z"/><path class="arc" d="M126.5 80V42H189.3V76"/><path class="head" d="M185.8 74L192.8 74L189.3 80Z"/><path class="arc" d="M278.5 80V62H237.5V76"/><path class="head" d="M234 74L241 74L237.5 80Z"/><path class="arc" d="M201.6 80V42H271.5V76"/><path class="head" d="M268 74L275 74L271.5 80Z"/><path class="arc" d="M352.5 80V62H308.5V76"/><path class="head" d="M305 74L312 74L308.5 80Z"/><path class="arc" d="M207.7 80V22H345.5V76"/><path class="head" d="M342 74L349 74L345.5 80Z"/><path class="arc" d="M24.5 16V76"/><path class="head" d="M21 74L28 74L24.5 80Z"/>
+<rect class="labelbg" x="78.3" y="55" width="33" height="13"/><text class="label" x="94.8" y="65.5">nsubj</text>
+<rect class="labelbg" x="55.5" y="35" width="26" height="13"/><text class="label" x="68.5" y="45.5">root</text>
+<rect class="labelbg" x="165" y="55" width="30" height="13"/><text class="label" x="180" y="65.5">mark</text>
+<rect class="labelbg" x="138.9" y="35" width="38" height="13"/><text class="label" x="157.9" y="45.5">xcomp</text>
+<rect class="labelbg" x="249" y="55" width="18" height="13"/><text class="label" x="258" y="65.5">cc</text>
+<rect class="labelbg" x="223" y="35" width="27" height="13"/><text class="label" x="236.5" y="45.5">conj</text>
+<rect class="labelbg" x="319.5" y="55" width="22" height="13"/><text class="label" x="330.5" y="65.5">det</text>
+<rect class="labelbg" x="266.1" y="15" width="21" height="13"/><text class="label" x="276.6" y="25.5">obj</text>
+<rect class="labelbg" x="11.5" y="10" width="26" height="13"/><text class="label" x="24.5" y="20.5">root</text>
+<text class="word" x="24.5" y="97">ROOT</text>
+<text class="word" x="70" y="97">she</text>
+<text class="word" x="119.5" y="97">wanted</text>
+<text class="word" x="164.5" y="97">to</text>
+<text class="word" x="198.5" y="97">buy</text>
+<text class="word" x="237.5" y="97">and</text>
+<text class="word" x="275" y="97">eat</text>
+<text class="word" x="308.5" y="97">an</text>
+<text class="word" x="349" y="97">apple</text>
+<text class="gloss" x="6" y="118">visual-style 5 2 nsubj color:blue</text>
+</svg></figure>
+<details class="conllu"><summary>CoNLL-U</summary><pre><code># visual-style 5 2 nsubj color:blue
+# visual-style 7 2 nsubj color:blue
+# visual-style 3 7 xcomp color:blue
+# visual-style 7 4 mark color:blue
+# visual-style 7 9 obj color:blue
+1	ROOT	_	_	_	_	0	root	_	_
+2	she	_	_	_	_	3	nsubj	5:nsubj|7:nsubj	_
+3	wanted	_	_	_	_	1	root	_	_
+4	to	_	_	_	_	5	mark	7:mark	_
+5	buy	_	_	_	_	3	xcomp	_	_
+6	and	_	_	_	_	7	cc	_	_
+7	eat	_	_	_	_	5	conj	3:xcomp	_
+8	an	_	_	_	_	9	det	_	_
+9	apple	_	_	_	_	5	obj	7:obj	_
+
+</code></pre></details>
+<p>In the rest of this document, we discuss the fundamental principles of our dependency annotation, focusing on aspects that are common to both the basic and the enhanced representation. For more information about basic and enhanced dependencies, we refer to the detailed annotation guidelines:</p>
+<ul>
+<li>Basic dependencies
+<ul>
+<li><a href="../overview/simple-syntax.html">Simple clauses</a></li>
+<li><a href="../overview/complex-syntax.html">Complex clauses</a></li>
+<li><a href="../overview/nominal-syntax.html">Nominal phrases</a></li>
+<li><a href="../overview/specific-syntax.html">Other constructions</a></li>
+</ul>
+</li>
+<li><a href="../overview/enhanced-syntax.html">Enhanced dependencies</a></li>
+</ul>
+<p>The goal of the typed dependency relations is a set of broadly observed &quot;universal dependencies&quot; that work across languages. Such dependencies seek to maximize parallelism by allowing the same grammatical relation to be annotated the same way across languages, while making enough crucial distinctions such that different things can be differentiated. Two things should be noted from the outset:</p>
+<ul>
+<li>The goal of parallelism has limits: The standard does not postulate and annotate &quot;empty&quot; things that do not appear in various languages, and it allows the use of language-specific refinements of universal dependencies to represent particular relations of language-particular importance.</li>
+<li>The notion of dependency has limits: Not all grammatical relations can be reduced to binary asymmetric relations between a syntactic head and a subordinate element, and some of our typed &quot;dependency&quot; relations therefore must be understood as convenient encodings of other relations without implications about syntactic headedness.</li>
+</ul>
+<!-- This holds in particular for relations used to analyze multiword expressions, coordination and function words.-->
+<p>We now try to lay down some general principles that should guide the use of universal dependencies to achieve as much parallelism as possible (but not more) across languages. These fall under three headings:</p>
+<ul>
+<li><a href="#the-primacy-of-content-words">The primacy of content words</a></li>
+<li><a href="#the-status-of-function-words">The status of function words</a>, including multiword function words, coordinated function words, modifiers of function words, and promotion of function words</li>
+<li><a href="#the-taxonomy-of-typed-dependencies">The taxonomy of typed dependencies</a>: core vs. oblique, the combination of structure and function, clausal dependents, coordination, lexical relations, multiword expressions and headless structures, and special relations</li>
+</ul>
+<h2 id="the-primacy-of-content-words">The Primacy of Content Words</h2>
+<p>Dependency relations hold primarily between content words, rather than being indirect relations mediated by function words.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="504" height="85" viewBox="0 0 504 85" role="img" aria-label="The cat could have chased all the dogs down the street .">
+<path class="arc" d="M191 60V42H55.5V56"/><path class="head" d="M52 54L59 54L55.5 60Z"/><path class="arc" d="M198 60V42H317.5V56"/><path class="head" d="M314 54L321 54L317.5 60Z"/><path class="arc" d="M205 60V22H452V56"/><path class="head" d="M448.5 54L455.5 54L452 60Z"/>
+<rect class="labelbg" x="106.8" y="35" width="33" height="13"/><text class="label" x="123.3" y="45.5">nsubj</text>
+<rect class="labelbg" x="247.3" y="35" width="21" height="13"/><text class="label" x="257.8" y="45.5">obj</text>
+<rect class="labelbg" x="318" y="15" width="21" height="13"/><text class="label" x="328.5" y="25.5">obl</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="55.5" y="77">cat</text>
+<text class="word" x="98" y="77">could</text>
+<text class="word" x="145.5" y="77">have</text>
+<text class="word" x="198" y="77">chased</text>
+<text class="word" x="243" y="77">all</text>
+<text class="word" x="276" y="77">the</text>
+<text class="word" x="317.5" y="77">dogs</text>
+<text class="word" x="365.5" y="77">down</text>
+<text class="word" x="408" y="77">the</text>
+<text class="word" x="452" y="77">street</text>
+<text class="word" x="492" y="77">.</text>
+</svg></figure>
+<p>Function words attach as direct dependents of the most closely related content word.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="504" height="85" viewBox="0 0 504 85" role="img" aria-label="The cat could have chased all the dogs down the street .">
+<path class="arc" d="M55.5 60V42H18V56"/><path class="head" d="M14.5 54L21.5 54L18 60Z"/><path class="arc" d="M194.5 60V22H98V56"/><path class="head" d="M94.5 54L101.5 54L98 60Z"/><path class="arc" d="M201.5 60V42H145.5V56"/><path class="head" d="M142 54L149 54L145.5 60Z"/><path class="arc" d="M314 60V22H243V56"/><path class="head" d="M239.5 54L246.5 54L243 60Z"/><path class="arc" d="M321 60V42H276V56"/><path class="head" d="M272.5 54L279.5 54L276 60Z"/><path class="arc" d="M448.5 60V22H365.5V56"/><path class="head" d="M362 54L369 54L365.5 60Z"/><path class="arc" d="M455.5 60V42H408V56"/><path class="head" d="M404.5 54L411.5 54L408 60Z"/>
+<rect class="labelbg" x="25.8" y="35" width="22" height="13"/><text class="label" x="36.8" y="45.5">det</text>
+<rect class="labelbg" x="134.8" y="15" width="23" height="13"/><text class="label" x="146.3" y="25.5">aux</text>
+<rect class="labelbg" x="162" y="35" width="23" height="13"/><text class="label" x="173.5" y="45.5">aux</text>
+<rect class="labelbg" x="267.5" y="15" width="22" height="13"/><text class="label" x="278.5" y="25.5">det</text>
+<rect class="labelbg" x="287.5" y="35" width="22" height="13"/><text class="label" x="298.5" y="45.5">det</text>
+<rect class="labelbg" x="392.5" y="15" width="29" height="13"/><text class="label" x="407" y="25.5">case</text>
+<rect class="labelbg" x="420.8" y="35" width="22" height="13"/><text class="label" x="431.8" y="45.5">det</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="55.5" y="77">cat</text>
+<text class="word" x="98" y="77">could</text>
+<text class="word" x="145.5" y="77">have</text>
+<text class="word" x="198" y="77">chased</text>
+<text class="word" x="243" y="77">all</text>
+<text class="word" x="276" y="77">the</text>
+<text class="word" x="317.5" y="77">dogs</text>
+<text class="word" x="365.5" y="77">down</text>
+<text class="word" x="408" y="77">the</text>
+<text class="word" x="452" y="77">street</text>
+<text class="word" x="492" y="77">.</text>
+</svg></figure>
+<p>Punctuation attaches to the head of the clause or phrase to which they belong.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="504" height="65" viewBox="0 0 504 65" role="img" aria-label="The cat could have chased all the dogs down the street .">
+<path class="arc" d="M198 40V22H492V36"/><path class="head" d="M488.5 34L495.5 34L492 40Z"/>
+<rect class="labelbg" x="328" y="15" width="34" height="13"/><text class="label" x="345" y="25.5">punct</text>
+<text class="word" x="18" y="57">The</text>
+<text class="word" x="55.5" y="57">cat</text>
+<text class="word" x="98" y="57">could</text>
+<text class="word" x="145.5" y="57">have</text>
+<text class="word" x="198" y="57">chased</text>
+<text class="word" x="243" y="57">all</text>
+<text class="word" x="276" y="57">the</text>
+<text class="word" x="317.5" y="57">dogs</text>
+<text class="word" x="365.5" y="57">down</text>
+<text class="word" x="408" y="57">the</text>
+<text class="word" x="452" y="57">street</text>
+<text class="word" x="492" y="57">.</text>
+</svg></figure>
+<p>Putting this together gives a complete dependency tree where internal nodes
+are content words and where function words and punctuation appear as leaves.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="504" height="145" viewBox="0 0 504 145" role="img" aria-label="The cat could have chased all the dogs down the street .">
+<path class="arc" d="M180.5 120V62H59V116"/><path class="head" d="M55.5 114L62.5 114L59 120Z"/><path class="arc" d="M201.5 120V62H310.5V116"/><path class="head" d="M307 114L314 114L310.5 120Z"/><path class="arc" d="M208.5 120V42H445V116"/><path class="head" d="M441.5 114L448.5 114L445 120Z"/><path class="arc" d="M52 120V102H18V116"/><path class="head" d="M14.5 114L21.5 114L18 120Z"/><path class="arc" d="M187.5 120V82H98V116"/><path class="head" d="M94.5 114L101.5 114L98 120Z"/><path class="arc" d="M194.5 120V102H145.5V116"/><path class="head" d="M142 114L149 114L145.5 120Z"/><path class="arc" d="M317.5 120V82H243V116"/><path class="head" d="M239.5 114L246.5 114L243 120Z"/><path class="arc" d="M324.5 120V102H276V116"/><path class="head" d="M272.5 114L279.5 114L276 120Z"/><path class="arc" d="M452 120V82H365.5V116"/><path class="head" d="M362 114L369 114L365.5 120Z"/><path class="arc" d="M459 120V102H408V116"/><path class="head" d="M404.5 114L411.5 114L408 120Z"/><path class="arc" d="M215.5 120V22H492V116"/><path class="head" d="M488.5 114L495.5 114L492 120Z"/>
+<rect class="labelbg" x="103.3" y="55" width="33" height="13"/><text class="label" x="119.8" y="65.5">nsubj</text>
+<rect class="labelbg" x="245.5" y="55" width="21" height="13"/><text class="label" x="256" y="65.5">obj</text>
+<rect class="labelbg" x="316.3" y="35" width="21" height="13"/><text class="label" x="326.8" y="45.5">obl</text>
+<rect class="labelbg" x="24" y="95" width="22" height="13"/><text class="label" x="35" y="105.5">det</text>
+<rect class="labelbg" x="131.3" y="75" width="23" height="13"/><text class="label" x="142.8" y="85.5">aux</text>
+<rect class="labelbg" x="158.5" y="95" width="23" height="13"/><text class="label" x="170" y="105.5">aux</text>
+<rect class="labelbg" x="269.3" y="75" width="22" height="13"/><text class="label" x="280.3" y="85.5">det</text>
+<rect class="labelbg" x="289.3" y="95" width="22" height="13"/><text class="label" x="300.3" y="105.5">det</text>
+<rect class="labelbg" x="394.3" y="75" width="29" height="13"/><text class="label" x="408.8" y="85.5">case</text>
+<rect class="labelbg" x="422.5" y="95" width="22" height="13"/><text class="label" x="433.5" y="105.5">det</text>
+<rect class="labelbg" x="336.8" y="15" width="34" height="13"/><text class="label" x="353.8" y="25.5">punct</text>
+<text class="word" x="18" y="137">The</text>
+<text class="word" x="55.5" y="137">cat</text>
+<text class="word" x="98" y="137">could</text>
+<text class="word" x="145.5" y="137">have</text>
+<text class="word" x="198" y="137">chased</text>
+<text class="word" x="243" y="137">all</text>
+<text class="word" x="276" y="137">the</text>
+<text class="word" x="317.5" y="137">dogs</text>
+<text class="word" x="365.5" y="137">down</text>
+<text class="word" x="408" y="137">the</text>
+<text class="word" x="452" y="137">street</text>
+<text class="word" x="492" y="137">.</text>
+</svg></figure>
+<p>Preferring content words as heads maximizes parallelism between languages because content words vary less than function words between languages. In particular, one commonly finds the same grammatical relation being expressed by morphology in some languages or constructions and by function words in other languages or constructions, while some languages may not mark the information at all (such as not marking tense or definiteness).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="137" height="85" viewBox="0 0 137 85" role="img" aria-label="On a dormi ...">
+<path class="arc" d="M82 60V22H15V56"/><path class="head" d="M11.5 54L18.5 54L15 60Z"/><path class="arc" d="M89 60V42H46V56"/><path class="head" d="M42.5 54L49.5 54L46 60Z"/>
+<rect class="labelbg" x="32" y="15" width="33" height="13"/><text class="label" x="48.5" y="25.5">nsubj</text>
+<rect class="labelbg" x="56" y="35" width="23" height="13"/><text class="label" x="67.5" y="45.5">aux</text>
+<text class="word" x="15" y="77">On</text>
+<text class="word" x="46" y="77">a</text>
+<text class="word" x="85.5" y="77">dormi</text>
+<text class="word" x="125" y="77">...</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="106" height="65" viewBox="0 0 106 65" role="img" aria-label="We slept ...">
+<path class="arc" d="M57 40V22H16V36"/><path class="head" d="M12.5 34L19.5 34L16 40Z"/>
+<rect class="labelbg" x="20" y="15" width="33" height="13"/><text class="label" x="36.5" y="25.5">nsubj</text>
+<text class="word" x="16" y="57">We</text>
+<text class="word" x="57" y="57">slept</text>
+<text class="word" x="94" y="57">...</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="202" height="125" viewBox="0 0 202 125" role="img" aria-label="Ivan is the best dancer">
+<path class="arc" d="M164.5 100V22H18.5V96"/><path class="head" d="M15 94L22 94L18.5 100Z"/><path class="arc" d="M171.5 100V42H53V96"/><path class="head" d="M49.5 94L56.5 94L53 100Z"/><path class="arc" d="M178.5 100V62H85V96"/><path class="head" d="M81.5 94L88.5 94L85 100Z"/><path class="arc" d="M185.5 100V82H124.5V96"/><path class="head" d="M121 94L128 94L124.5 100Z"/>
+<rect class="labelbg" x="75" y="15" width="33" height="13"/><text class="label" x="91.5" y="25.5">nsubj</text>
+<rect class="labelbg" x="100.3" y="35" width="24" height="13"/><text class="label" x="112.3" y="45.5">cop</text>
+<rect class="labelbg" x="120.8" y="55" width="22" height="13"/><text class="label" x="131.8" y="65.5">det</text>
+<rect class="labelbg" x="138.5" y="75" width="33" height="13"/><text class="label" x="155" y="85.5">amod</text>
+<text class="word" x="18.5" y="117">Ivan</text>
+<text class="word" x="53" y="117">is</text>
+<text class="word" x="85" y="117">the</text>
+<text class="word" x="124.5" y="117">best</text>
+<text class="word" x="175" y="117">dancer</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="139" height="85" viewBox="0 0 139 85" role="img" aria-label="Ivan lučšij tancor">
+<path class="arc" d="M110 60V22H18.5V56"/><path class="head" d="M15 54L22 54L18.5 60Z"/><path class="arc" d="M117 60V42H62.5V56"/><path class="head" d="M59 54L66 54L62.5 60Z"/>
+<rect class="labelbg" x="47.8" y="15" width="33" height="13"/><text class="label" x="64.3" y="25.5">nsubj</text>
+<rect class="labelbg" x="73.3" y="35" width="33" height="13"/><text class="label" x="89.8" y="45.5">amod</text>
+<text class="word" x="18.5" y="77">Ivan</text>
+<text class="word" x="62.5" y="77">lučšij</text>
+<text class="word" x="113.5" y="77">tancor</text>
+</svg></figure>
+<h2 id="the-status-of-function-words">The Status of Function Words</h2>
+<p>The primacy of content words implies that function words normally do not have dependents of their own.
+In particular, it means that multiple function words related to the same content word always appear as
+siblings, never in a nested structure, regardless of their interpretation.
+A typical case is that of auxiliary verbs, which never depend on each other.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="269" height="119" viewBox="0 0 269 119" role="img" aria-label="She could have been injured .">
+<path class="arc" d="M207 80V22H68V76"/><path class="head" d="M64.5 74L71.5 74L68 80Z"/><path class="arc" d="M214 80V42H115.5V76"/><path class="head" d="M112 74L119 74L115.5 80Z"/><path class="arc" d="M221 80V62H161.5V76"/><path class="head" d="M158 74L165 74L161.5 80Z"/>
+<rect class="labelbg" x="126" y="15" width="23" height="13"/><text class="label" x="137.5" y="25.5">aux</text>
+<rect class="labelbg" x="153.3" y="35" width="23" height="13"/><text class="label" x="164.8" y="45.5">aux</text>
+<rect class="labelbg" x="166.8" y="55" width="49" height="13"/><text class="label" x="191.3" y="65.5">aux:pass</text>
+<text class="word" x="20.5" y="97">She</text><text class="tag" x="20.5" y="111">PRON</text>
+<text class="word" x="68" y="97">could</text><text class="tag" x="68" y="111">AUX</text>
+<text class="word" x="115.5" y="97">have</text><text class="tag" x="115.5" y="111">AUX</text>
+<text class="word" x="161.5" y="97">been</text><text class="tag" x="161.5" y="111">AUX</text>
+<text class="word" x="214" y="97">injured</text><text class="tag" x="214" y="111">VERB</text>
+<text class="word" x="257" y="97">.</text>
+</svg></figure>
+<p>Note that copula verbs are also counted as auxiliaries in this respect. In copula constructions, auxiliaries
+will therefore often be attached to predicates that are not verbs.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="252" height="119" viewBox="0 0 252 119" role="img" aria-label="She could have been sick .">
+<path class="arc" d="M198.5 80V22H68V76"/><path class="head" d="M64.5 74L71.5 74L68 80Z"/><path class="arc" d="M205.5 80V42H115.5V76"/><path class="head" d="M112 74L119 74L115.5 80Z"/><path class="arc" d="M212.5 80V62H161.5V76"/><path class="head" d="M158 74L165 74L161.5 80Z"/>
+<rect class="labelbg" x="121.8" y="15" width="23" height="13"/><text class="label" x="133.3" y="25.5">aux</text>
+<rect class="labelbg" x="149" y="35" width="23" height="13"/><text class="label" x="160.5" y="45.5">aux</text>
+<rect class="labelbg" x="175" y="55" width="24" height="13"/><text class="label" x="187" y="65.5">cop</text>
+<text class="word" x="20.5" y="97">She</text><text class="tag" x="20.5" y="111">PRON</text>
+<text class="word" x="68" y="97">could</text><text class="tag" x="68" y="111">AUX</text>
+<text class="word" x="115.5" y="97">have</text><text class="tag" x="115.5" y="111">AUX</text>
+<text class="word" x="161.5" y="97">been</text><text class="tag" x="161.5" y="111">AUX</text>
+<text class="word" x="205.5" y="97">sick</text><text class="tag" x="205.5" y="111">ADJ</text>
+<text class="word" x="240" y="97">.</text>
+</svg></figure>
+<p>Similarly, multiple determiners are always attached to the head noun.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="211" height="119" viewBox="0 0 211 119" role="img" aria-label="All these three books .">
+<path class="arc" d="M151.5 80V22H16V76"/><path class="head" d="M12.5 74L19.5 74L16 80Z"/><path class="arc" d="M158.5 80V42H59V76"/><path class="head" d="M55.5 74L62.5 74L59 80Z"/><path class="arc" d="M165.5 80V62H108V76"/><path class="head" d="M104.5 74L111.5 74L108 80Z"/>
+<rect class="labelbg" x="72.8" y="15" width="22" height="13"/><text class="label" x="83.8" y="25.5">det</text>
+<rect class="labelbg" x="97.8" y="35" width="22" height="13"/><text class="label" x="108.8" y="45.5">det</text>
+<rect class="labelbg" x="112.8" y="55" width="48" height="13"/><text class="label" x="136.8" y="65.5">nummod</text>
+<text class="word" x="16" y="97">All</text><text class="tag" x="16" y="111">DET</text>
+<text class="word" x="59" y="97">these</text><text class="tag" x="59" y="111">DET</text>
+<text class="word" x="108" y="97">three</text><text class="tag" x="108" y="111">NUM</text>
+<text class="word" x="158.5" y="97">books</text><text class="tag" x="158.5" y="111">NOUN</text>
+<text class="word" x="199" y="97">.</text>
+</svg></figure>
+<p>An exception from the rule that function words are not chained is the <a href="../dep/clf.html">demonstrative+classifier construction</a>, occurring e.g. in Chinese. Here the classifier forms a constituent with the demonstrative (which is a <a href="../dep/det.html">det</a>) and is attached as a child of the demonstrative.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="177" height="132" viewBox="0 0 177 132" role="img" aria-label="乘坐 這 輛 巴士">
+<path class="arc" d="M30.5 80V22H154.5V76"/><path class="head" d="M151 74L158 74L154.5 80Z"/><path class="arc" d="M161.5 80V42H83.5V76"/><path class="head" d="M80 74L87 74L83.5 80Z"/><path class="arc" d="M76.5 80V62H117V76"/><path class="head" d="M113.5 74L120.5 74L117 80Z"/>
+<rect class="labelbg" x="82" y="15" width="21" height="13"/><text class="label" x="92.5" y="25.5">obj</text>
+<rect class="labelbg" x="111.5" y="35" width="22" height="13"/><text class="label" x="122.5" y="45.5">det</text>
+<rect class="labelbg" x="87.3" y="55" width="19" height="13"/><text class="label" x="96.8" y="65.5">clf</text>
+<text class="word" x="30.5" y="97">乘坐</text><text class="wordgloss" x="30.5" y="111">Chéngzuò</text><text class="wordgloss" x="30.5" y="124">Take</text>
+<text class="word" x="80" y="97">這</text><text class="wordgloss" x="80" y="111">zhè</text><text class="wordgloss" x="80" y="124">this</text>
+<text class="word" x="117" y="97">輛</text><text class="wordgloss" x="117" y="111">liàng</text><text class="wordgloss" x="117" y="124">CLF</text>
+<text class="word" x="158" y="97">巴士</text><text class="wordgloss" x="158" y="111">bāshì</text><text class="wordgloss" x="158" y="124">bus</text>
+</svg></figure>
+<p>We are aware that the choice to treat function words formally as dependents of content words is at odds with many versions of dependency grammar, which prefer the opposite relation for many syntactic constructions.
+We prefer to view the relations between content words and function words, not as dependency relations in the narrow
+sense, but as operations that modify the grammatical category of the content word so that it can participate in
+different dependency relations with other content words. We refer to these relations as <em>functional relations</em> or
+<em>function word relations</em> when we want to emphasize that they are different from dependency relations between content words.
+This view makes function words functionally (but not structurally) similar to morphological operations and is compatible with Tesnière's notion of the nucleus as the locus of syntactic dependencies.</p>
+<p>Nevertheless, there are four important exceptions to the rule that function words do not take dependents:</p>
+<ol>
+<li>Multiword function words</li>
+<li>Coordinated function words</li>
+<li>Function word modifiers</li>
+<li>Promotion by head elision</li>
+</ol>
+<h3 id="multiword-function-words">Multiword Function Words</h3>
+<p>The word forms that make up a fixed multiword expression are connected using the special dependency relation <a href="https://universaldependencies.org/u/overview/">u-dep/fixed</a>.
+By convention, the first word is always taken as the head, so when the multiword expression is a functional element, the initial word form will then superficially look like a function word with dependents. The <a href="../feat/ExtPos.html">ExtPos</a> feature on the first word specifies the holistic UPOS category of the expression.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="243" height="79" viewBox="0 0 243 79" role="img" aria-label="They saw each other">
+<path class="arc" d="M143.5 40V22H220.5V36"/><path class="head" d="M217 34L224 34L220.5 40Z"/><path class="arc" d="M64 40V22H136.5V36"/><path class="head" d="M133 34L140 34L136.5 40Z"/>
+<rect class="labelbg" x="167" y="15" width="30" height="13"/><text class="label" x="182" y="25.5">fixed</text>
+<rect class="labelbg" x="89.8" y="15" width="21" height="13"/><text class="label" x="100.3" y="25.5">obj</text>
+<text class="word" x="21" y="57">They</text>
+<text class="word" x="64" y="57">saw</text>
+<text class="word" x="140" y="57">each</text><text class="tag" x="140" y="71">DET[ExtPos=PRON]</text>
+<text class="word" x="220.5" y="57">other</text><text class="tag" x="220.5" y="71">ADJ</text>
+</svg></figure>
+<p>Deciding whether an expression in a language should be treated as a fixed multiword expression is something that has to be decided for each language, and in some cases this will require somewhat arbitrary conventions, because it involves choosing a cut point along a path of grammaticalization. Nevertheless, most languages have some very common multiword expressions that effectively behave like other function words as linkers, marks, or case particles, and it would be highly undesirable not to recognize them as a multi-word function word. Examples <a href="https://universaldependencies.org/en/dep/fixed.html">in English</a> include <em><b>as well as</b></em> (as a coordinating connective, like <em>and</em>), <em><b>so that</b></em> (a complex subordinating connective), and <em><b>each other</b></em> (as a reciprocal pronoun). Fixed multiword expressions are contrasted with other headless and/or idiomatic expressions <a href="#multiword-expressions-and-headless-structures">below</a>.</p>
+<h3 id="coordinated-function-words">Coordinated Function Words</h3>
+<p>Head coordination is a syntactic process that can apply to almost any word category, including
+function words like conjunctions and prepositions. In such cases, the standard analysis of coordination is used and function words have dependents.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="274" height="105" viewBox="0 0 274 105" role="img" aria-label="She drove to and from work .">
+<path class="arc" d="M225 80V22H107V76"/><path class="head" d="M103.5 74L110.5 74L107 80Z"/><path class="arc" d="M100 80V42H176V76"/><path class="head" d="M172.5 74L179.5 74L176 80Z"/><path class="arc" d="M183 80V62H137.5V76"/><path class="head" d="M134 74L141 74L137.5 80Z"/>
+<rect class="labelbg" x="151.5" y="15" width="29" height="13"/><text class="label" x="166" y="25.5">case</text>
+<rect class="labelbg" x="124.5" y="35" width="27" height="13"/><text class="label" x="138" y="45.5">conj</text>
+<rect class="labelbg" x="151.3" y="55" width="18" height="13"/><text class="label" x="160.3" y="65.5">cc</text>
+<text class="word" x="18" y="97">She</text>
+<text class="word" x="63.5" y="97">drove</text>
+<text class="word" x="103.5" y="97">to</text>
+<text class="word" x="137.5" y="97">and</text>
+<text class="word" x="179.5" y="97">from</text>
+<text class="word" x="225" y="97">work</text>
+<text class="word" x="262" y="97">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="372" height="105" viewBox="0 0 372 105" role="img" aria-label="I will do that if and when it happens .">
+<path class="arc" d="M312 80V22H151.5V76"/><path class="head" d="M148 74L155 74L151.5 80Z"/><path class="arc" d="M144.5 80V42H222V76"/><path class="head" d="M218.5 74L225.5 74L222 80Z"/><path class="arc" d="M229 80V62H181.5V76"/><path class="head" d="M178 74L185 74L181.5 80Z"/>
+<rect class="labelbg" x="216.8" y="15" width="30" height="13"/><text class="label" x="231.8" y="25.5">mark</text>
+<rect class="labelbg" x="169.8" y="35" width="27" height="13"/><text class="label" x="183.3" y="45.5">conj</text>
+<rect class="labelbg" x="196.3" y="55" width="18" height="13"/><text class="label" x="205.3" y="65.5">cc</text>
+<text class="word" x="12" y="97">I</text>
+<text class="word" x="44" y="97">will</text>
+<text class="word" x="78" y="97">do</text>
+<text class="word" x="114" y="97">that</text>
+<text class="word" x="148" y="97">if</text>
+<text class="word" x="181.5" y="97">and</text>
+<text class="word" x="225.5" y="97">when</text>
+<text class="word" x="264" y="97">it</text>
+<text class="word" x="312" y="97">happens</text>
+<text class="word" x="360" y="97">.</text>
+</svg></figure>
+<h3 id="function-word-modifiers">Function Word Modifiers</h3>
+<p>Certain types of function words can take a restricted class of modifiers, mainly light adverbials (including negation).
+Typical cases are modified determiners like <em>not every (linguist)</em> and <em>exactly two (papers)</em>
+and modifiers of subordinating conjunctions.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="142" height="65" viewBox="0 0 142 65" role="img" aria-label="not every linguist">
+<path class="arc" d="M114 40V22H62.5V36"/><path class="head" d="M59 34L66 34L62.5 40Z"/><path class="arc" d="M55.5 40V22H16V36"/><path class="head" d="M12.5 34L19.5 34L16 40Z"/>
+<rect class="labelbg" x="77.3" y="15" width="22" height="13"/><text class="label" x="88.3" y="25.5">det</text>
+<rect class="labelbg" x="13.3" y="15" width="45" height="13"/><text class="label" x="35.8" y="25.5">advmod</text>
+<text class="word" x="16" y="57">not</text>
+<text class="word" x="59" y="57">every</text>
+<text class="word" x="114" y="57">linguist</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="152" height="65" viewBox="0 0 152 65" role="img" aria-label="exactly two papers">
+<path class="arc" d="M125 40V22H80.5V36"/><path class="head" d="M77 34L84 34L80.5 40Z"/><path class="arc" d="M73.5 40V22H28V36"/><path class="head" d="M24.5 34L31.5 34L28 40Z"/>
+<rect class="labelbg" x="78.8" y="15" width="48" height="13"/><text class="label" x="102.8" y="25.5">nummod</text>
+<rect class="labelbg" x="28.3" y="15" width="45" height="13"/><text class="label" x="50.8" y="25.5">advmod</text>
+<text class="word" x="28" y="57">exactly</text>
+<text class="word" x="77" y="57">two</text>
+<text class="word" x="125" y="57">papers</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="296" height="65" viewBox="0 0 296 65" role="img" aria-label="just when you thought it was over">
+<path class="arc" d="M155 40V22H64V36"/><path class="head" d="M60.5 34L67.5 34L64 40Z"/><path class="arc" d="M57 40V22H17V36"/><path class="head" d="M13.5 34L20.5 34L17 40Z"/>
+<rect class="labelbg" x="94.5" y="15" width="30" height="13"/><text class="label" x="109.5" y="25.5">mark</text>
+<rect class="labelbg" x="14.5" y="15" width="45" height="13"/><text class="label" x="37" y="25.5">advmod</text>
+<text class="word" x="17" y="57">just</text>
+<text class="word" x="60.5" y="57">when</text>
+<text class="word" x="104" y="57">you</text>
+<text class="word" x="155" y="57">thought</text>
+<text class="word" x="201" y="57">it</text>
+<text class="word" x="235" y="57">was</text>
+<text class="word" x="276.5" y="57">over</text>
+</svg></figure>
+<p>Negation can modify any function word, but other types of modifiers are disallowed for function words that express
+properties of the head word often expressed morphologically in other languages. This class, which we refer to as
+<em>pure function words</em>, includes auxiliary verbs, case markers (adpositions), and articles, but needs to be defined
+explicitly for each language. When pure function words appear with modifiers other than negation, we take the modifier
+to apply to the entire phrase and therefore attach it to the head word of the function word, as illustrated in
+the following example.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="166" height="85" viewBox="0 0 166 85" role="img" aria-label="right before midnight">
+<path class="arc" d="M137 60V42H71V56"/><path class="head" d="M67.5 54L74.5 54L71 60Z"/><path class="arc" d="M130 60V22H20.5V56"/><path class="head" d="M17 54L24 54L20.5 60Z"/>
+<rect class="labelbg" x="89.5" y="35" width="29" height="13"/><text class="label" x="104" y="45.5">case</text>
+<rect class="labelbg" x="52.8" y="15" width="45" height="13"/><text class="label" x="75.3" y="25.5">advmod</text>
+<text class="word" x="20.5" y="77">right</text>
+<text class="word" x="71" y="77">before</text>
+<text class="word" x="133.5" y="77">midnight</text>
+</svg></figure>
+<p>The analysis here is that <em>right</em> modifies the entire phrase <em>before midnight</em> and therefore attaches to <em>midnight</em>,
+which is the head of this phrase. (It is a general property of dependency trees that phrase modification is
+structurally indistinguishable from head modification.) Further support for this analysis comes from the possibility
+of replacing <em>before midnight</em> by the adverb <em>then</em>.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="85" height="65" viewBox="0 0 85 65" role="img" aria-label="right then">
+<path class="arc" d="M65 40V22H20.5V36"/><path class="head" d="M17 34L24 34L20.5 40Z"/>
+<rect class="labelbg" x="20.3" y="15" width="45" height="13"/><text class="label" x="42.8" y="25.5">advmod</text>
+<text class="word" x="20.5" y="57">right</text>
+<text class="word" x="65" y="57">then</text>
+</svg></figure>
+<p>Making sure that pure function words do not have dependents of their own facilitates
+comparison with languages where the corresponding properties are expressed morphologically as well as conversion
+to the enhanced representation where this difference is neutralized.</p>
+<p>To sum up, our treatment of function word modifiers can be expressed in three principles:</p>
+<ol>
+<li>Pure function words can only be modified by negation.</li>
+<li>Other function words can also take (other) light adverbial modifiers.</li>
+<li>When in doubt, prefer a flat structure where function words attach to a content word.</li>
+</ol>
+<p>Note also that the language-specific documentation should specify what words (if any) are treated as pure function words
+in that language.</p>
+<h3 id="promotion-by-head-elision">Promotion by Head Elision</h3>
+<p>When the natural head of a function word is elided, the function word will be &quot;promoted&quot;
+to the function normally assumed by the content word head. This type of analysis should
+in general be preferred over an analysis using the <a href="https://universaldependencies.org/u/overview/">u-dep/orphan</a> relation, because it disrupts
+the structure less. The orphan analysis of ellipsis should only be used when there is no function word
+that can be promoted. The following examples illustrate promotion of auxiliaries, prepositions
+and subordinating conjunctions (but only the first example illustrates the exception
+from the rule than function words have no dependents).</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="360" height="85" viewBox="0 0 360 85" role="img" aria-label="Bill could not answer , but Ann could .">
+<path class="arc" d="M142 60V22H15.5V56"/><path class="head" d="M12 54L19 54L15.5 60Z"/><path class="arc" d="M149 60V42H58V56"/><path class="head" d="M54.5 54L61.5 54L58 60Z"/><path class="arc" d="M156 60V22H305.5V56"/><path class="head" d="M302 54L309 54L305.5 60Z"/><path class="arc" d="M312.5 60V42H264V56"/><path class="head" d="M260.5 54L267.5 54L264 60Z"/>
+<rect class="labelbg" x="62.3" y="15" width="33" height="13"/><text class="label" x="78.8" y="25.5">nsubj</text>
+<rect class="labelbg" x="92" y="35" width="23" height="13"/><text class="label" x="103.5" y="45.5">aux</text>
+<rect class="labelbg" x="217.3" y="15" width="27" height="13"/><text class="label" x="230.8" y="25.5">conj</text>
+<rect class="labelbg" x="271.8" y="35" width="33" height="13"/><text class="label" x="288.3" y="45.5">nsubj</text>
+<text class="word" x="15.5" y="77">Bill</text>
+<text class="word" x="58" y="77">could</text>
+<text class="word" x="101" y="77">not</text>
+<text class="word" x="149" y="77">answer</text>
+<text class="word" x="193" y="77">,</text>
+<text class="word" x="225.5" y="77">but</text>
+<text class="word" x="264" y="77">Ann</text>
+<text class="word" x="309" y="77">could</text>
+<text class="word" x="348" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="247" height="85" viewBox="0 0 247 85" role="img" aria-label="The address she wrote to .">
+<path class="arc" d="M70.5 60V22H159.5V56"/><path class="head" d="M156 54L163 54L159.5 60Z"/><path class="arc" d="M166.5 60V42H122V56"/><path class="head" d="M118.5 54L125.5 54L122 60Z"/><path class="arc" d="M173.5 60V42H206.5V56"/><path class="head" d="M203 54L210 54L206.5 60Z"/>
+<rect class="labelbg" x="93" y="15" width="44" height="13"/><text class="label" x="115" y="25.5">acl:relcl</text>
+<rect class="labelbg" x="127.8" y="35" width="33" height="13"/><text class="label" x="144.3" y="45.5">nsubj</text>
+<rect class="labelbg" x="179.5" y="35" width="21" height="13"/><text class="label" x="190" y="45.5">obl</text>
+<text class="word" x="18" y="77">The</text>
+<text class="word" x="70.5" y="77">address</text>
+<text class="word" x="122" y="77">she</text>
+<text class="word" x="166.5" y="77">wrote</text>
+<text class="word" x="206.5" y="77">to</text>
+<text class="word" x="235" y="77">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="141" height="65" viewBox="0 0 141 65" role="img" aria-label="I know how .">
+<path class="arc" d="M46.5 40V22H12V36"/><path class="head" d="M8.5 34L15.5 34L12 40Z"/><path class="arc" d="M53.5 40V22H94.5V36"/><path class="head" d="M91 34L98 34L94.5 40Z"/>
+<rect class="labelbg" x="12.8" y="15" width="33" height="13"/><text class="label" x="29.3" y="25.5">nsubj</text>
+<rect class="labelbg" x="54.5" y="15" width="39" height="13"/><text class="label" x="74" y="25.5">ccomp</text>
+<text class="word" x="12" y="57">I</text>
+<text class="word" x="50" y="57">know</text>
+<text class="word" x="94.5" y="57">how</text>
+<text class="word" x="129" y="57">.</text>
+</svg></figure>
+<h2 id="the-taxonomy-of-typed-dependencies">The Taxonomy of Typed Dependencies</h2>
+<p>We now review some of the key ideas underlying our <a href="../index.html#dep">taxonomy of typed dependency relations</a>, focusing first on the central
+dependency relations between content words.</p>
+<h3 id="core-arguments-vs-oblique-modifiers">Core Arguments vs. Oblique Modifiers</h3>
+<p>The UD taxonomy is centered around the fairly clear distinction between core arguments (subjects, objects, clausal complements) versus other dependents.
+It does not make a distinction between adjuncts (general modifiers) versus oblique arguments (arguments said to be selected by a head but not expressed as a core argument).
+The rest of this section expands on the linguistic basis of these choices, and may be skipped.</p>
+<h4 id="the-definition-of-core-arguments">The definition of core arguments</h4>
+<p>The core/oblique distinction is ultimately an information packaging distinction.
+All or nearly all languages have a basic way of expressing the one or two arguments of most verbs (intransitive and transitive verbs), and this unmarked form of argument expression is as a core argument.
+If additional arguments can appear that are treated similarly to these arguments, they may also be regarded as core arguments.
+(Some languages have no additional core arguments, while other languages allow multiple object arguments, for instance.)
+Status as a core argument is decoupled from the semantic roles of participants.
+Normally, depending on the meaning of a verb, many different semantic roles can be expressed by the same means of encoding core arguments.
+Nevertheless, there is a correlation: agent and patient or theme roles of predicates in their unmarked valence are normally realized as core arguments.</p>
+<p>Syntactically, there is not a single criterion which can be used crosslinguistically to distinguish core arguments from obliques, though there are often good and useful criteria for particular languages.
+These include:</p>
+<ul>
+<li>Verbs usually only agree with core arguments</li>
+<li>Oblique arguments may often or always appear marked by an adposition while core arguments appear as bare nominals</li>
+<li>Certain morphological cases, traditionally called nominative, accusative, and absolutive typically mark core arguments</li>
+<li>Core arguments in many languages occupy special positions in the clause, often adjacent to the verb</li>
+<li>Syntactic phenomena such as being the controller of a subordinate clause argument or the target of relativization are limited to core arguments in some languages</li>
+</ul>
+<p>At the end of the day, the distinction must be drawn and documented on language particular grounds.
+For example, many languages have certain verbs which take arguments in oblique cases such as dative or an experiencer case,
+but if these arguments are regarded as core arguments, it should be based on their syntactic behavior being parallel to the arguments of other transitive verbs.</p>
+<h4 id="avoiding-an-argumentadjunct-distinction">Avoiding an argument/adjunct distinction</h4>
+<p>Many grammatical frameworks suggest that some obliques are selected by or are arguments of a head (for instance, a source argument of <em>from the Queen</em> is an argument of the head <em>receive</em>), while other obliques are general adjuncts, which can appear with any predicate without the head selecting for them (for instance, a temporal argument such as <em>after the holidays</em>).</p>
+<p>However, the argument/adjunct distinction is subtle, unclear, and frequently argued over. For instance, syntacticians at certain times have argued for various obliques to be arguments, while at other times arguing that they are adjuncts, particularly for certain semantic roles such as oblique instruments or sources. We take the distinction to be sufficiently subtle (and its existence as a categorical distinction sufficiently questionable) that the best practical solution is to eliminate it. This approach echoes the viewpoint of the original Penn Treebank annotators.</p>
+<p>The core-oblique distinction is generally accepted in language typology as being both more relevant and easier to apply cross-linguistically than the argument-adjunct distinction. See, for example:</p>
+<ul>
+<li>Avery D. Andrews. 2007. The Major Functions of the Noun Phrase. In Timothy Shopen (ed.) Language Typology and Syntactic Description: Clause Structure (2nd ed), Cambridge University Press, Cambridge, United Kingdom, pp. 132-223. (1st edition, 1985.)</li>
+<li>Sandra A. Thompson. 1997. Discourse Motivations for the Core-Oblique Distinction as a Language Universal. In Akio Kamio (ed.) Directions in Functional Linguistics. Benjamins, Amsterdam, the Netherlands, pp. 59-82.</li>
+</ul>
+<h3 id="a-mixed-functional-structural-system">A Mixed Functional-Structural System</h3>
+<p>One major role of dependencies is to represent function, but the Universal Dependencies also encode structural notions.
+On the structural side, languages are taken to principally involve three things:</p>
+<ul>
+<li>Nominal phrases (which are the usual means of entity expression, but may also be used for other things)</li>
+<li>Clauses headed by a predicate (most commonly a verb, but it may be other things, such as an adjective or adverb, or even a predicate nominal, such as <em>He is <strong>a wreck</strong></em>)</li>
+<li>Miscellaneous other kinds of modifier words, which may themselves allow some modification, but do not expand into the same rich structures as nominal phrases and predicates.</li>
+</ul>
+<p>This three-way distinction is generally encoded in dependency names. For example, if a verb is taking an adverbial modifier, it may bear one of three relations <a href="https://universaldependencies.org/u/overview/">u-dep/obl</a>, <a href="https://universaldependencies.org/u/overview/">u-dep/advcl</a>, or <a href="https://universaldependencies.org/u/overview/">u-dep/advmod</a> depending on which of these three sorts it is:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="272" height="125" viewBox="0 0 272 125" role="img" aria-label="John talked in the movie theatre">
+<path class="arc" d="M240.5 100V42H111V96"/><path class="head" d="M107.5 94L114.5 94L111 100Z"/><path class="arc" d="M247.5 100V62H143V96"/><path class="head" d="M139.5 94L146.5 94L143 100Z"/><path class="arc" d="M254.5 100V82H187.5V96"/><path class="head" d="M184 94L191 94L187.5 100Z"/><path class="arc" d="M70.5 100V22H233.5V96"/><path class="head" d="M230 94L237 94L233.5 100Z"/>
+<rect class="labelbg" x="161.3" y="35" width="29" height="13"/><text class="label" x="175.8" y="45.5">case</text>
+<rect class="labelbg" x="184.3" y="55" width="22" height="13"/><text class="label" x="195.3" y="65.5">det</text>
+<rect class="labelbg" x="192.5" y="75" width="57" height="13"/><text class="label" x="221" y="85.5">compound</text>
+<rect class="labelbg" x="141.5" y="15" width="21" height="13"/><text class="label" x="152" y="25.5">obl</text>
+<text class="word" x="21" y="117">John</text>
+<text class="word" x="70.5" y="117">talked</text>
+<text class="word" x="111" y="117">in</text>
+<text class="word" x="143" y="117">the</text>
+<text class="word" x="187.5" y="117">movie</text>
+<text class="word" x="244" y="117">theatre</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="383" height="125" viewBox="0 0 383 125" role="img" aria-label="John talked while we were watching the movie">
+<path class="arc" d="M253.5 100V42H121V96"/><path class="head" d="M117.5 94L124.5 94L121 100Z"/><path class="arc" d="M260.5 100V62H162V96"/><path class="head" d="M158.5 94L165.5 94L162 100Z"/><path class="arc" d="M267.5 100V82H202V96"/><path class="head" d="M198.5 94L205.5 94L202 100Z"/><path class="arc" d="M70.5 100V22H246.5V96"/><path class="head" d="M243 94L250 94L246.5 100Z"/><path class="arc" d="M362 100V82H314V96"/><path class="head" d="M310.5 94L317.5 94L314 100Z"/><path class="arc" d="M274.5 100V62H355V96"/><path class="head" d="M351.5 94L358.5 94L355 100Z"/>
+<rect class="labelbg" x="172.3" y="35" width="30" height="13"/><text class="label" x="187.3" y="45.5">mark</text>
+<rect class="labelbg" x="194.8" y="55" width="33" height="13"/><text class="label" x="211.3" y="65.5">nsubj</text>
+<rect class="labelbg" x="223.3" y="75" width="23" height="13"/><text class="label" x="234.8" y="85.5">aux</text>
+<rect class="labelbg" x="142.5" y="15" width="32" height="13"/><text class="label" x="158.5" y="25.5">advcl</text>
+<rect class="labelbg" x="327" y="75" width="22" height="13"/><text class="label" x="338" y="85.5">det</text>
+<rect class="labelbg" x="304.3" y="55" width="21" height="13"/><text class="label" x="314.8" y="65.5">obj</text>
+<text class="word" x="21" y="117">John</text>
+<text class="word" x="70.5" y="117">talked</text>
+<text class="word" x="121" y="117">while</text>
+<text class="word" x="162" y="117">we</text>
+<text class="word" x="202" y="117">were</text>
+<text class="word" x="260.5" y="117">watching</text>
+<text class="word" x="314" y="117">the</text>
+<text class="word" x="358.5" y="117">movie</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="196" height="85" viewBox="0 0 196 85" role="img" aria-label="John talked very quickly">
+<path class="arc" d="M172 60V42H118V56"/><path class="head" d="M114.5 54L121.5 54L118 60Z"/><path class="arc" d="M70.5 60V22H165V56"/><path class="head" d="M161.5 54L168.5 54L165 60Z"/>
+<rect class="labelbg" x="122.5" y="35" width="45" height="13"/><text class="label" x="145" y="45.5">advmod</text>
+<rect class="labelbg" x="95.3" y="15" width="45" height="13"/><text class="label" x="117.8" y="25.5">advmod</text>
+<text class="word" x="21" y="77">John</text>
+<text class="word" x="70.5" y="77">talked</text>
+<text class="word" x="118" y="77">very</text>
+<text class="word" x="168.5" y="77">quickly</text>
+</svg></figure>
+<p>Similarly, the core grammatical relations differentiate core arguments that are clauses (e.g., <a href="https://universaldependencies.org/u/overview/">u-dep/csubj</a>, <a href="https://universaldependencies.org/u/overview/">u-dep/ccomp</a>) from those that are nominal phrases (e.g., <a href="https://universaldependencies.org/u/overview/">u-dep/nsubj</a>, <a href="https://universaldependencies.org/u/overview/">u-dep/obj</a>).</p>
+<!-- ### Voice
+
+Relation names attempt to differentiate canonical voice (where the proto-agent argument is the subject) from non-canonical voice constructions (where another argument is the subject). This is marked as appropriate on both the subject argument (e.g., nsubjpass) and auxiliaries indicating this (auxpass). Marking both is helpful, as either may be missing.
+-->
+<h3 id="clausal-dependents">Clausal Dependents</h3>
+<p>To classify dependents of the main predicate in a clause, the UD taxonomy obeys the following principles:</p>
+<ul>
+<li>differentiate core arguments from noncore arguments and adjuncts (see &quot;Core arguments vs. oblique modifiers&quot; above)</li>
+<li>differentiate subjects from complements</li>
+<li>differentiate clauses with obligatory control from clauses with other types of subject licensing</li>
+<li>differentiate attachment to predicates from attachment to nominal phrases</li>
+<li>capture clausal modifiers of nouns that do not take the form of a relative clause</li>
+</ul>
+<p>Additional distinctions (for example, with respect to voice) can be captured via language-specific subtypes
+(such as <code>nsubj:pass</code> for the subject of a passivized verb).
+Note that the UD taxonomy does not attempt to differentiate finite from nonfinite clauses.</p>
+<h3 id="coordination">Coordination</h3>
+<p>UD in principle assumes a symmetric relation between conjuncts, which have equal status as syntactic heads of the coordinate structure. However, because the dependency tree format does not allow this analysis to be encoded directly, the first conjunct in the linear order is by convention treated as the parent (or “technical head”) and all the other conjuncts are attached to it via the <a href="https://universaldependencies.org/u/overview/">u-dep/conj</a> relation.
+Coordinating conjunctions and punctuation delimiting the conjuncts are attached using the <a href="https://universaldependencies.org/u/overview/">u-dep/cc</a> and <a href="https://universaldependencies.org/u/overview/">u-dep/punct</a> relations respectively to the associated conjunct.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="559" height="105" viewBox="0 0 559 105" role="img" aria-label="He came home , took a shower and immediately went to bed .">
+<path class="arc" d="M52 80V42H176V76"/><path class="head" d="M172.5 74L179.5 74L176 80Z"/><path class="arc" d="M59 80V22H437.5V76"/><path class="head" d="M434 74L441 74L437.5 80Z"/><path class="arc" d="M183 80V62H144V76"/><path class="head" d="M140.5 74L147.5 74L144 80Z"/><path class="arc" d="M444.5 80V62H308.5V76"/><path class="head" d="M305 74L312 74L308.5 80Z"/>
+<rect class="labelbg" x="100.5" y="35" width="27" height="13"/><text class="label" x="114" y="45.5">conj</text>
+<rect class="labelbg" x="234.8" y="15" width="27" height="13"/><text class="label" x="248.3" y="25.5">conj</text>
+<rect class="labelbg" x="146.5" y="55" width="34" height="13"/><text class="label" x="163.5" y="65.5">punct</text>
+<rect class="labelbg" x="367.5" y="55" width="18" height="13"/><text class="label" x="376.5" y="65.5">cc</text>
+<text class="word" x="14.5" y="97">He</text>
+<text class="word" x="55.5" y="97">came</text>
+<text class="word" x="105" y="97">home</text>
+<text class="word" x="144" y="97">,</text>
+<text class="word" x="179.5" y="97">took</text>
+<text class="word" x="215" y="97">a</text>
+<text class="word" x="259" y="97">shower</text>
+<text class="word" x="308.5" y="97">and</text>
+<text class="word" x="373" y="97">immediately</text>
+<text class="word" x="441" y="97">went</text>
+<text class="word" x="478.5" y="97">to</text>
+<text class="word" x="513" y="97">bed</text>
+<text class="word" x="547" y="97">.</text>
+</svg></figure>
+<h3 id="lexical-relations">Lexical Relations</h3>
+<p>UD provides the <a href="../dep/compound.html">compound</a> relation for head-modifier combinations that morphosyntactically resemble single lexemes, e.g. <em><b>apple juice</b></em> and <em><b>work out</b></em>. The criteria for <a href="../dep/compound.html">compound</a> need to be established on a language-specific basis.</p>
+<h3 id="multiword-expressions-and-headless-structures">Multiword Expressions and Headless Structures</h3>
+<p>Multiword expressions are combinations of words that (in some respect and to different degrees) behave as lexical units rather than compositional syntactic phrases, in particular by being semantically non-compositional. Since the UD annotation is concerned with morphosyntactic structure, most multiword expressions are not recognized as such in the UD annotation. The only exception is the class of fixed expressions like connective <em><b>as well as</b></em> and reciprocal pronoun <em><b>each other</b></em>, which are completely frozen and (often) morphosyntactically irregular. As discussed <a href="#multiword-function-words">above</a>, such expressions are annotated using the <a href="../dep/fixed.html">fixed</a> relation to indicate that their internal structure is not regular and productive. Some other relations, such as <a href="../dep/compound.html">compound</a> and <a href="../dep/flat.html">flat</a>, are often appropriate for expressions that also happen to be non-compositional, but they are defined by morphosyntactic criteria and not by non-compositionality or other properties characteristic of multiword expressions.</p>
+<p>Structures analyzed with <a href="https://universaldependencies.org/u/overview/">u-dep/fixed</a> and <a href="https://universaldependencies.org/u/overview/">u-dep/flat</a> are <strong>headless</strong> by definition and are consistently
+annotated by attaching all non-first elements to the first and only allowing outgoing dependents from the first element.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="375" height="139" viewBox="0 0 375 139" role="img" aria-label="I like dogs as well as cats .">
+<path class="arc" d="M163 100V82H250V96"/><path class="head" d="M246.5 94L253.5 94L250 100Z"/><path class="arc" d="M170 100V62H288.5V96"/><path class="head" d="M285 94L292 94L288.5 100Z"/><path class="arc" d="M331.5 100V42H177V96"/><path class="head" d="M173.5 94L180.5 94L177 100Z"/><path class="arc" d="M86.5 100V22H324.5V96"/><path class="head" d="M321 94L328 94L324.5 100Z"/>
+<rect class="labelbg" x="191.5" y="75" width="30" height="13"/><text class="label" x="206.5" y="85.5">fixed</text>
+<rect class="labelbg" x="214.3" y="55" width="30" height="13"/><text class="label" x="229.3" y="65.5">fixed</text>
+<rect class="labelbg" x="245.3" y="35" width="18" height="13"/><text class="label" x="254.3" y="45.5">cc</text>
+<rect class="labelbg" x="192" y="15" width="27" height="13"/><text class="label" x="205.5" y="25.5">conj</text>
+<text class="word" x="12" y="117">I</text>
+<text class="word" x="44.5" y="117">like</text>
+<text class="word" x="86.5" y="117">dogs</text>
+<text class="word" x="170" y="117">as</text><text class="tag" x="170" y="131">ADV[ExtPos=CCONJ]</text>
+<text class="word" x="250" y="117">well</text><text class="tag" x="250" y="131">ADV</text>
+<text class="word" x="288.5" y="117">as</text><text class="tag" x="288.5" y="131">ADP</text>
+<text class="word" x="328" y="117">cats</text>
+<text class="word" x="363" y="117">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="284" height="99" viewBox="0 0 284 99" role="img" aria-label="Barack Obama won the election .">
+<path class="arc" d="M136.5 60V22H30.5V56"/><path class="head" d="M27 54L34 54L30.5 60Z"/><path class="arc" d="M23.5 60V42H86V56"/><path class="head" d="M82.5 54L89.5 54L86 60Z"/>
+<rect class="labelbg" x="67" y="15" width="33" height="13"/><text class="label" x="83.5" y="25.5">nsubj</text>
+<rect class="labelbg" x="43.8" y="35" width="22" height="13"/><text class="label" x="54.8" y="45.5">flat</text>
+<text class="word" x="27" y="77">Barack</text><text class="tag" x="27" y="91">PROPN</text>
+<text class="word" x="86" y="77">Obama</text><text class="tag" x="86" y="91">PROPN</text>
+<text class="word" x="136.5" y="77">won</text>
+<text class="word" x="175" y="77">the</text>
+<text class="word" x="225.5" y="77">election</text>
+<text class="word" x="272" y="77">.</text>
+</svg></figure>
+<p>By contrast, <a href="https://universaldependencies.org/u/overview/compound.html">compounds</a> are annotated to show their modification structure, including a regular concept of head:</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="378" height="125" viewBox="0 0 378 125" role="img" aria-label="I bought a computer disk drive enclosure .">
+<path class="arc" d="M52.5 100V82H12V96"/><path class="head" d="M8.5 94L15.5 94L12 100Z"/><path class="arc" d="M314 100V42H100V96"/><path class="head" d="M96.5 94L103.5 94L100 100Z"/><path class="arc" d="M246 100V62H151.5V96"/><path class="head" d="M148 94L155 94L151.5 100Z"/><path class="arc" d="M253 100V82H209.5V96"/><path class="head" d="M206 94L213 94L209.5 100Z"/><path class="arc" d="M321 100V82H260V96"/><path class="head" d="M256.5 94L263.5 94L260 100Z"/><path class="arc" d="M59.5 100V22H307V96"/><path class="head" d="M303.5 94L310.5 94L307 100Z"/>
+<rect class="labelbg" x="15.8" y="75" width="33" height="13"/><text class="label" x="32.3" y="85.5">nsubj</text>
+<rect class="labelbg" x="196" y="35" width="22" height="13"/><text class="label" x="207" y="45.5">det</text>
+<rect class="labelbg" x="170.3" y="55" width="57" height="13"/><text class="label" x="198.8" y="65.5">compound</text>
+<rect class="labelbg" x="202.8" y="75" width="57" height="13"/><text class="label" x="231.3" y="85.5">compound</text>
+<rect class="labelbg" x="262" y="75" width="57" height="13"/><text class="label" x="290.5" y="85.5">compound</text>
+<rect class="labelbg" x="172.8" y="15" width="21" height="13"/><text class="label" x="183.3" y="25.5">obj</text>
+<text class="word" x="12" y="117">I</text>
+<text class="word" x="56" y="117">bought</text>
+<text class="word" x="100" y="117">a</text>
+<text class="word" x="151.5" y="117">computer</text>
+<text class="word" x="209.5" y="117">disk</text>
+<text class="word" x="253" y="117">drive</text>
+<text class="word" x="314" y="117">enclosure</text>
+<text class="word" x="366" y="117">.</text>
+</svg></figure>
+<h3 id="special-relations">Special Relations</h3>
+<p>Besides core dependency relations, functional relations, and relations for analyzing coordination and headless structures,
+the UD <a href="../index.html#dep">taxonomy</a> includes a number of special relations for handling things like punctuation (<a href="https://universaldependencies.org/u/overview/">u-dep/punct</a>), orthographic errors in text (<a href="https://universaldependencies.org/u/overview/">u-dep/goeswith</a>), disfluencies in speech (<a href="https://universaldependencies.org/u/overview/">u-dep/reparandum</a>), and list structures without internal syntactic structure (<a href="https://universaldependencies.org/u/overview/">u-dep/list</a>).</p>
+<!--Some of the universal relations do not really encode syntactic dependency relations but are used to represent
+punctuation, various kinds of multiword units, or unanalyzable segments. The use of these relations is subject
+to special restrictions explained below.
+
+Tokens with the relation [u-dep/punct]() always attach to content words (except in cases of ellipsis) and can never have dependents.
+
+Since `punct` is not a normal dependency relation, the usual criteria for determining the head word do not apply.
+Instead, we use the following principles:
+
+1. A punctuation mark separating coordinated units is attached to the first conjunct.
+2. A punctuation mark preceding or following a subordinated unit is attached to this unit.
+3. Within the relevant unit, a punctuation mark is attached at the highest possible node that preserves projectivity.
+4. Paired punctuation marks (quotes and brackets) should be attached to the same word unless that would create non-projectivity. This word is usually the head of the phrase enclosed in the paired punctuation.
+
+
+~~~ sdparse
+We have apples , pears , oranges , and bananas .
+obj(have, apples)
+conj(apples, pears)
+conj(apples, oranges)
+conj(apples, bananas)
+cc(apples, and)
+punct(apples, ,-4)
+punct(apples, ,-6)
+punct(apples, ,-8)
+~~~
+
+
+
+~~~ sdparse
+Der Mann , den Sie gestern kennengelernt haben , kam wieder .
+punct(kennengelernt, ,-3)
+punct(kennengelernt, ,-9)
+punct(kam, .)
+~~~
+
+
+
+~~~ sdparse
+A.K.A. , AKA , or a\/k\/a may refer to : “ Also known as ” , used to introduce pseudonyms , aliases , etc. ( Compare f.k.a. for “ formerly known as ” . )
+punct(A.K.A., ,-2)
+punct(A.K.A., ,-4)
+punct(refer, :)
+punct(known-13, “-11)
+punct(known-13, ”-15)
+punct(used, ,-16)
+punct(pseudonyms, ,-21)
+punct(pseudonyms, ,-23)
+punct(Compare, (-25)
+punct(Compare, )-35)
+punct(known-31, “-29)
+punct(known-31, ”-33)
+punct(Compare, .-34)
+~~~
+
+-->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/overview/syntax.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

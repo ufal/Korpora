@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>flat:name: names</title>
+<meta name="description" content="The flat:name relation is a specialization of flat used for names.">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>flat:name</code>: names</h1>
+<p>The <code>flat:name</code> relation is a specialization of <code>flat</code> used for names.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="279" height="65" viewBox="0 0 279 65" role="img" aria-label="Ecco l'arringa di Tiziana Maiolo .">
+<path class="arc" d="M167.5 40V22H225V36"/><path class="head" d="M221.5 34L228.5 34L225 40Z"/>
+<rect class="labelbg" x="170.3" y="15" width="52" height="13"/><text class="label" x="196.3" y="25.5">flat:name</text>
+<text class="word" x="21" y="57">Ecco</text>
+<text class="word" x="77" y="57">l'arringa</text>
+<text class="word" x="124" y="57">di</text>
+<text class="word" x="167.5" y="57">Tiziana</text>
+<text class="word" x="225" y="57">Maiolo</text>
+<text class="word" x="267" y="57">.</text>
+</svg></figure>
+<p>Names are annotated in a flat, head-initial structure, in which all words in the name modify the first one using the <code>flat:name</code> label. This also works for prepositions or determiners and numerals that are part of the names.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="130" height="79" viewBox="0 0 130 79" role="img" aria-label="Formula 1 .">
+<path class="arc" d="M31 40V22H84V36"/><path class="head" d="M80.5 34L87.5 34L84 40Z"/>
+<rect class="labelbg" x="31.5" y="15" width="52" height="13"/><text class="label" x="57.5" y="25.5">flat:name</text>
+<text class="word" x="31" y="57">Formula</text>
+<text class="word" x="84" y="57">1</text><text class="tag" x="84" y="71">NUM</text>
+<text class="word" x="118" y="57">.</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="174" height="85" viewBox="0 0 174 85" role="img" aria-label="Marcello Dell' Utri .">
+<path class="arc" d="M28.5 60V42H87.5V56"/><path class="head" d="M84 54L91 54L87.5 60Z"/><path class="arc" d="M35.5 60V22H128.5V56"/><path class="head" d="M125 54L132 54L128.5 60Z"/>
+<rect class="labelbg" x="32" y="35" width="52" height="13"/><text class="label" x="58" y="45.5">flat:name</text>
+<rect class="labelbg" x="56" y="15" width="52" height="13"/><text class="label" x="82" y="25.5">flat:name</text>
+<text class="word" x="32" y="77">Marcello</text>
+<text class="word" x="87.5" y="77">Dell'</text>
+<text class="word" x="128.5" y="77">Utri</text>
+<text class="word" x="162" y="77">.</text>
+</svg></figure>
+<p>Words joined by <code>flat:name</code> should all be part of a minimal noun phrase; otherwise regular syntactic relations should be used. For organization names with clear syntactic modification structure, the dependencies should reflect the syntactic modification structure using regular syntactic relation.</p>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="162" height="65" viewBox="0 0 162 65" role="img" aria-label="L' ordine Mauriziano">
+<path class="arc" d="M50 40V22H12V36"/><path class="head" d="M8.5 34L15.5 34L12 40Z"/><path class="arc" d="M57 40V22H122.5V36"/><path class="head" d="M119 34L126 34L122.5 40Z"/>
+<rect class="labelbg" x="20" y="15" width="22" height="13"/><text class="label" x="31" y="25.5">det</text>
+<rect class="labelbg" x="73.3" y="15" width="33" height="13"/><text class="label" x="89.8" y="25.5">amod</text>
+<text class="word" x="12" y="57">L'</text>
+<text class="word" x="53.5" y="57">ordine</text>
+<text class="word" x="122.5" y="57">Mauriziano</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="210" height="105" viewBox="0 0 210 105" role="img" aria-label="Il Ministero di gli Interni">
+<path class="arc" d="M58.5 80V62H12V76"/><path class="head" d="M8.5 74L15.5 74L12 80Z"/><path class="arc" d="M65.5 80V22H177.5V76"/><path class="head" d="M174 74L181 74L177.5 80Z"/><path class="arc" d="M191.5 80V62H141.5V76"/><path class="head" d="M138 74L145 74L141.5 80Z"/><path class="arc" d="M184.5 80V42H112V76"/><path class="head" d="M108.5 74L115.5 74L112 80Z"/>
+<rect class="labelbg" x="24.3" y="55" width="22" height="13"/><text class="label" x="35.3" y="65.5">det</text>
+<rect class="labelbg" x="104.5" y="15" width="34" height="13"/><text class="label" x="121.5" y="25.5">nmod</text>
+<rect class="labelbg" x="155.5" y="55" width="22" height="13"/><text class="label" x="166.5" y="65.5">det</text>
+<rect class="labelbg" x="133.8" y="35" width="29" height="13"/><text class="label" x="148.3" y="45.5">case</text>
+<text class="word" x="12" y="97">Il</text>
+<text class="word" x="62" y="97">Ministero</text>
+<text class="word" x="112" y="97">di</text>
+<text class="word" x="141.5" y="97">gli</text>
+<text class="word" x="184.5" y="97">Interni</text>
+</svg></figure>
+<p>In addition, regular syntactic relations are used:</p>
+<ul>
+<li>for a modifying determiner or</li>
+<li>to connect together the words of a description or name which involve embedded prepositional phrases, sentences, etc.</li>
+</ul>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="160" height="85" viewBox="0 0 160 85" role="img" aria-label="Mariatersa Di Lascia">
+<path class="arc" d="M38 60V22H131V56"/><path class="head" d="M127.5 54L134.5 54L131 60Z"/><path class="arc" d="M138 60V42H92.5V56"/><path class="head" d="M89 54L96 54L92.5 60Z"/>
+<rect class="labelbg" x="58.5" y="15" width="52" height="13"/><text class="label" x="84.5" y="25.5">flat:name</text>
+<rect class="labelbg" x="100.8" y="35" width="29" height="13"/><text class="label" x="115.3" y="45.5">case</text>
+<text class="word" x="38" y="77">Mariatersa</text>
+<text class="word" x="92.5" y="77">Di</text>
+<text class="word" x="134.5" y="77">Lascia</text>
+</svg></figure>
+<figure class="arcs"><svg class="arcs" xmlns="http://www.w3.org/2000/svg" width="163" height="85" viewBox="0 0 163 85" role="img" aria-label="Università di Pristina">
+<path class="arc" d="M36.5 60V22H130.5V56"/><path class="head" d="M127 54L134 54L130.5 60Z"/><path class="arc" d="M137.5 60V42H89V56"/><path class="head" d="M85.5 54L92.5 54L89 60Z"/>
+<rect class="labelbg" x="57.5" y="15" width="52" height="13"/><text class="label" x="83.5" y="25.5">flat:name</text>
+<rect class="labelbg" x="98.8" y="35" width="29" height="13"/><text class="label" x="113.3" y="45.5">case</text>
+<text class="word" x="36.5" y="77">Università</text>
+<text class="word" x="89" y="77">di</text>
+<text class="word" x="134" y="77">Pristina</text>
+</svg></figure>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:38:47 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/dep/flat-name.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

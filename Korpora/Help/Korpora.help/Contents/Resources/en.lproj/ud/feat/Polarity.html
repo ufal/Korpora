@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Polarity: polarity</title>
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1><code>Polarity</code>: polarity</h1>
+<table class="typeindex" border="1">
+<tr>
+  <td style="background-color:cornflowerblue;color:white"><strong>Values:</strong> </td>
+  <td><a href="#Neg">Neg</a></td>
+  <td><a href="#Pos">Pos</a></td>
+</tr>
+</table>
+<p>Polarity is typically a feature of <a href="../pos/VERB.html">verbs</a>,
+<a href="../pos/ADJ.html">adjectives</a>, sometimes also <a href="../pos/ADV.html">adverbs</a> and
+<a href="../pos/NOUN.html">nouns</a> in languages that negate using bound
+morphemes.
+In languages that negate using a function word, <code>Polarity</code> is used to mark
+that function word, unless it is a pro-form already marked with
+<code>PronType=Neg</code> (see below).</p>
+<p>Positive polarity (affirmativeness) is rarely, if at all, encoded using overt
+morphology. The feature value <code>Polarity=Pos</code> is usually used to signal that a lemma
+has negative forms but this particular form is not negative. Using the feature
+in such cases is somewhat optional for words that can be negated but rarely are.
+Language-specific documentation should define under which
+circumstances the positive polarity is annotated.</p>
+<p>In Czech, for instance, all verbs and adjectives can be negated using the prefix
+<em>ne-</em>.</p>
+<p>In English, verbs are negated using the <a href="../pos/PART.html">particle</a> <em>not</em>.
+English adjectives can be negated with <em>not</em>, or sometimes using prefixes
+<em>(wise – unwise, probable – improbable)</em>,
+although the use of prefixes is less productive than in Czech.
+In general, only the most grammatical (as opposed to lexical) forms of
+negation should receive <code>Polarity=Neg</code>.</p>
+<p>Note that <code>Polarity=Neg</code> is not the same thing as
+<a href="../feat/PronType.html">PronType</a><code>=Neg</code>. For pronouns and other pronominal parts of speech
+there is no such binary opposition as for verbs and adjectives. (There
+is no such thing as &quot;affirmative pronoun&quot;.)</p>
+<p>The <code>Polarity</code> feature can be also used to distinguish response
+<a href="../pos/INTJ.html">interjections</a> <em>yes</em> and <em>no</em>.</p>
+<h3 id="pos-positive-affirmative"><a name="Pos"><code>Pos</code></a>: positive, affirmative</h3>
+<h4 id="examples">Examples</h4>
+<ul>
+<li>[cs] <em><b>přišel</b></em> “he came”</li>
+<li>[cs] <em><b>velký</b></em> “big”</li>
+<li>[en] <em><b>yes</b></em></li>
+</ul>
+<h3 id="neg-negative"><a name="Neg"><code>Neg</code></a>: negative</h3>
+<h4 id="examples-1">Examples</h4>
+<ul>
+<li>[cs] <em><b>nepřišel</b></em> “he did not come”</li>
+<li>[cs] <em><b>nevelký</b></em> “not big”</li>
+<li>[en] <em><b>not</b></em></li>
+<li>[en] <em><b>nor</b></em></li>
+<li>[en] <em><b>no</b></em> as in <em>no, I don't think so;</em> but not as in <em>we have no bananas</em></li>
+</ul>
+<!-- Interlanguage links updated Út 10. listopadu 2026, 22:37:58 CET -->
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/feat/Polarity.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>

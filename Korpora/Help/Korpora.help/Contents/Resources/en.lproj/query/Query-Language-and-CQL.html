@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Query languages</title>
+<meta name="description" content="In Pando, queries default to pando-CQL, described in PANDO-CQL.md in this folder. The wiki pages summarize topics (multivalue, regions, dependencies, alignment, …) and link there for normative syntax.">
+<link rel="stylesheet" href="../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../index.html">Korpora Help</a> › <a href="../query/index.html">Query Language</a></nav>
+<a name="query-dialects"></a>
+<main>
+<h1 id="query-languages">Query languages</h1>
+<p>In Pando, queries default to <strong>pando-CQL</strong>, described in <strong><a href="PANDO-CQL.html">PANDO-CQL.md</a></strong> in this folder. The wiki pages summarize topics (multivalue, regions, dependencies, alignment, …) and link there for normative syntax.</p>
+<p>For continuity with other tools, Pando can accept <strong>dialect front-ends</strong> (<code>--cql …</code>) that translate into the native AST and then run on the same engine. Translation covers <strong>only</strong> what the dialect layer implements; anything outside that surface should be written in <strong>native</strong> CQL.</p>
+<table>
+<thead>
+<tr>
+<th>Dialect</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>native</code></strong></td>
+<td>Default Pando CQL</td>
+</tr>
+<tr>
+<td><strong><code>pmltq</code></strong></td>
+<td>PML-TQ–flavoured surface; translated to the native AST (see below)</td>
+</tr>
+<tr>
+<td><strong><code>tiger</code></strong></td>
+<td>TIGERSearch-style <strong>macros</strong> for constituency-oriented fragments</td>
+</tr>
+<tr>
+<td><strong><code>cwb</code></strong></td>
+<td>CWB/CQP <strong>subset</strong> adapter (optional build; see below)</td>
+</tr>
+</tbody>
+</table>
+<p>Run <strong><code>pando --help</code></strong> for the dialects compiled into your binary (<code>cwb</code> appears only when that dialect is enabled).</p>
+<p>The same dialects through the server and the library (pando-server, libflexicorp_pando, the C API):
+the request field <strong><code>&quot;dialect&quot;</code></strong> on <code>/query</code> and <code>/run</code> (<code>native</code> / <code>pando-cql</code>, <code>cwb</code> / <code>cwb-cql</code>,
+<code>pmltq</code>, <code>tiger</code>; an unknown name is a 400). One entry point for the CLI and the server,
+<code>parse_in_dialect</code> (<code>src/query/dialect/dialect.h</code>); the dialect is part of the result cache's and the
+count jobs' keys, and the tier's denied features are checked on the translated query. FQS passes its
+<code>language</code> flag on as this field. pando-server also takes the language as the query's first word,
+in capitals, as FQS does (<code>PMLTQ a-node [ lemma = &quot;be&quot; ]</code>; <code>PANDO</code>, <code>CWB</code>, <code>CQP</code>, <code>PMLTQ</code>, <code>PML-TQ</code>,
+<code>TIGER</code>): the word is taken off and replaces <code>&quot;dialect&quot;</code>, so a front end without a language choice
+can send another dialect as it is. The answer's <code>query.language</code> names the language used.</p>
+<p>A program can start with a query in a dialect and go on with pando's own steps: when the dialect
+cannot read the whole text, the part up to the first <code>;</code> (outside quotes and brackets) is read in the
+dialect and the rest as pando CQL (<code>a-node [ lemma = &quot;be&quot; ]; freq by upos</code> with <code>pmltq</code>). This is how
+PML-TQ queries are followed up: pando's <code>freq</code> / <code>count by</code> / <code>coll</code> steps instead of PML-TQ's <code>&gt;&gt;</code>
+output filters.</p>
+<hr />
+<h2 id="availability-in-builds">Availability in builds</h2>
+<table>
+<thead>
+<tr>
+<th>Dialect</th>
+<th>In tree</th>
+<th>CMake</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>native</strong></td>
+<td>always</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>tiger</strong></td>
+<td>always</td>
+<td>linked into <code>pando</code> (no separate toggle)</td>
+</tr>
+<tr>
+<td><strong>cwb</strong></td>
+<td>optional</td>
+<td><strong><code>PANDO_CWB_DIALECT</code></strong> (default <strong>ON</strong>); <strong>OFF</strong> replaces the translator with a stub that errors at runtime</td>
+</tr>
+<tr>
+<td><strong>pmltq</strong></td>
+<td>optional</td>
+<td><strong><code>PANDO_PMLTQ_DIALECT</code></strong> (default <strong>ON</strong>); <strong>OFF</strong> replaces the translator with a stub</td>
+</tr>
+</tbody>
+</table>
+<p>To disable a dialect: configure with <strong><code>-DPANDO_CWB_DIALECT=OFF</code></strong> or <strong><code>-DPANDO_PMLTQ_DIALECT=OFF</code></strong>. The CLI <strong><code>--help</code></strong> text matches what was linked in.</p>
+<hr />
+<h2 id="cwb--cqp---cql-cwb">CWB / CQP (<code>--cql cwb</code>)</h2>
+<p><strong>Intent:</strong> A <strong>partial</strong> CWB/CQP-style front-end (lexer + recursive descent) that turns <strong>token query</strong> text into Pando’s <code>Program</code>: <strong>named</strong> assignments (<code>Name = pattern</code>), <strong>anonymous</strong> search patterns, and selected <strong>shell-style</strong> commands mapped to native <code>GroupCommand</code> (e.g. <strong><code>count by</code></strong>, <strong><code>group by</code></strong>, <strong><code>sort by</code></strong>, <strong><code>size</code></strong>, <strong><code>cat</code></strong>, <strong><code>tabulate</code></strong>). Multi-statement input is split on <strong><code>;</code></strong> (outside quoted strings). Output formatting is <strong>Pando’s</strong>, not CQP’s.</p>
+<p><strong>Well supported relative to other dialects</strong> because pando-CQL is modelled on CWB-style token patterns and attribute tests. Quoted-string behaviour for <strong><code>=</code></strong> inside <strong><code>[ ]</code></strong> follows the same <strong>literal vs regex</strong> heuristic as native CQL when <strong><code>--strict-quoted-strings</code></strong> is off; a backslash reaches the pattern as in CQP (<code>[word=&quot;\.&quot;]</code> is a full stop; see the <a href="PANDO-CQL-Reference.html#values-and-regular-expressions">CQL reference</a>).</p>
+<p><strong>Supported (representative):</strong></p>
+<ul>
+<li><strong>Named and anonymous</strong> <code>RegWordfExpr</code>-style token sequences with <strong><code>[ attr op value ]</code></strong>, <strong><code>[]</code></strong>, repetition <strong><code>? * + {m,n}</code></strong>, sequence concatenation.</li>
+<li><strong>Bare strings</strong> as in CQP: <code>&quot;the&quot;</code> is <code>[word=&quot;the&quot;]</code> (one token per hit), with flags (<code>&quot;the&quot; %c</code>) and in sequences (<code>&quot;in&quot; &quot;the&quot;</code>).</li>
+<li><strong><code>!=</code> with a pattern</strong> (<code>[lemma != &quot;.*e.*&quot;]</code>: tokens whose lemma does not match), and the flags <strong><code>%c</code></strong> (also on patterns: <code>&quot;the.*&quot;%c</code>, as in CQP — native pando-CQL keeps <code>%c</code> for literal comparisons), <strong><code>%d</code></strong> (literal comparisons) and <strong><code>%l</code></strong> (literal, also after <code>!=</code>).</li>
+<li><strong><code>count by &lt;attribute&gt;</code></strong> with basic forms (see trace output for ignored modifiers).</li>
+<li><strong><code>group by &lt;field&gt;[, &lt;field&gt; …]</code></strong> mapped to the native <strong><code>group</code></strong> command. Fields use Pando’s <strong><code>name.attribute</code></strong> form; CWB-style <strong><code>name attribute</code></strong> (space instead of a dot) is accepted and normalized (e.g. <code>match lemma</code> → <code>match.lemma</code>). <strong><code>match.lemma</code></strong> is also accepted as a single dotted token.</li>
+<li><strong><code>sort [Name] by &lt;field&gt; [%c|%d|%cd] [on &lt;from&gt;..&lt;to&gt;]</code></strong> → native <strong><code>sort</code></strong> of the named query (or <code>Last</code>), with CQP's semantics: the key is the whole match (<code>match</code>..<code>matchend</code>) unless boundaries are given; <code>%c</code> / <code>%d</code> sort case- / diacritic-insensitively; boundaries are <code>match</code>, <code>matchend</code> or a token label with an optional offset (<code>on matchend[1]..matchend[5]</code> sorts on the right context, <code>on match[-1]..match[-5]</code> on the left context read from right to left). Boundaries beyond the corpus are clamped to its first / last token, as in CQP. Equal keys keep corpus order (CQP's order among them is arbitrary).</li>
+<li><strong><code>size</code></strong> → native <strong><code>size</code></strong> (optional query name).</li>
+<li><strong><code>cat [Name] [from [to]]</code></strong> → native <strong><code>cat</code></strong>: the hits in their current order (sorted after <code>sort</code>); <code>from</code> / <code>to</code> are hit numbers from 0, <code>to</code> included. Without <code>to</code>, pando shows a page (the limit) from <code>from</code>, where CQP shows every hit to the end; redirection (<code>&gt; &quot;file&quot;</code>) is not supported.</li>
+<li><strong><code>tabulate</code></strong> → native <strong><code>tabulate</code></strong>: <code>tabulate [offset limit] field[, …]</code>, <code>tabulate QueryName offset limit field[, …]</code>, or <code>tabulate field[, …]</code> (default offset <code>0</code>, limit <code>1000</code>).</li>
+</ul>
+<p><strong>Not supported in this dialect</strong> (the parser throws with a specific message; use <strong><code>--cql native</code></strong> for full Pando):</p>
+<ul>
+<li><strong>CQP shell commands</strong> at statement start: <code>cat</code>, <code>save</code>, <code>show</code>, <code>set</code>, <code>discard</code>, <strong><code>intersect</code> / <code>union</code> / <code>diff</code> / <code>join</code> / <code>subset</code></strong>, <code>meet</code>, <code>info</code>, <code>dump</code>, <code>cut</code>, <code>mu</code>, <code>tab</code>, <code>exec</code>, macros, and similar keywords.</li>
+<li><strong><code>meet</code> / <code>join</code> on named query results</strong> (same class as shell combinators above).</li>
+<li><strong>Pattern features</strong> not mapped to the native condition AST, including: <strong><code>within</code> / <code>containing</code></strong> after the pattern; <strong>global <code>::</code></strong> constraints after the pattern; <strong>alternation <code>|</code></strong> between full token-sequence patterns at the top level; <strong>parenthesised groups</strong> with repetition in some forms; <strong>lookahead</strong> <code>[: … :]</code> / <code>[::]</code>; <strong>boolean <code>!</code></strong> and <strong><code>-&gt;</code></strong> inside <strong><code>[ ]</code></strong>; <strong>MU</strong> / <strong>TAB</strong> query forms; <strong>XML/anchor tags</strong> in the pattern; <strong>region append <code>&lt;&lt;</code></strong>; <strong><code>cut</code> / <code>show match …</code></strong> tails; <strong>redirection</strong> / <strong><code>into outfile</code></strong> (Pando has no query-directed file output).</li>
+<li><strong><code>count</code> / <code>group</code> / <code>size</code> / <code>tabulate</code></strong>: <code>on match</code> / anchor boundaries; for all of these and <code>sort</code>: <strong><code>cut</code></strong>, shell-style <strong><code>&gt;</code></strong> redirection. <code>sort … descending</code> / <code>reverse</code> are accepted but not applied.</li>
+</ul>
+<p><strong>Security / I/O:</strong> There is no <strong><code>into outfile</code></strong> or other query-driven disk write; use shell redirection on the CLI if you need a file.</p>
+<hr />
+<h2 id="pml-tq---cql-pmltq">PML-TQ (<code>--cql pmltq</code>)</h2>
+<p><strong>Intent:</strong> Accept <strong>PML-TQ–shaped</strong> text, parse it, and lower it to a native <strong><code>Program</code></strong>. PML-TQ in the wild targets <strong>multi-layer PML trees</strong>; Pando’s engine is <strong>token- and region-centric</strong>. The bridge therefore targets <strong>token + region</strong> corpora (e.g. TEITOK-style imports), not arbitrary PML XML graphs.</p>
+<p><strong>Two-stage translation:</strong></p>
+<ol>
+<li><strong>Native lexer/parser</strong> — follows the query part of perl-pmltq's grammar (<code>tree_query_grammar.txt</code>) and builds pando's query AST directly (no CQL text in between). If the input does not fit, parsing fails and the implementation may try (2).</li>
+<li><strong>Gold AST bridge</strong> (optional) — if environment variable <strong><code>PMLTQ_GOLD_JS_DIR</code></strong> is set, the query string is passed to an external <strong>Node.js</strong> pipeline (PEG parse → JSON AST). That AST is then lowered to a native program. <strong><code>PMLTQ_GOLD_SCRIPT</code></strong> can override the parser script path.</li>
+</ol>
+<p>If neither path succeeds, translation fails (the error text mentions whether the gold bridge was unavailable).</p>
+<p><strong>What the native parser reads:</strong></p>
+<ul>
+<li><strong>One top-level selector</strong>: a node type (<code>a-node</code>, <code>t-node</code>, <code>node</code>, <code>*</code>, … — all read as a token; or none: <code>[ … ]</code>), an optional <strong><code>$name :=</code></strong>, and the conditions in <code>[ … ]</code>.</li>
+<li><strong>Conditions</strong> joined by <strong><code>,</code></strong> or <strong><code>and</code></strong>: tests with <strong><code>=</code> / <code>!=</code></strong> (the value as it is), <strong><code>~</code> / <code>!~</code></strong> (a regular expression anywhere in the value), <strong><code>~*</code> / <code>!~*</code></strong> (ignoring case), <strong><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></strong>, <strong><code>in { … }</code> / <code>!in { … }</code></strong>; <strong><code>or</code></strong>, <strong><code>!</code></strong> and parentheses.</li>
+<li><strong>Nested nodes</strong> with <strong><code>child</code></strong> (the default), <strong><code>parent</code></strong>, <strong><code>descendant</code></strong>, <strong><code>ancestor</code></strong>, <strong><code>sibling</code></strong>. As in PML-TQ, a nested node in the condition list is a <strong>node of the match</strong>: <code>a-node [ upos = &quot;VERB&quot;, child a-node [ deprel = &quot;obj&quot; ] ]</code> gives one result per verb–object pair, and becomes the chain <code>n1:[upos=&quot;VERB&quot;] &gt; n2:[deprel=&quot;obj&quot;]</code>. Names given with <code>$o :=</code> are the tokens' names, so later steps can use them (<code>; freq by o.lemma</code>).</li>
+<li><strong>Subqueries</strong> — a nested node with <strong>occurrences</strong> (<code>0x</code>, <code>1+x</code>, <code>2x</code>, <code>2-x</code>, <code>1..3x</code>, alternatives <code>0|2+x</code>), or after <code>and</code> / under <code>or</code> / <code>!</code> (as 1+x) — are <strong>conditions</strong> on the outer node: <code>child [...]</code>, <code>not child [...]</code>, <code>count(child [...]) &gt;= 2</code>. One result per outer node.</li>
+<li><strong>References</strong> between nodes of the match: <code>lemma = $v.lemma</code> (the same value on both), <code>$a != $b</code>.</li>
+<li>Different nodes are different tokens (PML-TQ; <code>+</code> before a nested node lets it overlap).</li>
+<li><strong><code>a-root</code></strong>: pando has no root node, so it is a condition — <code>a-root [ child a-node X ]</code> is X with <code>deprel = &quot;root&quot;</code> (the sentence's root word), <code>a-root [ descendant a-node X ]</code> is any X, <code>parent a-root []</code> is <code>deprel = &quot;root&quot;</code> (with <code>0x</code>: not the root word), <code>ancestor a-root []</code> always holds. <code>a-root</code> alone, with conditions, or with more than one related node is refused.</li>
+</ul>
+<p><strong>Shapes of the match.</strong> pando matches the nodes as a chain of tokens. Nodes with the same head — the
+direct dependents of one node, and siblings — follow each other with the relation <code>~</code> (same head):</p>
+<pre><code class="language-text">a-node [ upos = &quot;VERB&quot;, child a-node [ deprel = &quot;nsubj&quot; ], child a-node [ deprel = &quot;obj&quot; ],
+         child a-node [ deprel = &quot;iobj&quot; ] ]
+→ n1:[upos=&quot;VERB&quot;] &gt; n2:[deprel=&quot;nsubj&quot;] ~ n3:[deprel=&quot;obj&quot;] ~ n4:[deprel=&quot;iobj&quot;]
+</code></pre>
+<p>So a node may have any number of direct dependents in the match, and a parent or ancestor above
+it, as long as <strong>at most one</strong> of those dependents has matched nodes of its own (it ends the run:
+<code>… ~ n4 &gt; x</code>). One result per combination of nodes, all different words, as in PML-TQ. A tree that
+branches further — two dependents each with their own dependents, and a parent above — is refused
+with a message saying so; give the extra nodes occurrences to make them conditions
+(<code>1+x child a-node [ … ]</code>). <code>descendant</code> / <code>ancestor</code> nodes are related by their path, not by <code>~</code>.</p>
+<p><strong>What it does not read:</strong> trees that branch further than above, optional nodes (<code>?child</code>), relations other than the five above (<code>order-precedes</code>, <code>depth-first-…</code>, <code>same-tree-as</code>, PML references), lengths (<code>descendant{1,3}</code>), functions in tests (<code>sons()</code>, <code>lower()</code>), several top-level selectors, and <code>member</code>. Of the <strong><code>&gt;&gt;</code></strong> output filters only <code>&gt;&gt; distinct $a.attr, …</code> and <code>count(over $a.attr)</code>; a query is followed up with pando's own steps instead: <code>a-node $v := [ … ]; freq by v.lemma</code> (see above).</p>
+<p><strong><code>--pmltq-export-sql</code>:</strong> Emits <strong>ClickPMLTQ-style SQL</strong> only (no corpus load). Requires <strong><code>--cql pmltq</code></strong>, a query on the command line, and the <strong>JavaScript</strong> helpers described in <strong><code>pando --help</code></strong> (typically a <strong><code>pmltq2sql-optimized.js</code></strong> next to the PEG bundle, plus <strong><code>PMLTQ_GOLD_JS_DIR</code></strong>).</p>
+<p><strong>Gaps / difficulty:</strong> What the dialect does not lower (especially <strong><code>&gt;&gt;</code> output filters</strong>, trees that branch further than one run of same-head nodes, multi-selector queries) is inventoried with effort estimates in <strong><a href="https://github.com/ufal/pando/blob/a7dbe56/dev/PMLTQ-ROADMAP.md"><code>dev/PMLTQ-ROADMAP.md</code></a></strong>.</p>
+<hr />
+<h2 id="tigersearch-style-macros---cql-tiger">TIGERSearch-style macros (<code>--cql tiger</code>)</h2>
+<p><strong>Intent:</strong> Small <strong>line-oriented</strong> preprocessor for constituency-friendly queries on corpora with <strong><code>node</code></strong> (or similar) <strong>region</strong> annotations. Each non-empty, non-comment line is either expanded or passed through unchanged, then the combined text is parsed as <strong>native CQL</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Line prefix</th>
+<th>Expansion (conceptually)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>dom PARENT CHILD</code></strong></td>
+<td>Two named <strong><code>node</code></strong> anchors and <strong><code>:: contains(parent, child) = 1</code></strong> (geometric containment of spans).</td>
+</tr>
+<tr>
+<td><strong><code>idom PARENT CHILD</code></strong></td>
+<td>Two named <strong><code>node</code></strong> anchors and <strong><code>:: rchild(parent, child) = 1</code></strong> (immediate dominance via <strong><code>.par</code></strong> on nested structures).</td>
+</tr>
+<tr>
+<td><strong><code>cat CATEGORY</code></strong></td>
+<td>Region anchor for <strong><code>node type=CATEGORY</code></strong> and a token.</td>
+</tr>
+<tr>
+<td><strong><code># …</code></strong></td>
+<td>Comment (line skipped).</td>
+</tr>
+<tr>
+<td><em>anything else</em></td>
+<td>Treated as <strong>native CQL</strong> for that segment.</td>
+</tr>
+</tbody>
+</table>
+<p>Lines are joined with <strong><code>;</code></strong> between expansions. <strong><code>idom</code></strong> needs a <strong>nested</strong> constituency-style index with parent links (see <a href="Constituency-and-Nested-Regions.html">Constituency and nested regions</a>).</p>
+<p><strong>Examples:</strong></p>
+<pre><code class="language-text">dom S NP
+idom VP NP
+cat NP
+</code></pre>
+<pre><code class="language-text">dom S NP
+cat VP
+</code></pre>
+<p><strong>Scope:</strong> This is <strong>not</strong> a full TIGERSearch or TIGER XML query language — only the macros above plus pass-through native CQL.</p>
+<hr />
+<h2 id="hit-counts-compared-with-manatee--kontext-and-cqp">Hit counts compared with Manatee / KonText and CQP</h2>
+<p>The same query on the same data can give a different number of hits in pando, Manatee and CQP.
+When it does, it is one of these counting rules:</p>
+<ul>
+<li><strong>Sentence boundaries.</strong> Like Manatee and CQP, pando does not keep a sequence inside a sentence
+unless the query says so (<code>[] [] within s</code>). An index can set a default: <code>default_within</code>
+(<code>&quot;default_within&quot;: &quot;text&quot;</code> in the JSONL header, then <code>default_within=text</code> in <code>corpus.info</code>)
+applies to every query without a <code>within</code> of its own. If pando counts fewer hits than Manatee,
+check <code>corpus.info</code> for <code>default_within</code> first.</li>
+<li><strong>Variable lengths.</strong> For a pattern of variable length (<code>[upos=&quot;ADJ&quot;] []{0,3} [upos=&quot;NOUN&quot;]</code>)
+pando and Manatee count every variant that matches; CQP keeps at most one match per start
+position (its default matching strategy), so it reports fewer.</li>
+<li><strong>Dependency queries.</strong> Some engines report a head once however many matching dependents it
+has; pando reports one hit per combination of matched tokens (as PML-TQ does).</li>
+<li><strong>Regular expressions and quoted strings.</strong> In pando-CQL <code>&quot;…&quot;</code> is a regular expression when it
+contains regex characters, unless <code>--strict-quoted-strings</code> is set; <code>%c</code> / <code>%d</code> fold case and
+diacritics as in CQP (see <a href="PANDO-CQL-Reference.html#values-and-regular-expressions">the reference</a>).</li>
+</ul>
+<p><a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Engine-Benchmark.md#count-discrepancies">Engine benchmark</a> lists the differences measured on real
+corpora.</p>
+<h2 id="quick-comparison">Quick comparison</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>cwb</strong></th>
+<th><strong>pmltq</strong></th>
+<th><strong>tiger</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Build</strong></td>
+<td>Optional library</td>
+<td>Optional library</td>
+<td>Always</td>
+</tr>
+<tr>
+<td><strong>Typical use</strong></td>
+<td>CQP-like token queries, <code>count by</code></td>
+<td>PML-TQ experiments, TEITOK token+region</td>
+<td>Constituency macros</td>
+</tr>
+<tr>
+<td><strong>Full language parity</strong></td>
+<td>No — subset</td>
+<td>No — native grammar small; gold bridge optional</td>
+<td>No — three macros + pass-through</td>
+</tr>
+</tbody>
+</table>
+<p>For <strong>native</strong> syntax, see the tutorial <strong><a href="PANDO-CQL.html">PANDO-CQL.md</a></strong> and the <strong><a href="PANDO-CQL-Reference.html">reference</a></strong>. For CLI flags that affect parsing (e.g. <strong><code>--strict-quoted-strings</code></strong>), see <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/CLI-Reference.md">CLI reference</a>.</p>
+</main>
+<footer>From the <a href="https://github.com/ufal/pando/blob/a7dbe56/wiki/Query-Language-and-CQL.md">pando wiki</a> at the pando Korpora bundles (a7dbe56). pando: © Institute of Formal and Applied Linguistics, Charles University, MIT licence.</footer>
+</body>
+</html>

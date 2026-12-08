@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Morphology</title>
+<meta name="description" content="UD specifies a complete morpho-syntactic representation that can be applied cross-linguistically. This effectively means that grammatical notions may be indicated via word forms (morphologically) or…">
+<link rel="stylesheet" href="../../css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="../../index.html">Korpora Help</a> › <a href="../../ud/index.html">Universal Dependencies</a></nav>
+
+<main>
+<h1 id="morphology-general-principles">Morphology: General Principles</h1>
+<p>UD specifies a complete morpho-syntactic representation that can be applied cross-linguistically. This effectively means that grammatical notions may be indicated via word forms (morphologically) or via dependency relations (syntactically). The morphological specification of a (syntactic) word in the UD scheme consists of three levels of representation:</p>
+<ul>
+<li>A <em>lemma</em> representing the semantic content of the word.</li>
+<li>A <em>part-of-speech tag</em> representing the abstract lexical category associated with the word.</li>
+<li>A set of <em>features</em> representing lexical and grammatical properties that are associated with the particular word form.</li>
+</ul>
+<p>Lemmas are typically determined by language-specific dictionaries and lexica. In contrast, the
+part-of-speech tags and grammatical properties are taken from two universal inventories defined below.</p>
+<p>Unlike in various language-specific tagsets, the universal tags and features do not
+include means to mark <em>fused words</em> (a word that is result of
+merging two other words, which are syntactically independent and belong to
+different parts of speech):
+Czech <em>dělals (dělal + jsi</em> ... main verb + auxiliary); <em>proň (pro + něj</em> ... preposition + pronoun);
+German <em>zum (zu + dem</em> ... preposition + article);
+Spanish <em>dámelo (da + me + lo</em> ... verb + clitics) etc.
+The only truly general approach to fused words in UD is to exploit the distinction between tokens and (syntactic) words,
+and to apply a language-specific processing step that splits tokens into syntactic words
+where necessary. Every syntactic word then gets its own part-of-speech tag
+and features. See also <a href="../overview/tokenization.html">Tokenization</a> and
+<a href="../overview/format.html">Format</a>.</p>
+<h2 id="lemmas">Lemmas</h2>
+<p>The <code>LEMMA</code> field should contain the canonical or base form of the word, which is the form typically found in dictionaries.
+If a language is agglutinative, this is typically the form with no inflectional affixes; in fusional languages,
+the lemma is usually the result of a language-particular convention.
+If the lemma is not available, an underscore (&quot;<code>_</code>&quot;) can be used to indicate its absence.</p>
+<p>At present, treebanks have considerable leeway in interpreting what &quot;canonical or base form&quot; means.
+Except perhaps in rare cases of suppletion, one form should be the chosen as the lemma of a verb, noun, determiner, or pronoun paradigm.
+The lemma of adjectives and adverbs should be the positive form (in languages with comparative and superlative forms).
+The lemma does not remove derivational morphology, so the lemma of [en] <em>organizations</em> is <em>organization</em> not <em>organize</em> (nor <em>organ</em>).
+In general, a canonical form should collapse inflectional and minor orthographic/spelling variation
+(such as casing, accents/diacritics, and typos). In the lemma field, some treebanks may choose
+to aggressively normalize spelling variation that may reflect dialect or authorial style.</p>
+<p>Abbreviated/shortened forms can be mapped to their full spelling as the lemma
+in conjunction with the feature <a href="../feat/Abbr.html"><code>Abbr=Yes</code></a>, provided that the full spelling
+is a single word. Abbreviations that would expand to multiple words should be retained in the lemma.</p>
+<p>The <code>LEMMA</code> field should not be used to encode features or other similar properties of the word (use <code>FEATS</code> and <code>MISC</code> instead; see <a href="../overview/format.html">format</a>).</p>
+<p>Some corpora use numerical specifiers to distinguish homonymous lemmas, different word senses etc. (e.g. [en] <em>can-1</em> vs. <em>can-2</em>).
+In UD, such specifiers must not appear in the <code>LEMMA</code> field because they are not part of the canonical surface form.
+If unique lemma identifiers are available, they can be preserved in the <code>MISC</code> column in the optional <code>LId</code> attribute
+(<code>LId=can-1</code>).</p>
+<h3 id="lemmas-of-misspelled-words">Lemmas of misspelled words</h3>
+<p><em>Details at: <a href="../overview/typos.html">Typos and Other Errors</a></em></p>
+<p>In addition to normalizing spelling in lemmas, treebanks are encouraged to adopt the optional morphological feature
+<a href="../feat/Typo.html"><code>Typo=Yes</code></a> for clear accidental misspellings of a word (e.g. <em>ltake</em> for <em>take</em> or <em>too</em> for <em>to</em>).
+Typos of words in closed-class categories can be found in a corpus by inspecting word frequencies in each category.
+Treebank maintainers should take care not to use <code>Typo=Yes</code> for words that may reflect actual linguistic variation,
+e.g., dialect, style, or nonnative grammar.</p>
+<p>On occasion, a typo or abbreviation will apply to an inflected word (e.g. <em>hadd</em> for <em>had</em>), and thus the lemma
+should both normalize the spelling and remove the inflection.</p>
+<p>For incorrectly split words, the first segment should be treated as morphologically representing the entire word,
+so it should have the lemma for the entire word, as described at <a href="../overview/typos.html">Typos and Other Errors</a>.</p>
+<h2 id="part-of-speech-tags">Part-of-Speech Tags</h2>
+<p>The list of <a href="../index.html#pos">universal POS tags</a> is a fixed list containing 17 tags.
+It is possible that some tags will not be used in some languages. However, the list cannot be extended to cover
+language-specific extensions. Instead, more fine-grained classification of words can be achieved via the use of
+<a href="../index.html#feat">features</a> (see below).</p>
+<p>Also, note that the <a href="../overview/format.html">CoNLL-U format</a>
+allows an additional XPOS, taken from a language-specific
+(or corpus-specific) tagset. Such language-specific XPOSes have their own
+data column and are not mixed with the universal POS tags.</p>
+<p>The universal POS tags consist of uppercase English letters <code>[A-Z]</code> only.
+Just one tag per word is expected, and it should not be empty. (Use the <code>X</code> tag
+instead of underscore if no other tag is appropriate.)</p>
+<h3 id="tagging-principles">Tagging principles</h3>
+<p>A word's category should be primarily determined by prototypical (expected) syntactic behavior,
+as typically recorded in a dictionary, rather than by the context of a particular sentence.
+Syntax still plays an important role, especially in cross-linguistic mapping of same-named categories.
+However, prototypical (expected) syntactic behavior is of more importance than function performed in exceptional contexts.</p>
+<p>Morphological behavior may be a good indicator in some languages.
+If, for example, a language uses distinct inflection patterns for nouns and adjectives, then
+morphology can be used to distinguish these two categories. Exceptions cannot be excluded but they
+should be really exceptional and well grounded; when in doubt, use the category determined by
+morphology (if available).</p>
+<p>Ambiguous words (belonging to two or more categories) do exist. Sometimes by pure coincidence
+([en] <em>the can</em> vs. <em>can = to be able to</em>). Sometimes the two words are related but differ
+morphologically ([en] <em>the book(s)</em> vs. <em>to book, booked, booking</em>).</p>
+<p>Perhaps the most difficult part are ambiguous function words that do not inflect (i.e. morphology
+does not help us), yet they perform two or more <em>significantly</em> different syntactic functions,
+which we normally associate with different parts of speech. The two functions may not be equally
+frequent but each of them is more frequent than what could be labeled as a mere exception (i.e.,
+the <em>wait for his ‘yes’</em> example below is exceptional). Disambiguating such pairs clearly depends
+on the context of the given sentence where the word is used.
+So how do we know that the difference is “significant enough”? One clue is that the word, when
+translated to another language, gets two different translations with different POS tags (e.g.,
+the English <em>no</em> as response interjection, vs. negative determiner). Another clue comes from
+contrasting the UD relations used for the two functions. For example, distinguishing <code>PRON</code>
+from <code>SCONJ</code> ([en] <em>that</em>, [es] <em>que</em>, [ru] <em>что</em> / <em>čto</em>) is important because pronouns, unlike
+conjunctions, may become core arguments and fill valency slots of verbs. Distinguishing <code>SCONJ</code>
+from <code>ADP</code>, or <code>CCONJ</code> from <code>ADV</code> seems less crucial and we can keep just one POS tag
+for each such word, based on prototypical usage.</p>
+<h3 id="using-a-word-vs-mentioning-it">Using a word vs. mentioning it</h3>
+<p>The universal POS tags should capture regular, prevailing syntactic behavior, as well as morphological characteristics
+when available, and should not reflect sentence-specific exceptional behavior. In particular, the POS tags do not distinguish actual usage of a word from just mentioning it. Thus in both the following examples, <em>yes</em> will be tagged as interjection:</p>
+<ul>
+<li><em>Yes, I think so.</em></li>
+<li><em>I am waiting for his ‘yes’ on the matter.</em></li>
+</ul>
+<p>Similarly, in both the following examples, <em>precede</em> will be tagged as verb:</p>
+<ul>
+<li><em>Such discussion must precede every decision.</em></li>
+<li><em>He pronounced ‘precede’ in a funny way.</em></li>
+</ul>
+<h3 id="pronominal-words">Pronominal words</h3>
+<p>Pronominal words are <a href="../pos/PRON.html">pronouns</a>, <a href="../pos/DET.html">determiners</a> (articles and pronominal adjectives),
+pronominal <a href="../pos/ADV.html">adverbs</a> <em>(where, when, how)</em>, and in traditional grammars of some languages also pronominal <a href="../pos/NUM.html">numerals</a> <em>(how much)</em>.</p>
+<ul>
+<li>In most cases it is straightforward to determine whether a word is pronominal (see also the <a href="../feat/PronType.html">PronType</a> feature)
+but the borderline between indefinite determiners and adjectives is slightly fuzzy. Related languages should synchronize the lists of words
+they treat as pronominal. The rest of these guidelines demarcate borders within the pronominal group.</li>
+<li>Pronominal adverbs are tagged <code>ADV</code>. Their pronominality is encoded using the <code>PronType</code> feature. Their typical syntactic function is to modify verbs.</li>
+<li>Articles <em>(the, a, an)</em> are always tagged <code>DET</code>; their <code>PronType</code> is <code>Art</code>.</li>
+<li>Pronominal numerals (quantifiers) are tagged <code>DET</code>; besides <code>PronType</code>, they also use the <a href="../feat/NumType.html">NumType</a> feature.</li>
+<li>Words that behave similar to adjectives are <code>DET</code>.
+(We understand the <code>DET</code> class as pro-adjectives, which is a slightly broader sense than what is usually regarded as determiners in English.
+In particular, it is possible that one nominal is modified by more than one determiner.) Similar behavior means:
+<ul>
+<li>They are more likely to be used attributively (modifying a noun phrase) than substantively (replacing a noun phrase). They may occur alone, though.
+If they do, it is either because of ellipsis, or because the hypothetical modified noun is something unspecified and general, as in <em>All [visitors] must pay.</em></li>
+<li>Their inflection is similar to that of adjectives, and distinct from nouns. They agree with the nouns they modify.
+Especially the ability to inflect for gender is typical for adjectives and determiners.
+(Gender of nouns is determined lexically and determiners may be required by the grammar to agree with their nouns in gender; therefore they need to inflect for gender.)</li>
+</ul>
+</li>
+<li>Non-possessive personal, reflexive or reciprocal pronouns are always tagged <code>PRON</code>.</li>
+<li>Possessives vary across languages. In some languages the above tests put them in the <code>DET</code> category.
+In others, they are more like a normal personal pronoun in a specific case (often the genitive), or a personal pronoun with an adposition; they are tagged <code>PRON</code>.</li>
+<li>When the above rules do not help, the category should be based on what the traditional grammar of the language says.</li>
+<li>Ideally, language-specific documentation should list pronominal words and their category. These are all closed classes so it should not be difficult.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<p>The guidelines for the following special cases are documented on the referenced pages
+for specific POS tags:</p>
+<ul>
+<li>Abbreviations and acronyms: described under <a href="../pos/SYM.html">SYM</a></li>
+</ul>
+<h2 id="features">Features</h2>
+<p>Features are additional pieces of information about the word, its part of speech
+and morphosyntactic properties. Every feature has the form <code>Name=Value</code> and
+every word can have any number of features, separated by the vertical bar, as in
+<code>Gender=Masc|Number=Sing</code>.</p>
+<p>Analogically to part-of-speech tags, features describe the word form but not
+necessarily its exact function in the given sentence. Most of the features are
+for locating the form in a slot of a morphological paradigm, and are canonical
+labels for the slot. Thus, for example, the <a href="../feat/Voice.html">Voice</a> feature is used in Czech
+to distinguish passive participles (<em>prodán</em> “sold” <code>Voice=Pass</code>), which are
+morphologically distinct from active participles (<em>prodal</em> “sold” <code>Voice=Act</code>);
+however, the feature is not used with participles in German, where the same
+form is used in active and passive constructions alike (cf. <em>Er hat es
+verkauft</em> “He has sold it” vs. <em>Es wurde verkauft</em> “It was sold”).
+On the other hand, some word forms are homonymous and context must be used to
+identify the paradigm slot to which they belong. For example, the morphological
+paradigm of Czech nouns distinguishes nominative and accusative (among other
+<a href="../feat/Case.html">Case</a> values), as in <em>matka</em> “mother” <code>Case=Nom</code> vs. <em>matku</em> <code>Case=Acc</code>.
+Nevertheless, due to case syncretism, some other lexemes have the same form in these
+two paradigm slots, e.g. <em>píseň</em> “song” is either <code>Case=Nom</code> or <code>Case=Acc</code> and
+it has to be disambiguated by context.</p>
+<p>We provide an <a href="../index.html#feat">inventory of
+features</a> that are attested in multiple corpora and it is thus
+desirable that they are encoded in a uniform way.
+The list is certainly not exhaustive and later versions of the standard
+may include new features or values found in new languages, corpora or tagsets.</p>
+<p>Users can extend this set of universal features and add language-specific
+features when necessary. Such features should be described in the language-specific
+documentation and follow the general principles outlined here.
+Universal and language-specific features of a word are listed together in the FEATS column.</p>
+<ul>
+<li>There are two types of identifiers:
+<ul>
+<li>feature names = <em>features</em></li>
+<li>feature values = <em>values</em></li>
+</ul>
+</li>
+<li>All identifiers (both features and values) consist of English letters or,
+occasionally, digits 0-9. The first letter is always uppercase.
+The other letters are generally lowercase, except for positions where new
+internal words are marked for better readability (e.g. <code>NumType</code>).
+This makes features distinct from the
+<a href="../index.html#pos">universal POS tags</a>
+(all uppercase) and from the
+<a href="../index.html#dep">universal dependency relations</a>
+(all lowercase).</li>
+<li>A feature of a word should always be fully specified in the data, i.e. both
+the feature name and the value should be identified: <code>PronType=Prs</code>.
+Note that the values are not guaranteed to be unique across features,
+e.g. <code>Sup</code> could denote the superessive case, superlative degree of comparison
+or supine (a verb form).</li>
+<li>Not mentioning a feature in the data implies the empty value,
+which means that the feature is either irrelevant for this part of speech,
+or its value cannot be determined for this word form due to language-specific reasons.</li>
+<li>It is possible to declare that a feature has two or more values for a given word:
+<code>Case=Acc,Dat</code>. The interpretation is that the word may have one of these values
+but we cannot decide between them. Such <em>multivalues</em> should be used sparingly.
+They should not be used if the value list would cover the whole value space,
+or the subspace valid for the given language.
+That would mean that we cannot tell anything about this feature for the given word,
+and then it is preferable to just leave the feature out.</li>
+<li>Canonical ordering: features of one word (appearing on the same line) are
+always ordered alphabetically; if a feature has multiple values, these are
+ordered alphabetically, too. This rule facilitates cases when it is necessary
+to compare feature sets of two words.
+Alphabetical sorting means that uppercase letters are considered identical to their lowercase counterparts.
+So for example, <code>Number</code> precedes <code>NumType</code>.</li>
+<li>Description of individual features usually hints what parts of speech the
+feature is likely to appear with. This information is intended to help
+understand the typical usage of the feature; however, it is <em>not a strict rule!</em>
+Applicability of features to parts of speech is very language-dependent
+and it should never be assumed that the feature cannot appear together with
+a particular POS tag.</li>
+</ul>
+<h3 id="lexical-features">Lexical Features</h3>
+<p>All of these can be considered attributes of lexemes or lemmas (rather than
+individual word forms) and they represent a fine-grained
+sub-classification of words.</p>
+<h3 id="inflectional-features">Inflectional Features</h3>
+<p>These are mostly features of word forms rather than lemmas.
+There are exceptions: for instance, gender of nouns is
+usually a lexical feature (all word forms of one lemma have the same gender).
+However, other parts of speech (adjectives, pronouns, verbs) may inflect for
+gender because of agreement with nouns.</p>
+<h3 id="layered-features">Layered Features</h3>
+<p>In some languages, some features are marked more than once on the same word.
+We say that there are several <em>layers</em> of the feature.
+The exact meaning of individual layers is language-dependent.</p>
+<p>For example, possessive adjectives, determiners and pronouns may have two
+different values of <a href="https://universaldependencies.org/u/overview/">u-feat/Gender</a> and two of <a href="https://universaldependencies.org/u/overview/">u-feat/Number</a>. One of the values is determined
+by agreement with the modified (possessed) noun. This is parallel to other
+(non-possessive)
+adjectives and determiners that agree in gender and number with the nouns they
+modify. The other value is determined lexically because it is a property of
+the possessor.</p>
+<p>For detailed examples of layered features, see
+<a href="../overview/feat-layers.html">Layered Features</a>.</p>
+<p>If a feature is (can be) layered in a language, the name of the feature must
+indicate the layer. An additional identifier in square brackets is used to
+distinguish layers, e.g. <code>Gender[psor]</code> for the possessor's gender.
+We recommend that the layer identifiers consist of lowercase English letters
+<code>[a-z]</code> and/or digits <code>[0-9]</code>.
+The layers, their meaning and their
+identifiers must be defined in a language-specific extension to this
+documentation. For each layered feature, one layer may be defined as default
+and the corresponding features then appear without identifier,
+e.g. <code>Gender=Masc|Gender[psor]=Fem</code>.</p>
+</main>
+<footer>From the <a href="https://universaldependencies.org/u/overview/morphology.html">Universal Dependencies guidelines</a>, release r2.19 (<a href="https://github.com/UniversalDependencies/docs">UniversalDependencies/docs</a>, Apache License 2.0, © the UD contributors). The examples are drawn by Korpora from the guidelines’ own notation.</footer>
+</body>
+</html>
