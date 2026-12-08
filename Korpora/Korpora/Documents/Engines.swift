@@ -10,6 +10,9 @@ enum Engines {
     static let `default`: any CorpusEngine = {
         do {
             return PandoEngine(library: try PandoLibrary.find())
+        } catch PandoError.libraryUnavailable(let reason) {
+            // The reason alone: it is thrown again as `libraryUnavailable`, which says the rest.
+            return UnavailableEngine(reason: reason)
         } catch {
             return UnavailableEngine(reason: "\(error)")
         }

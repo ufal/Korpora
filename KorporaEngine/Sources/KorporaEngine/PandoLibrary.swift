@@ -78,7 +78,11 @@ public final class PandoLibrary: @unchecked Sendable {
     public static func find() throws -> PandoLibrary {
         var tried: [String] = []
         for path in candidatePaths() {
-            do { return try PandoLibrary(path: path) } catch { tried.append("\(path): \(error)") }
+            // The reason alone: it names the path already (dlerror's text, or the missing symbol), and the error thrown
+            // below says once that the library isn't available.
+            do { return try PandoLibrary(path: path) } catch PandoError.libraryUnavailable(let reason) { tried.append(reason) } catch {
+                tried.append("\(path): \(error)")
+            }
         }
         throw PandoError.libraryUnavailable(tried.joined(separator: "; "))
     }

@@ -113,6 +113,10 @@ final class ConcordanceViewController: NSViewController {
         statusLabel.font = .systemFont(ofSize: 11)
         statusLabel.textColor = .secondaryLabelColor
         statusLabel.lineBreakMode = .byTruncatingTail
+        // A long status (an error from the engine can be hundreds of characters) is cut short, not a reason to widen
+        // the window: below the window's own size priority, so the label gives way first. The whole text is its
+        // tooltip (`showStatus`).
+        statusLabel.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
 
         root.addSubview(queryField)
         patternsButton.translatesAutoresizingMaskIntoConstraints = false
@@ -655,9 +659,9 @@ final class ConcordanceViewController: NSViewController {
                     try FileManager.default.moveItem(at: partial, to: url)
                 }
                 ExportMetadata.write(source, to: url)
-                statusLabel.stringValue = document.status
+                showStatus(document.status)
             } catch {
-                statusLabel.stringValue = document.status
+                showStatus(document.status)
                 showErrorAlert(error)
             }
         }
@@ -1382,7 +1386,7 @@ final class ConcordanceViewController: NSViewController {
         }
         // Whether the corpus has trees is known once the search has run.
         updateDisclosureColumn()
-        statusLabel.stringValue = document.status
+        showStatus(document.status)
         cancelHintLabel.isHidden = !document.isSearching
         // Rows are read from the engine a window at a time (`ConcordanceDocument.row(at:)`), so the table
         // is told only how many there are.
@@ -1476,6 +1480,12 @@ final class ConcordanceViewController: NSViewController {
 
     /// The extended context window for a line, showing the passage or (a corpus with dependencies) a drawing.
     /// `display` nil: as set in Settings > Trees (in a corpus with dependencies; else the text).
+    /// The status line, with the whole text as its tooltip for when it is cut short.
+    private func showStatus(_ status: String) {
+        statusLabel.stringValue = status
+        statusLabel.toolTip = status.isEmpty ? nil : status
+    }
+
     private func openExtendedContextWindow(for row: Int, showing display: ExtendedContextDisplay? = nil) {
         Task { @MainActor in
             do {
