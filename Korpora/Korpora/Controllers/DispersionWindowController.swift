@@ -11,6 +11,7 @@ final class DispersionWindowController: NSWindowController {
         let window = NSWindow(contentViewController: viewController)
         window.setContentSize(NSSize(width: 640, height: 340))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.tabbingMode = .disallowed // an auxiliary window, of one concordance (docs/windows-and-tabs.md)
         window.contentMinSize = NSSize(width: 360, height: 240)
         window.title = source?.title(kind) ?? kind
         self.init(window: window)

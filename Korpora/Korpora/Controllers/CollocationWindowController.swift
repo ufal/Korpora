@@ -13,6 +13,7 @@ final class CollocationWindowController: NSWindowController {
         let window = NSWindow(contentViewController: viewController)
         window.setContentSize(NSSize(width: 480, height: source == nil ? 360 : 430))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.tabbingMode = .disallowed // an auxiliary window, of one concordance (docs/windows-and-tabs.md)
         window.title = source?.title(kind) ?? kind
         self.init(window: window)
         source?.onNameChange { [weak window] in window?.title = source?.title(kind) ?? kind }

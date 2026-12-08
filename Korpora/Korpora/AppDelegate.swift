@@ -145,7 +145,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         main.addItem(fileMenuItem)
         let fileMenu = NSMenu(title: "File")
         fileMenuItem.submenu = fileMenu
-        fileMenu.addItem(withTitle: "New Concordance", action: #selector(NSDocumentController.newDocument(_:)), keyEquivalent: "n")
+        // As in Safari: a new concordance in a window, or in a tab of the front window (docs/windows-and-tabs.md).
+        // AppKit adds Close Window and Close Tab, the tab items of the View and Window menus, and the window list.
+        fileMenu.addItem(withTitle: "New Window", action: #selector(KorporaDocumentController.newWindow(_:)), keyEquivalent: "n")
+        fileMenu.addItem(withTitle: "New Tab", action: #selector(KorporaDocumentController.newTab(_:)), keyEquivalent: "t")
         fileMenu.addItem(withTitle: "Open…", action: #selector(NSDocumentController.openDocument(_:)), keyEquivalent: "o")
         fileMenu.addItem(.separator())
         fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
@@ -228,6 +231,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         windowMenu.addItem(.separator())
         windowMenu.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         NSApp.windowsMenu = windowMenu
+        WindowsMenuList.shared.install(in: windowMenu)
 
         // Help: the help book (docs/help.md); as NSApp.helpMenu it gets the system's search field.
         let helpMenuItem = NSMenuItem()

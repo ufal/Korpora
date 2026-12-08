@@ -467,7 +467,7 @@ final class ConcordanceDocument: NSDocument {
     private var shownObservers: [NSObjectProtocol] = []
 
     private func replayWhenShown(in window: NSWindow?) {
-        status = "The search starts when this window is shown."
+        status = "The search starts when this concordance is shown."
         guard let window else { startDeferredSearch(); return }
         for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didBecomeKeyNotification] {
             shownObservers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
@@ -543,6 +543,30 @@ final class ConcordanceDocument: NSDocument {
             replayWhenShown(in: controller.window)
         } else {
             replay()
+        }
+    }
+
+    /// Shows the window where File > New Window or New Tab asked for it (`KorporaDocumentController.placement`).
+    override func showWindows() {
+        guard let window = windowController?.window, !window.isVisible,
+              let placement = (NSDocumentController.shared as? KorporaDocumentController)?.placement else {
+            super.showWindows()
+            return
+        }
+        switch placement {
+        case .tab:
+            // The front concordance window: the main window when it is one, else the nearest one behind it.
+            let front = ([NSApp.mainWindow] + NSApp.orderedWindows).compactMap { $0 }.first {
+                $0 !== window && $0.isVisible && $0.windowController is ConcordanceWindowController
+            }
+            guard let front else { super.showWindows(); return }
+            front.addTabbedWindow(window, ordered: .above)
+            window.makeKeyAndOrderFront(nil)
+        case .window:
+            // Not a tab, whatever the system prefers; afterwards a tab can be dragged into it as into any other.
+            window.tabbingMode = .disallowed
+            super.showWindows()
+            window.tabbingMode = .automatic
         }
     }
 

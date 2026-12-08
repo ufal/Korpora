@@ -71,6 +71,7 @@
 		7493A2B00E35294C4A83B5DF /* SubcorpusValuePickerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2EE2396662652C35562289 /* SubcorpusValuePickerModel.swift */; };
 		74DDB78063606DD0DF6872E6 /* PaperSafeDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60D663EE612B1052D505E72 /* PaperSafeDrawing.swift */; };
 		753C61BDF55CC67A1C13E23A /* ExtendedContextOverlayInsetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE6AD349C15F21FFD850145 /* ExtendedContextOverlayInsetTests.swift */; };
+		75C59A77D68BE6C2274B5E3C /* WindowsMenuList.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD5033BC84A7E87CA9E06616 /* WindowsMenuList.swift */; };
 		783FF9B911459886EE1970D0 /* NodeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E7CC814A0C5B9AE1E4A322 /* NodeColors.swift */; };
 		78B53C98D1A5A167B0CA9400 /* Korpora.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0BFAF9063885A84A320C7405 /* Korpora.icon */; };
 		7B2302B8E799B076D4696287 /* TreeCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB3841778293B2CF8345D62 /* TreeCanvas.swift */; };
@@ -262,6 +263,7 @@
 		BA83D921173BF557AD3E691A /* TableExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableExporterTests.swift; sourceTree = "<group>"; };
 		BAA221175004C97F623B41C8 /* KorporaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KorporaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC8BD92725D214DE0958CDD0 /* TableChartContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableChartContainerView.swift; sourceTree = "<group>"; };
+		BD5033BC84A7E87CA9E06616 /* WindowsMenuList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowsMenuList.swift; sourceTree = "<group>"; };
 		BDE4FABF7A76010BDB9DC82E /* CollocationComposerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollocationComposerController.swift; sourceTree = "<group>"; };
 		BDE8E2FD74049DA17A699E82 /* FrequencyWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequencyWindowController.swift; sourceTree = "<group>"; };
 		BF875F2D06EDE10A114C5335 /* UpdatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdatesTests.swift; sourceTree = "<group>"; };
@@ -492,6 +494,7 @@
 				36609021C3C9A88C1881804F /* KorporaApplication.swift */,
 				B5A2ABBCF839D0C66351D969 /* main.swift */,
 				7741A3EF7A49CC923C4D6584 /* ScreenshotHook.swift */,
+				BD5033BC84A7E87CA9E06616 /* WindowsMenuList.swift */,
 				3884778F62C23F3C51ACF9F9 /* Controllers */,
 				E35D1AF2A62F3C261539018C /* Documents */,
 				BEECC4DA17FD8ED40EAA3591 /* Settings */,
@@ -797,6 +800,7 @@
 				4AB1276625BB1338E6EEFCA0 /* UnicodeScript.swift in Sources */,
 				E8B8019AC101EEA03DC7E4FF /* UnicodeScriptData.swift in Sources */,
 				BE963D7E5B3A307F7B3242BD /* WindowPrinting.swift in Sources */,
+				75C59A77D68BE6C2274B5E3C /* WindowsMenuList.swift in Sources */,
 				28B7E1188FFDC12E76FD94C0 /* XLSXWriter.swift in Sources */,
 				9706A787B7D8B81891AC6D95 /* main.swift in Sources */,
 			);

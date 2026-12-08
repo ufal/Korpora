@@ -24,6 +24,7 @@ final class ExtendedContextWindowController: NSWindowController {
             language: language, trees: trees, colourNodes: colourNodes)
         let window = NSWindow(contentViewController: viewController)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.tabbingMode = .disallowed // an auxiliary window, of one concordance (docs/windows-and-tabs.md)
         window.setContentSize(NSSize(width: trees == nil ? 520 : 640, height: 360))
         window.contentMinSize = NSSize(width: 360, height: 150)
         window.title = source?.title("Extended Context") ?? "Extended Context"

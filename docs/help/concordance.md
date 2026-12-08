@@ -14,6 +14,17 @@ The words of the hit are in the colours of the query's words. A hit can span wor
 (a verb and its object, with a few words between them): the middle column then shows the stretch from its first word
 to its last, cut short with *…* when it is long.
 
+## Windows and tabs
+
+Each concordance is a window or a tab, as pages are in Safari. **File ▸ New Window** (⌘N) opens a new concordance in
+a window of its own, **File ▸ New Tab** (⌘T), or the **+** at the end of the tab bar, in a tab of the window in
+front. Drag a tab out of the tab bar to make it a window, or onto another window's tab bar to move it there.
+
+The **Window** menu lists the windows: the concordance windows, under the tab each one shows, and the Frequencies,
+Collocations, Dispersion and Extended Context windows. It also moves a tab to a window of its own (**Move Tab to New
+Window**) and puts all the concordance windows together as tabs of one (**Merge All Windows**). **View ▸ Show All
+Tabs** (⇧⌘\\) shows the tabs of a window side by side, to pick one.
+
 ## The toolbar
 
 | Button | Query menu | What it does |

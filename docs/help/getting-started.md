@@ -42,7 +42,7 @@ external disk.
 
 ## Your first search
 
-Choose **File ▸ New Concordance** (⌘N). In the sheet, pick the corpus, type a query and click **Search**:
+Choose **File ▸ New Window** (⌘N), or **New Tab** (⌘T) for a tab of the window in front. In the sheet, pick the corpus, type a query and click **Search**:
 
 ![The New Concordance sheet](images/new-concordance.png)
 

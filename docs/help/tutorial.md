@@ -17,7 +17,7 @@ You need UD English EWT, a treebank of 255,000 words of web text, with a depende
 
 ## 2. A first query
 
-Choose **File ▸ New Concordance** (⌘N). UD English EWT is in the **Corpus** menu; under it are the attributes of its
+Choose **File ▸ New Window** (⌘N). UD English EWT is in the **Corpus** menu; under it are the attributes of its
 words (`form`, `lemma`, `upos`, `deprel`, …) and the properties of its texts.
 
 ![The New Concordance sheet](images/new-concordance.png)

@@ -1,8 +1,8 @@
 import Cocoa
 
-/// One window per `ConcordanceDocument`. Relies on AppKit's automatic native
-/// window tabbing (the default for document-based apps) so several
-/// concordances can sit side by side as tabs - no custom tab UI needed.
+/// One window per `ConcordanceDocument`, which can be a tab of another: AppKit's window tabbing, as in Safari
+/// (docs/windows-and-tabs.md). File > New Window (⌘N) and New Tab (⌘T) say where a new concordance goes; a
+/// document opened otherwise follows the system's "Prefer tabs when opening documents".
 final class ConcordanceWindowController: NSWindowController, NSToolbarDelegate {
     enum ItemID {
         static let history = NSToolbarItem.Identifier("history")
@@ -51,7 +51,7 @@ final class ConcordanceWindowController: NSWindowController, NSToolbarDelegate {
         let window = NSWindow(contentViewController: viewController)
         window.setContentSize(NSSize(width: 820, height: 520))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.tabbingMode = .preferred
+        window.tabbingMode = .automatic
         // The system puts the windows back after a quit or a relaunch (an update, say): the document's autosave
         // autosave draft is what it reopens. A launch that fails while doing so is caught by
         // RestorationGuard, which drops the saved state.
@@ -68,6 +68,12 @@ final class ConcordanceWindowController: NSWindowController, NSToolbarDelegate {
         toolbar.autosavesConfiguration = true
         window.toolbar = toolbar
         window.toolbarStyle = .unified
+    }
+
+    /// The tab bar's + button, which AppKit shows when the responder chain answers this: a new concordance in a tab
+    /// of this window.
+    override func newWindowForTab(_ sender: Any?) {
+        (NSDocumentController.shared as? KorporaDocumentController)?.newTab(sender)
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {

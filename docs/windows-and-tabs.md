@@ -1,6 +1,6 @@
 # Windows and tabs
 
-Status (2026-12-08): findings and a proposal, not built yet. The rule this follows: Korpora behaves like a standard Mac
+Status (2026-12-08): built; to be checked by hand (below). The rule this follows: Korpora behaves like a standard Mac
 app, with Safari as the model for windows, tabs and the Window menu (Apple's HIG first, then what Safari and Finder do).
 
 ## What the HIG says (macOS)
@@ -26,39 +26,40 @@ From [Windows](https://developer.apple.com/design/human-interface-guidelines/win
 Safari follows this: File has New Window ⌘N, New Tab ⌘T, Close Window ⇧⌘W, Close Tab ⌘W. Its Window menu has the
 system's window and tab items, and a + button in the tab bar opens a new tab.
 
-## What Korpora does now
+## What Korpora does
 
-- **Every concordance opens as a tab.** `ConcordanceWindowController` sets `tabbingMode = .preferred`, which also
-  overrides the user's system setting (System Settings ▸ Desktop & Dock ▸ *Prefer tabs when opening documents*). The
-  only way to get a second concordance window is to drag a tab out, or Window ▸ Move Tab to New Window.
-- **File ▸ New Concordance ⌘N** is the only "new" command. There is no New Window, and no Close Window: Close ⌘W closes
-  a tab or a window, whichever is in front.
-- **No + button in the tab bar**: AppKit shows it only when the responder chain answers `newWindowForTab(_:)`, and
-  Korpora doesn't implement it.
-- **The Window menu is the bare minimum**: Minimize, Zoom, Bring All to Front, then the windows. AppKit adds its tab items
-  (Show Previous Tab, …, Merge All Windows) and the macOS tiling items (Fill, Center, Move & Resize, …) when the
-  menu opens. Korpora relies on that and adds no items of its own.
-- **The analysis windows can tab too.** Frequencies, Collocations, Dispersion and Extended Context are left at
-  `.automatic`, each class with its own tab group. With *Prefer tabs: Always*, or after Merge All Windows, the
-  frequency tables of different concordances become tabs of one window, apart from the concordances they belong to.
-  They are auxiliary windows and shouldn't tab at all.
-- **A shortcut clash to check**: View ▸ Show Tree is ⇧⌘T. Finder and TextEdit use ⇧⌘T for View ▸ Show Tab Bar, which
-  AppKit adds to the menu that holds Show/Hide Toolbar, so to Korpora's View menu.
-- **Wording**: a tab whose search hasn't run yet says "The search starts when this window is shown"
-  (`ConcordanceDocument`), although it's a tab.
+Built 2026-12-08, after the user's decision: ⌘N and ⌘T both make a new concordance, in a window or in a tab; the
+Window menu lists windows, not tabs; the tabs of a window can be listed too. As in Safari.
 
-## Proposal
+- **File ▸ New Window** (⌘N) and **New Tab** (⌘T) (`KorporaDocumentController.newWindow/newTab`). They set a placement
+  that `ConcordanceDocument.showWindows()` takes: a tab is added to the front concordance window (`addTabbedWindow`),
+  or a window is made if there is none; a window is shown with tabbing off for that moment, whatever the system
+  prefers. The tab bar's **+** is `ConcordanceWindowController.newWindowForTab(_:)`, a new tab.
+- **Concordance windows are `.automatic`** (they were `.preferred`, which forced every concordance into a tab and
+  overrode the system's *Prefer tabs when opening documents*). A document opened from a file, and the one AppKit opens
+  at launch, follow the system's preference. Tabs can be dragged out and in as in any app.
+- **Auxiliary windows never tab** (`.disallowed`): Frequencies, Collocations, Dispersion, Extended Context, Settings.
+  Before, each kind had a tab group of its own, so Merge All Windows put the tables of different concordances into one
+  window.
+- **The Window menu lists windows** (`WindowsMenuList`): of a window's tabs only the one in front is listed
+  (`isExcludedFromWindowsMenu` on the others), kept up to date when a window becomes main or closes and when the menu
+  opens. AppKit listed every tab, each being a window.
+- **The tabs of a window**: the tab bar, and **View ▸ Show All Tabs** (⇧⌘\), which AppKit provides.
 
-1. **File menu, as in Safari**, with the default still a tab:
-   - *New Concordance* ⌘N: a new tab in the front concordance window, or a window if none is open.
-   - *New Concordance Window* ⌥⌘N: a window of its own.
-   - Implement `newWindowForTab(_:)`, so the tab bar gets its + button (a new tab, as ⌘N).
-   - *Close Window* ⇧⌘W next to Close, which AppKit retitles Close Tab in a window with tabs.
-2. **Respect the system preference** where it applies. ⌘N keeps the tab default: the explicit command, not a fixed
-   `.preferred` on every window, so restored windows and dragged-out tabs stay where the user put them.
-3. **Analysis windows never tab** (`tabbingMode = .disallowed`). They stay in the Window menu, which lists windows.
-4. **Window menu**: keep the system's items, in the HIG's order. Check the menu in a running app (the tab and tiling
-   items only appear on opening it), and add nothing Safari doesn't have.
-5. **Shortcuts**: if AppKit's Show Tab Bar takes ⇧⌘T, move Show Tree to another key (⌥⌘T is Hide Toolbar; a free
-   candidate is ⌃⌘T) and say so in the Help's shortcut page.
-6. **Wording**: "tab" where it is a tab, "window" otherwise; the Help's guide gets a short section on windows and tabs.
+What AppKit adds by itself, seen in the running app (the items appear only once a menu is tracked):
+- File: **Close Window** ⇧⌘W and **Close Tab** ⌘W (Option: Close All, Close Other Tabs) in a window with tabs, else
+  Close ⌘W.
+- View: **Show/Hide Tab Bar** (no shortcut, so no clash with Show Tree ⇧⌘T), **Show All Tabs** ⇧⌘\, **Enter Full
+  Screen**.
+- Window: Minimize (Minimize All), Zoom (Zoom All), Fill, Center, Move & Resize, Full Screen Tile, Bring All to Front
+  (Arrange in Front), Remove Window from Set, **Show Previous Tab** ⌃⇧⇥, **Show Next Tab** ⌃⇥, **Move Tab to New
+  Window**, **Merge All Windows**, then the windows.
+
+So Korpora adds no window or tab items of its own beyond New Window, New Tab and the + button.
+
+## Left
+
+- Check by hand in a release build: ⌘N, ⌘T and + with and without a window open; Merge All Windows and Move Tab to New
+  Window; the Window menu while tabs are switched, closed and dragged out; the windows coming back after a relaunch
+  with their tab groups.
+- The New Concordance sheet's name stays: it is the sheet of a new concordance, whichever command opened it.

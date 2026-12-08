@@ -10,7 +10,7 @@ genre or one century. Searches in it see that part only, and so do its frequenci
 
 ## Making one
 
-1. Choose **File ▸ New Concordance** (⌘N), pick the corpus, and choose **New Subcorpus…** from the **Subcorpus** menu.
+1. Choose **File ▸ New Window** (⌘N) or **New Tab** (⌘T), pick the corpus, and choose **New Subcorpus…** from the **Subcorpus** menu.
 2. Give it a name, and choose the **Part of the text** whose properties to pick from (a document, a text, a
    paragraph, …).
 3. Choose a property, and tick the values you want. The most frequent values are listed; type in the search field to

@@ -7,12 +7,16 @@ order: 11
 
 | Shortcut | Does |
 | --- | --- |
-| ⌘N | New Concordance |
+| ⌘N | New concordance, in a new window |
+| ⌘T | New concordance, in a new tab |
 | ⌘O | Open a saved concordance |
 | ⌘S | Save |
 | ⇧⌘S | Duplicate |
 | ⌥⇧⌘S | Save As… |
-| ⌘W | Close the window |
+| ⌘W | Close the tab, or the window if it has no tabs |
+| ⇧⌘W | Close the window, with all its tabs |
+| ⌃Tab, ⌃⇧Tab | Show the next or the previous tab |
+| ⇧⌘\\ | Show all the tabs of the window |
 | ⌘E | Export… |
 | ⌘P | Print… |
 | ⌘. | Cancel the search |

@@ -23,6 +23,7 @@ final class FrequencyWindowController: NSWindowController {
         let width = CGFloat(max(1, table.fields.count)) * 150 + 280
         window.setContentSize(NSSize(width: min(width, 900), height: 420))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.tabbingMode = .disallowed // an auxiliary window, of one concordance (docs/windows-and-tabs.md)
         window.title = source?.title(kind) ?? kind
         self.init(window: window)
         source?.onNameChange { [weak window] in window?.title = source?.title(kind) ?? kind }
