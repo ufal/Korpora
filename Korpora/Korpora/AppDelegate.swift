@@ -37,6 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
             self, andSelector: #selector(handleQuitEvent(_:withReplyEvent:)),
             forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEQuitApplication))
         NSApp.mainMenu = makeMainMenu()
+        // Help Viewer finds the help book (Korpora.help, docs/help.md) by its name once it is registered.
+        NSHelpManager.shared.registerBooks(in: .main)
         // The launch got as far as showing windows: if it hangs or crashes before this, the next launch drops the saved windows.
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { RestorationGuard.finishLaunch() }
         _ = updaterController   // starts the scheduled checks in a release build
@@ -219,6 +221,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         windowMenu.addItem(.separator())
         windowMenu.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         NSApp.windowsMenu = windowMenu
+
+        // Help: the help book (docs/help.md); as NSApp.helpMenu it gets the system's search field.
+        let helpMenuItem = NSMenuItem()
+        main.addItem(helpMenuItem)
+        let helpMenu = HelpMenuController.shared.makeMenu()
+        helpMenuItem.submenu = helpMenu
+        NSApp.helpMenu = helpMenu
 
         return main
     }

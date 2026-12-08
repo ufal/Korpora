@@ -41,6 +41,10 @@ targets:
       # SVGs, make_layers.py, preview.svg) is its editable source.
       - path: AppIcon/Korpora.icon
         buildPhase: resources
+      # The help book, made by scripts/build-help.sh and committed (docs/help.md); copied as a folder.
+      - path: Help/Korpora.help
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: KorporaEngine
         product: KorporaEngine

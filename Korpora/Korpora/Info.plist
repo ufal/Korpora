@@ -32,6 +32,10 @@
 	<string>$(PRODUCT_MODULE_NAME).KorporaApplication</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.education</string>
+	<key>CFBundleHelpBookFolder</key>
+	<string>Korpora.help</string>
+	<key>CFBundleHelpBookName</key>
+	<string>cz.cuni.mff.ufal.korpora.help</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
