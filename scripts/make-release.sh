@@ -69,6 +69,13 @@ if [ "$NOTARIZE" = yes ]; then
     xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
         || die "notary profile '$NOTARY_PROFILE' missing or rejected - see the header for store-credentials"
 fi
+# The help book (docs/help.md): made from the sources as they are now, and with the docs of the pando it bundles.
+PANDO_REF="$(grep -v '^#' "$ROOT/scripts/PANDO_REF" | grep -v '^$' | head -1)"
+HELP_REF="$(/usr/libexec/PlistBuddy -c "Print :KorporaHelpPandoRef" "$ROOT/Korpora/Help/Korpora.help/Contents/Info.plist" 2>/dev/null || true)"
+[ "$HELP_REF" = "$PANDO_REF" ] \
+    || die "the help book has the docs of pando ${HELP_REF:-?}, the release bundles $PANDO_REF - run scripts/build-help.sh"
+echo "==> Checking the help book against its sources"
+"$ROOT/scripts/build-help.sh" --check || die "the help book is out of date - run scripts/build-help.sh and commit it"
 if ! git -C "$ROOT" diff --quiet HEAD --; then
     echo "WARNING: uncommitted changes in $ROOT - they WILL be in this build." >&2
 fi

@@ -1,7 +1,7 @@
 # Korpora Help: an Apple Help Book with the query docs, the UD guidelines and a tutorial
 
-Status (2026-12-08): steps 0-2 done: the generator, the pando and UD sections, the Help menu. Steps 3-5 (the guide, the
-tutorial with screenshots, the release check) to do.
+Status (2026-12-08): all steps done: the generator, the pando and UD sections, the Help menu, the guide (11 pages) and
+the tutorial with 17 screenshots, and the release check. Left: a look at the whole book in Tips, in light and dark.
 
 What was learned building it:
 - **The UD docs are Apache 2.0** (the UniversalDependencies/docs repo), not CC BY-SA as first planned: each page
@@ -16,6 +16,17 @@ What was learned building it:
 - **macOS 27 shows help in the Tips app**, not Help Viewer. It finds the book only after the app registers it:
   `NSHelpManager.shared.registerBooks(in: .main)` at launch. A page can take some seconds to appear the first time.
 - **hiutil 2.0 only writes the CoreSpotlight index** (`Korpora.cshelpindex`, `HPDBookCSIndexPath`); the LSM one is gone.
+- **The screenshots are scripted end to end** (`scripts/help-screenshots.sh`), sheets and popovers too, so none are
+  taken by hand. Each is a `.corpconc` written by the script, opened in a fresh launch of a Debug Korpora with launch
+  arguments for the click (`ScreenshotHook.swift`, Debug only). The UD corpus is imported into a folder of its own.
+  Korpora's settings are put aside so the pictures show the defaults, and put back however the script ends; the
+  script refuses to run while another Korpora is open, as it shares them. Sheets and popovers are separate windows:
+  `help-shots` takes the window with `screencapture -l`, the ones in front of it from the screen, and composites them.
+  A collocation form in a document must be written as the app encodes it (`help-shots collocation`), or the document
+  doesn't open. Images are shown at half their pixel width (2x).
+- **The release check**: `make-release.sh` stops when the book's pando ref isn't `PANDO_REF` or `build-help.sh --check`
+  finds it stale. The book carries the app's version, so it is rebuilt after the version bump (the release recipe in
+  `docs/project-plan.md`).
 - **Universal Dependencies Guidelines stays enabled** whatever the corpus: the pages are bundled and worth reading
   before a corpus is open.
 
