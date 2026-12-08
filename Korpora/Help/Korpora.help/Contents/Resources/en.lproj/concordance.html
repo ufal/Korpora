@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>The Concordance Window</title>
+<link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="index.html">Korpora Help</a></nav>
+
+<main>
+<h1 id="the-concordance-window">The Concordance Window</h1>
+<p>Each search is a window: the query, the number of hits, and a line for every hit, with the words it matched in the
+middle and its context on either side (KWIC: <em>key word in context</em>).</p>
+<p><img width="900" src="images/concordance.png" alt="A concordance of verbs and their objects" /></p>
+<p>The words of the hit are in the colours of the query's words. A hit can span words that are not next to each other
+(a verb and its object, with a few words between them): the middle column then shows the stretch from its first word
+to its last, cut short with <em>…</em> when it is long.</p>
+<h2 id="the-toolbar">The toolbar</h2>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Query menu</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>History</td>
+<td>History…</td>
+<td>the queries you ran last</td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>Sort…</td>
+<td>sorts the lines (below)</td>
+</tr>
+<tr>
+<td>Shuffle</td>
+<td>Shuffle</td>
+<td>puts the lines in random order</td>
+</tr>
+<tr>
+<td>Sample</td>
+<td>Sample…</td>
+<td>keeps a random sample of so many lines</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Context…</td>
+<td>how many words to show to the left and right</td>
+</tr>
+<tr>
+<td>Attributes</td>
+<td>Attributes…</td>
+<td>what to show with each word (below)</td>
+</tr>
+<tr>
+<td>View</td>
+<td></td>
+<td><strong>KWIC</strong>, the hit in the middle, or <strong>Sentence</strong>, each line as one sentence</td>
+</tr>
+<tr>
+<td>Collocations</td>
+<td>Collocations…</td>
+<td><a href="collocations.html">the words that go with the hit</a></td>
+</tr>
+<tr>
+<td>Frequencies</td>
+<td>Frequencies…</td>
+<td><a href="frequencies.html">counts of the hits by their attributes</a></td>
+</tr>
+<tr>
+<td>Dispersion</td>
+<td>Dispersion</td>
+<td><a href="dispersion.html">where in the corpus the hits are</a></td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>Operations…</td>
+<td>what is applied now (a sort, a sample, line groups), each with a button to remove it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>View ▸ Customize Toolbar…</strong> puts the buttons you use where you want them.</p>
+<h2 id="sorting">Sorting</h2>
+<p><img width="900" src="images/sort.png" alt="The Sort popover" /></p>
+<p>Sort by <strong>the hit</strong>, <strong>the words to the left</strong> or <strong>the words to the right</strong>, by an attribute (the word, its lemma,
+its part of speech, …). <strong>Ignore case</strong> puts <em>The</em> with <em>the</em>; <strong>By word ending</strong> sorts by the end of each word, to
+put together, for example, the words ending in <em>-ness</em>.</p>
+<p>Clicking the <strong>Left</strong>, <strong>Match</strong> or <strong>Right</strong> column header sorts by that part too, and a second click reverses it.</p>
+<p>A result of up to 100,000 hits (Settings ▸ Concordance) is sorted in memory with every option, in the alphabetical
+order of its language. pando sorts a bigger one itself, by one key and in the order of the characters' codes.</p>
+<h2 id="what-each-word-shows">What each word shows</h2>
+<p><img width="900" src="images/attributes.png" alt="The Attributes popover" /></p>
+<p><strong>Attributes…</strong> says what to show of each word besides its form: tick an attribute <strong>Inline</strong> to see it after each
+word (<em>killed/VERB</em>), or <strong>On Hover</strong> to see it in a tooltip. <strong>Edit for</strong> chooses the words it applies to: the
+match, the context, or one node of the query.</p>
+<p><strong>Structural</strong>, or the <strong>Metadata</strong> menu above the lines, adds a column with a property of the text each hit is in (its
+genre, its document, its sentence id); click its header to sort by it.</p>
+<h2 id="a-lines-context">A line's context</h2>
+<p>Double-click a line, or choose <strong>Extended Context…</strong> from its menu (Control-click), for a window with the passage
+around the hit, the arcs of its sentence and its dependency tree: see <a href="trees.html">Trees</a>. <strong>View ▸ Show Tree</strong> (⇧⌘T)
+opens it on the tree.</p>
+<p>Settings ▸ Concordance can make a line open in place instead (<strong>Inline</strong>), and can show a sentence's dependency arcs
+right under its line, with a disclosure triangle on each line:</p>
+<p><img width="900" src="images/arcs-under-line.png" alt="A line opened on its dependency arcs" /></p>
+<h2 id="line-groups">Line groups</h2>
+<p>Select lines, Control-click them and choose <strong>Assign to Line Group</strong> to mark them as one of nine groups: good and bad
+examples, say, or the senses of a word. The groups show in a column of their own, and <strong>Operations</strong> says how many
+lines each has and clears them.</p>
+<h2 id="copying-a-line">Copying a line</h2>
+<p>Control-click a line and choose <strong>Copy</strong>, for a mail or a document. <strong>File ▸ Export…</strong> saves them all (see
+<a href="saving-and-exporting.html">Saving and Exporting</a>).</p>
+</main>
+</body>
+</html>

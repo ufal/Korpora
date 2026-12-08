@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Tutorial: Verbs and Their Objects</title>
+<link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="index.html">Korpora Help</a></nav>
+<a name="tutorial"></a>
+<main>
+<h1 id="tutorial-verbs-and-their-objects">Tutorial: Verbs and Their Objects</h1>
+<p>Which verbs take which objects in English? This tutorial answers it with Korpora and a corpus you can download, and
+on the way goes through searching, the concordance, the trees, frequencies, collocations and dispersion. It takes
+about twenty minutes.</p>
+<h2 id="1-get-the-corpus">1. Get the corpus</h2>
+<p>You need UD English EWT, a treebank of 255,000 words of web text, with a dependency tree for every sentence.
+<a href="getting-started.html">Getting Started</a> says how to download it and import it (Korpora ▸ Settings ▸ Corpora, <strong>+</strong>,
+<strong>Import Annotated Text (CoNLL-U)…</strong>). Call it <em>UD English EWT</em>.</p>
+<h2 id="2-a-first-query">2. A first query</h2>
+<p>Choose <strong>File ▸ New Concordance</strong> (⌘N). UD English EWT is in the <strong>Corpus</strong> menu; under it are the attributes of its
+words (<code>form</code>, <code>lemma</code>, <code>upos</code>, <code>deprel</code>, …) and the properties of its texts.</p>
+<p><img width="820" src="images/new-concordance.png" alt="The New Concordance sheet" /></p>
+<p>Type <code>[lemma=&quot;time&quot;]</code> and click <strong>Search</strong>. There are 558 hits: <em>time</em>, <em>times</em>, in every context. Try
+<code>[upos=&quot;NOUN&quot; &amp; feats=&quot;Number=Plur&quot;]</code> too: 9,947 plural nouns. Inside the quotes Korpora offers the values the
+corpus has: type <code>[upos=&quot;</code> and pick one.</p>
+<h2 id="3-a-verb-and-its-object">3. A verb and its object</h2>
+<p>An object needn't be next to its verb (<em>employ at a high level members of …</em>), so a sequence of words can't find all
+of them. The dependency tree can: in UD, the object is a dependent of its verb with the relation <code>obj</code>. Type</p>
+<pre><code>v:[upos=&quot;VERB&quot;] &gt; o:[deprel=&quot;obj&quot;]
+</code></pre>
+<p>into the query field and press Return. <code>v:</code> and <code>o:</code> name the two words, and <code>&gt;</code> says that <code>v</code> is the head of <code>o</code>.</p>
+<p><img width="900" src="images/concordance.png" alt="12,221 verbs with their objects" /></p>
+<p>12,221 hits. The verbs are in blue and their objects in orange, the colours of <code>v</code> and <code>o</code> in the query and in its
+tree, which is drawn under the field. The words between them are part of the hit too.</p>
+<p>A third node makes it a whole clause. <code>~</code> says that two words have the same head, so this finds the verbs that have
+both a subject and an object (6,643 hits):</p>
+<pre><code>v:[upos=&quot;VERB&quot;] &gt; s:[deprel=&quot;nsubj&quot;] ~ o:[deprel=&quot;obj&quot;]
+</code></pre>
+<p><img width="900" src="images/query-tree-sibling.png" alt="The query tree of a verb with its subject and its object" /></p>
+<p>Go back to the verbs and objects (<strong>Query ▸ History…</strong> has the query) for the rest of the tutorial.</p>
+<h2 id="4-look-at-a-sentence">4. Look at a sentence</h2>
+<p>Double-click the line <em>You wonder if he was <strong>manipulating</strong> the <strong>market</strong> …</em> and click <strong>Tree</strong>:</p>
+<p><img width="724" src="images/tree.png" alt="The sentence's dependency tree" /></p>
+<p><em>manipulating</em> is the head of <em>market</em>, which is its <code>obj</code>; <em>wonder</em> is the root of the sentence. Click <strong>Arcs</strong> for
+the same tree drawn over the words in their order:</p>
+<p><img width="880" src="images/arcs-window.png" alt="The same sentence as arcs" /></p>
+<p>Click a word to see all it has: its lemma, its features, its relation. <strong>File ▸ Export…</strong> saves the drawing as PDF,
+PNG or SVG.</p>
+<h2 id="5-sort-and-look">5. Sort and look</h2>
+<p>Click <strong>Sort</strong> in the toolbar, choose <strong>The hit</strong> and <strong>lemma</strong>, and click <strong>Sort</strong>: the hits of each verb come
+together, <em>accept</em> before <em>achieve</em>.</p>
+<p><img width="900" src="images/sort.png" alt="The Sort popover" /></p>
+<p><strong>Attributes</strong> (the <strong>Aa</strong> button) shows more of each word: tick <code>upos</code> <strong>Inline</strong> for the match, and each word of the
+hit shows its part of speech.</p>
+<h2 id="6-count-them">6. Count them</h2>
+<p>Which verbs and objects are the most common? Click <strong>Frequencies</strong> in the toolbar:</p>
+<p><img width="900" src="images/frequency-composer.png" alt="The Frequency Distribution sheet" /></p>
+<p>The query is at the top, as text and as a tree. Click <code>v</code> and choose <code>lemma</code>; click <strong>Add…</strong> and choose <code>o</code> and
+<code>lemma</code>. Click <strong>Count</strong>:</p>
+<p><img width="580" src="images/frequencies.png" alt="The pairs of a verb and its object, counted" /></p>
+<p><em>let me</em> (118 times), <em>thank you</em> (97), <em>do what</em>, <em>do it</em>: 8,348 pairs in all. The lemma of <em>me</em> is <em>I</em>. Count by <code>v</code>
+alone to see the verbs that take objects most, or by <code>o</code> and <code>upos</code> to see what kind of words objects are.</p>
+<h2 id="7-collocations">7. Collocations</h2>
+<p>What goes with <em>time</em>? Search for <code>[lemma=&quot;time&quot;]</code>, click <strong>Collocations</strong> in the toolbar, and keep the form as it is:
+the lemmas five words to either side, scored by logDice.</p>
+<p><img width="900" src="images/collocation-composer.png" alt="The Collocations sheet" /></p>
+<p><img width="480" src="images/collocations.png" alt="The collocates of time" /></p>
+<p>The words at the top are the ones most bound to <em>time</em>. In a corpus this small the function words come first; try
+<strong>Measure</strong> MI, which favours rarer words.</p>
+<h2 id="8-where-are-they">8. Where are they?</h2>
+<p>Search for <code>[lemma=&quot;email&quot;]</code> and click <strong>Dispersion</strong>:</p>
+<p><img width="640" src="images/dispersion.png" alt="The hits of email across the corpus" /></p>
+<p>The 125 hits are not spread through the corpus: they are bunched in a few stretches of it. A word with bars everywhere
+is used by everyone; one like this belongs to a topic or a kind of text.</p>
+<h2 id="9-keep-it">9. Keep it</h2>
+<p>Your windows are back the next time you open Korpora. <strong>File ▸ Save…</strong> keeps a concordance as a file, and <strong>File ▸
+Export…</strong> saves its lines, or the frequencies or collocations, as CSV or an Excel workbook.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="query/index.html">The Query Language</a>: everything a query can say, with pando's tutorial and reference.</li>
+<li><a href="query/Dependency-Queries.html">Dependency Queries</a>: heads, dependents, siblings, and what a word must <em>not</em> have.</li>
+<li><a href="ud/index.html">Universal Dependencies</a>: what <code>NOUN</code>, <code>obj</code> and <code>Number=Plur</code> mean, with examples.</li>
+</ul>
+</main>
+</body>
+</html>

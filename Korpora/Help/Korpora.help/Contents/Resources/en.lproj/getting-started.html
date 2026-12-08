@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Getting Started</title>
+<link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="index.html">Korpora Help</a></nav>
+
+<main>
+<h1 id="getting-started">Getting Started</h1>
+<p>Korpora searches corpora that it has indexed: you give it annotated text once, it builds an index, and from then on
+the corpus is in the list of every new concordance. It reads text annotated in
+<a href="https://universaldependencies.org/format.html">CoNLL-U</a>, the format of the Universal Dependencies treebanks: each
+word with its lemma, part of speech, features, and its place in the dependency tree of the sentence.</p>
+<h2 id="get-a-corpus">Get a corpus</h2>
+<p>Any CoNLL-U file will do. The examples in this help use <strong>UD English EWT</strong>, a treebank of about 255,000 words of web
+text (blogs, e-mails, reviews, answers), free to download:</p>
+<ol>
+<li>Go to <a href="https://github.com/UniversalDependencies/UD_English-EWT">github.com/UniversalDependencies/UD_English-EWT</a>.</li>
+<li>Click <strong>Code ▸ Download ZIP</strong>, and open the ZIP in the Finder. The corpus is the three <code>.conllu</code> files in it
+(<code>en_ewt-ud-train</code>, <code>-dev</code> and <code>-test</code>).</li>
+</ol>
+<p>The other treebanks are at <a href="https://universaldependencies.org">universaldependencies.org</a>, more than 300 of them in
+more than 150 languages.</p>
+<h2 id="import-it">Import it</h2>
+<ol>
+<li>Choose <strong>Korpora ▸ Settings…</strong> (⌘,) and click <strong>Corpora</strong>.</li>
+<li>Click <strong>+</strong> under the list and choose <strong>Import Annotated Text (CoNLL-U)…</strong>.</li>
+<li>Pick the folder or the <code>.conllu</code> files, give the corpus a name (<em>UD English EWT</em>), and click <strong>Import</strong>.</li>
+</ol>
+<p>Korpora builds the index, which takes a few seconds for EWT, and the corpus appears in the list. You can also drop
+<code>.conllu</code> files on Korpora's icon in the Dock.</p>
+<p><img width="840" src="images/settings-corpora.png" alt="Settings, Corpora: the corpora Korpora has built" /></p>
+<p>The list shows each corpus's size and where it is kept. Click a selected corpus's name, or press Return, to rename
+it; drag the corpora to put them in order (the first is the one a new concordance starts with). <strong>Add Index Folder…</strong>
+adds an index that is already built (by <code>pando-index</code>, outside Korpora) without copying it.</p>
+<p>Corpora are big. They are kept in your Library unless you choose another folder (<strong>Choose…</strong>), for example on an
+external disk.</p>
+<h2 id="your-first-search">Your first search</h2>
+<p>Choose <strong>File ▸ New Concordance</strong> (⌘N). In the sheet, pick the corpus, type a query and click <strong>Search</strong>:</p>
+<p><img width="820" src="images/new-concordance.png" alt="The New Concordance sheet" /></p>
+<p>A query in brackets describes a word: <code>[lemma=&quot;house&quot;]</code> finds every form of <em>house</em>, <code>[upos=&quot;ADJ&quot;] [lemma=&quot;house&quot;]</code>
+an adjective followed by it. <a href="searching.html">Searching</a> tells more, and <a href="tutorial.html">the tutorial</a> goes through a
+whole session.</p>
+</main>
+</body>
+</html>

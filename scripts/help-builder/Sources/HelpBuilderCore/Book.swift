@@ -344,7 +344,7 @@ public struct HelpBook {
             let prefix = ["query-language": "../", "universal-dependencies": "../"][name] ?? ""
             renderer.link = { url, _ in Self.korporaLink(url, prefix: prefix) }
             renderer.image = { url in url.contains("://") ? url : prefix + url }
-            var body = HTML.addHeadingIDs(renderer.render(markdown))
+            var body = Self.sizeImages(HTML.addHeadingIDs(renderer.render(markdown)), in: sources.korpora, prefix: prefix)
             let title = fields["title"] ?? Self.firstHeading(body) ?? name
             switch name {
             case "index":
@@ -366,6 +366,24 @@ public struct HelpBook {
         if let home = pages.firstIndex(where: { $0.path == "index.html" }) {
             pages[home].body = pages[home].body.replacingOccurrences(of: "<!-- guide -->", with: "<ul class=\"pages\">\n\(list)\n</ul>")
         }
+    }
+
+    /// The screenshots are taken at 2x: each PNG of the guide is shown at half its width in pixels (and no wider than the
+    /// page, by the CSS).
+    static func sizeImages(_ html: String, in folder: URL, prefix: String) -> String {
+        let img = try! NSRegularExpression(pattern: "<img src=\"([^\"]+\\.png)\"")
+        return HTML.replace(img, in: html) { groups in
+            let source = String(groups[1].dropFirst(prefix.count))
+            guard let width = pngWidth(folder.appendingPathComponent(source)) else { return groups[0] }
+            return "<img width=\"\(width / 2)\" src=\"\(groups[1])\""
+        }
+    }
+
+    /// The width from a PNG's header (IHDR, big-endian at byte 16).
+    static func pngWidth(_ url: URL) -> Int? {
+        guard let handle = try? FileHandle(forReadingFrom: url), let data = try? handle.read(upToCount: 24), data.count == 24,
+              data.starts(with: [0x89, 0x50, 0x4E, 0x47]) else { return nil }
+        return data[16..<20].reduce(0) { $0 << 8 | Int($1) }
     }
 
     static func korporaLink(_ url: String, prefix: String) -> String {

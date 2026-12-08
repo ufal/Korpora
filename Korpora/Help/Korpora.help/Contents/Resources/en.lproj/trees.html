@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Trees and Arcs</title>
+<link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="index.html">Korpora Help</a></nav>
+
+<main>
+<h1 id="trees-and-arcs">Trees and Arcs</h1>
+<p>In a corpus with syntax, each sentence is a dependency tree: every word depends on another one, its head, with a
+relation (<code>nsubj</code>, the subject; <code>obj</code>, the object; …). Korpora draws it two ways, in the <strong>Extended Context</strong> window
+that a double-click on a line opens.</p>
+<h2 id="the-tree">The tree</h2>
+<p><img width="724" src="images/tree.png" alt="The tree of a sentence, with the verb and its object of the hit" /></p>
+<p>The words of the hit are in the colours of the query, and so are the edges between them. Under each word is its
+relation and, if you like, more (Settings ▸ Trees, <strong>Under each word</strong>).</p>
+<h2 id="the-arcs">The arcs</h2>
+<p><img width="880" src="images/arcs-window.png" alt="The same sentence as arcs over the words" /></p>
+<p>The arcs keep the words in their order and draw each relation as an arc from the head to its dependent. The arcs can
+be square, slanted or round (Settings ▸ Trees).</p>
+<h2 id="the-window">The window</h2>
+<ul>
+<li><strong>Text</strong>, <strong>Arcs</strong>, <strong>Tree</strong> switch what it shows. The tree and the arcs are of the hit's sentence; the arrows go to
+the sentences before and after it.</li>
+<li>Click a word for all it has: its lemma, tags, features and relation, in the word inspector beside the drawing.</li>
+<li><strong>Show Concordance</strong> brings back the concordance the hit is from.</li>
+<li><strong>File ▸ Export…</strong> saves the drawing as PDF, PNG or SVG, or the text as plain text, RTF or Word. <strong>File ▸ Print…</strong>
+prints what the window shows.</li>
+</ul>
+<p>Settings ▸ Trees says what the window opens on: the text, the arcs or the tree.</p>
+<h2 id="dependency-queries">Dependency queries</h2>
+<p>Queries can ask for the tree itself: <code>v:[upos=&quot;VERB&quot;] &gt; o:[deprel=&quot;obj&quot;]</code> is a verb with an object, wherever the
+object is in the sentence. <a href="query/Dependency-Queries.html">Dependency Queries</a> has the rest, and the
+<strong>Insert pattern</strong> button beside the query has the common ones ready.</p>
+</main>
+</body>
+</html>

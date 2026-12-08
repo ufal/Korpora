@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="anchors">
+<title>Searching</title>
+<meta name="description" content="The Query Language has the full story, with pando's own tutorial and reference.">
+<link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+<nav class="crumbs"><a href="index.html">Korpora Help</a></nav>
+
+<main>
+<h1 id="searching">Searching</h1>
+<p>A concordance window has its query at the top. Change it and press Return to search again; the results replace the
+ones below.</p>
+<h2 id="queries">Queries</h2>
+<p>Korpora's queries are those of <a href="query/index.html">pando</a>, a CQL like that of CQP and Sketch Engine, with
+dependencies added. In short:</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;house&quot;</code></td>
+<td>the word <em>house</em></td>
+</tr>
+<tr>
+<td><code>[lemma=&quot;house&quot;]</code></td>
+<td>every form of <em>house</em></td>
+</tr>
+<tr>
+<td><code>[upos=&quot;ADJ&quot;] [lemma=&quot;house&quot;]</code></td>
+<td>an adjective followed by <em>house</em></td>
+</tr>
+<tr>
+<td><code>[upos=&quot;NOUN&quot; &amp; feats=&quot;Number=Plur&quot;]</code></td>
+<td>plural nouns</td>
+</tr>
+<tr>
+<td><code>[form=&quot;un.*&quot;]</code></td>
+<td>words that begin with <em>un</em> (the values are regular expressions)</td>
+</tr>
+<tr>
+<td><code>v:[upos=&quot;VERB&quot;] &gt; o:[deprel=&quot;obj&quot;]</code></td>
+<td>a verb and its object, wherever the object is</td>
+</tr>
+<tr>
+<td><code>v:[upos=&quot;VERB&quot;] &gt; s:[deprel=&quot;nsubj&quot;] ~ o:[deprel=&quot;obj&quot;]</code></td>
+<td>a verb with both a subject and an object</td>
+</tr>
+</tbody>
+</table>
+<p>What the attributes are called depends on the corpus. In a UD corpus they are <code>form</code>, <code>lemma</code>, <code>upos</code>, <code>xpos</code>, <code>feats</code>
+and <code>deprel</code>; the New Concordance sheet lists them under the corpus's name. Their values are explained in
+<a href="ud/index.html">Universal Dependencies</a>.</p>
+<p><a href="query/index.html">The Query Language</a> has the full story, with pando's own tutorial and reference.</p>
+<h2 id="help-while-you-type">Help while you type</h2>
+<ul>
+<li><strong>Values</strong>: inside quotes, Korpora offers the values the corpus has for that attribute: type <code>[upos=&quot;</code> and pick
+<code>NOUN</code> from the list. Open sets like <code>form</code> and <code>lemma</code> are left out (Settings ▸ Concordance says which).</li>
+<li><strong>Brackets and quotes</strong> close as you type them.</li>
+<li><strong>Insert pattern</strong> (the <code>&lt;/&gt;</code> button beside the query) inserts a ready-made query: a sequence of words, a head and
+its dependent, a word without a dependent of some kind, and more, each with a line saying what it does.</li>
+<li>The query is <strong>coloured</strong> as you type: each word of the query has its own colour, and the hits show the words they
+matched in the same colours.</li>
+</ul>
+<h2 id="the-query-tree">The query tree</h2>
+<p>A query with dependencies is drawn under the field as a tree: the nodes with their names, what each must be, and how
+they are related. <strong>View ▸ Show Query Tree</strong> shows and hides it.</p>
+<p><img width="900" src="images/query-tree-sibling.png" alt="A query with a verb, its subject and its object, drawn as a tree" /></p>
+<p>Name the nodes (<code>v:</code>, <code>s:</code>, <code>o:</code>) and they are named in the tree, in the hits, and in the frequency and collocation
+windows.</p>
+<h2 id="stopping-and-going-back">Stopping, and going back</h2>
+<p>A search of a big corpus can take a while: <strong>Query ▸ Cancel Search</strong> (⌘.) stops it. <strong>Query ▸ History…</strong> (the clock in
+the toolbar) lists the queries you ran last, in any corpus; click one to run it again in this window.</p>
+</main>
+</body>
+</html>

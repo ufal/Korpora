@@ -33,8 +33,8 @@ enum HelpAnchor: String, CaseIterable {
 final class HelpMenuController: NSObject {
     static let shared = HelpMenuController()
 
-    /// Sections shown in the menu. The tutorial joins them once the book has it (docs/help.md, step 4).
-    private static let items: [HelpAnchor?] = [.queryLanguage, .dependencyQueries, .queryDialects, nil, .udGuidelines, nil, .whatsNew]
+    /// Sections shown in the menu, after Korpora Help; nil is a separator.
+    private static let items: [HelpAnchor?] = [.tutorial, nil, .queryLanguage, .dependencyQueries, .queryDialects, nil, .udGuidelines, nil, .whatsNew]
 
     func makeMenu() -> NSMenu {
         let menu = NSMenu(title: "Help")
