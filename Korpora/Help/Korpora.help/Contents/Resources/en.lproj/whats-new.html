@@ -12,6 +12,14 @@
 <a name="whats-new"></a>
 <main>
 <h1 id="whats-new-in-korpora">What’s New in Korpora</h1>
+<h2 class="release">Korpora 0.8</h2>
+<ul>
+<li><strong>Korpora Help.</strong> The Help menu now opens a real Mac help book, and the Help menu's search finds its topics. It has a guide to Korpora (getting started, searching, the concordance, trees, frequencies, collocations, dispersion, subcorpora, saving and exporting, settings, keyboard shortcuts), a tutorial with screenshots that walks through a UD treebank, pando's query language (CQL, dependency queries, the other dialects), the Universal Dependencies guidelines (tags, relations and features), and What's New.</li>
+<li><strong>Windows and tabs as in other Mac apps.</strong> File &gt; New Window (⌘N) opens a new concordance in its own window, File &gt; New Tab (⌘T) a new tab in the front window, and so does the + button in the tab bar. The Window menu lists the windows (concordances, frequencies, extended contexts and the rest); a window's tabs are under View &gt; Show All Tabs. Frequency, collocation and extended-context windows never become tabs.</li>
+<li><strong>Backreferences and lookaround read characters.</strong> <code>[form=&quot;(.)\1&quot;]</code> finds 哥哥 and no longer 人, whose UTF-8 bytes happen to repeat; <code>(?&lt;!…)</code>, <code>(?=…)</code> and <code>\p{Han}</code> work in such patterns too. (Korpora builds pando with PCRE2 for them until pando does this itself.)</li>
+<li>Settings &gt; Corpora shows the storage folder with <code>~</code> for your home folder.</li>
+<li>A long status message no longer makes the concordance window wider; it is cut short, and the whole text is in its tooltip.</li>
+</ul>
 <h2 class="release">Korpora 0.7</h2>
 <ul>
 <li><strong>Dependency trees.</strong> In a corpus with syntax (Universal Dependencies, say), a hit's sentence can be seen as its dependency tree, in two drawings: <strong>Arcs</strong> (the words in a line, the relations as arcs above them) and <strong>Tree</strong> (the root at the top, the words below their heads, in word order). The matched words are in their node colours.</li>
