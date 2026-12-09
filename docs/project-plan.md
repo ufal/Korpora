@@ -442,8 +442,8 @@ not yet released):
 - A one-off 0-hit result (Phase 5.5) was seen once and never reproduced.
 
 **Release and distribution**
-- Auto-updates: Sparkle, from 0.5 (`docs/sparkle.md`). Out of scope for now: Mac App Store, an Intel or
-  universal build.
+- Auto-updates: Sparkle, from 0.5 (`docs/sparkle.md`). Out of scope for now: Mac App Store.
+- Universal (Apple Silicon and Intel) from the release after 0.8; see "Universal build" below.
 - macOS 16–26 is covered by the macOS 15 floor but has never been run;
   tested on 15.7 and 27.
 - The `manatee-open` heap-corruption fix is on the fork's
@@ -4627,6 +4627,27 @@ Smoke test on `korpora-smoke-052`, a clone of `korpora-smoke-base` (macOS 15.7.7
 **Sparkle update 0.5.1 to 0.5.2** (the VM that had updated from 0.5): the new version is 0.5.2 (8), codesign strict ok, Gatekeeper
 "Notarized Developer ID", it started and restored its windows. 0.5.1 still lacks the sheet fix, so that update only worked because
 no sheet was in the way; from 0.5.2 on an update relaunches with a sheet open.
+
+### Universal build (2026-12-09, first in the release after 0.8)
+
+Releases up to 0.8 were arm64 only (the 2026-09 decision, for lack of evidence of Intel users). Nothing in the code needed it:
+pando has no CPU-specific code (it runs on Intel Linux servers), and abseil, RE2, PCRE2, pando with our patch, the app and
+Sparkle all build universal with no source change. What changed:
+- `build-release-deps.sh` builds for `ARCH="arm64;x86_64"` by default and fails when `pando-index` or `libpando.dylib` lacks a slice.
+- `project.yml` Release: `ARCHS: "arm64 x86_64"`, `ONLY_ACTIVE_ARCH: NO`. Xcode 27 no longer includes x86_64 in `ARCHS_STANDARD`
+  (it is `arm64`), but builds it when asked.
+- `make-release.sh` fails when any bundled binary (app, helpers, dylibs, frameworks) lacks either slice.
+- The dev build (`pando-spike.sh`) stays arm64.
+- The README still says Apple Silicon; change it with the first universal release.
+
+Checked (under Rosetta 2, on this Mac and in a VM; no Intel Mac available): all 57 of pando's tests on x86_64-only binaries;
+the engine's 230 XCTest tests built for x86_64 (`arch -x86_64 swift test --arch x86_64`; SwiftPM's Swift Testing helper is
+arm64 and can't load the x86_64 bundle); the release smoke test's regex checks on the bundled `libpando.dylib` from an x86_64
+Python; and an unsigned universal Release app started as x86_64 in `korpora-smoke-intel` (a clean macOS 15.7.7 with Rosetta
+installed; `vmmap`: "X86-64 (translated)"): import of `smoke.conllu`, `v:[upos="VERB"] > [deprel="nsubj"]` with its query tree
+and 2 hits in node colours. The app tests can't run on x86_64 with Xcode 27: it offers no Rosetta run destination. Size: the
+app grows from 19 to 28 MB (the DMG from about 12 to 17 MB). Rosetta is not an Intel Mac (it lacks AVX, for one; pando doesn't use
+it); a user on Intel hardware would be the real test. Apple's last macOS for Intel Macs is 26, so Intel users are on 15 or 26.
 
 ### Release 0.8 - published 2026-12-09
 

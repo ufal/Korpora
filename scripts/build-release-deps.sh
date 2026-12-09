@@ -13,7 +13,7 @@
 # "regex": "re2" and links nothing outside the system.
 #
 # Usage:
-#   scripts/build-release-deps.sh              # pando as pinned in scripts/PANDO_REF, FLOOR=15.0 ARCH=arm64
+#   scripts/build-release-deps.sh              # pando as pinned in scripts/PANDO_REF, FLOOR=15.0, universal (ARCH="arm64;x86_64")
 #   PANDO_REF=<tag-or-commit> scripts/build-release-deps.sh   # for one build, without changing the pin
 #
 # On success it prints the variable the app build needs (make-release.sh sets it itself).
@@ -22,7 +22,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$SCRIPT_DIR")"
 FLOOR="${FLOOR:-15.0}"
-ARCH="${ARCH:-arm64}"
+ARCH="${ARCH:-arm64;x86_64}"   # universal: Apple Silicon and Intel Macs
 # The pinned pando is in scripts/PANDO_REF (first line that isn't a comment).
 PANDO_REF="${PANDO_REF:-$(grep -v '^#' "$SCRIPT_DIR/PANDO_REF" | grep -v '^$' | head -1)}"
 [ -n "$PANDO_REF" ] || { echo "ERROR: no pando ref in $SCRIPT_DIR/PANDO_REF" >&2; exit 1; }
@@ -81,6 +81,9 @@ grep -q "regex engine: ON" "$DEP/pando-cmake.log" || die "pando was configured w
 grep -q "regex fallback: PCRE2" "$DEP/pando-cmake.log" || die "pando was configured without the PCRE2 fallback"
 nm "$BUILD/libpando.dylib" 2>/dev/null | grep -q "pcre2_match_8" || die "libpando.dylib does not contain PCRE2"
 for binary in "$BUILD/pando-index" "$BUILD/libpando.dylib"; do
+    for arch in ${ARCH//;/ }; do
+        lipo "$binary" -verify_arch "$arch" || die "$(basename "$binary") has no $arch slice ($(lipo -archs "$binary"))"
+    done
     minos="$(vtool -show-build "$binary" | awk '/minos/ {print $2}' | head -1)"
     [ "$minos" = "$FLOOR" ] || die "$(basename "$binary") has minos $minos, expected $FLOOR"
     if otool -L "$binary" | grep -E "/opt/homebrew|/usr/local" >/dev/null; then

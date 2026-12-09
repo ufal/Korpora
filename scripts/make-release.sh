@@ -166,6 +166,12 @@ done
 if otool -L "${LINKED[@]}" | grep -q /opt/homebrew; then
     die "a binary still links a /opt/homebrew library"
 fi
+# Universal: every binary runs on Apple Silicon and on Intel.
+for binary in "${LINKED[@]}"; do
+    for arch in arm64 x86_64; do
+        lipo "$binary" -verify_arch "$arch" || die "$(basename "$binary") has no $arch slice ($(lipo -archs "$binary"))"
+    done
+done
 
 # Keep the dSYM: the shipped binary is stripped and can't be symbolicated
 # without it. It is private, not part of the release: archived outside

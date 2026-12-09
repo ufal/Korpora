@@ -113,12 +113,15 @@ targets:
       # Debug keeps Automatic signing and the 27.0 dev target above.
       #  - macOS 15 is the release floor (blocker-3 decision); the release
       #    deps script builds pando at the same floor.
-      #  - arm64 only: the bundled pando is arm64-only.
+      #  - Universal (Apple Silicon and Intel): build-release-deps.sh builds
+      #    pando, RE2 and PCRE2 for both, and make-release.sh checks every
+      #    bundled binary has both slices.
       #  - Hardened runtime on; sandbox stays off (entitlements file).
       configs:
         Release:
           MACOSX_DEPLOYMENT_TARGET: "15.0"
-          ARCHS: arm64
+          ARCHS: "arm64 x86_64"
+          ONLY_ACTIVE_ARCH: NO
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: Developer ID Application
           DEVELOPMENT_TEAM: 8YW3ZU8MFU
