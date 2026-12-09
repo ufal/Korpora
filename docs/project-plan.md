@@ -4626,6 +4626,25 @@ Smoke test on `korpora-smoke-052`, a clone of `korpora-smoke-base` (macOS 15.7.7
 "Notarized Developer ID", it started and restored its windows. 0.5.1 still lacks the sheet fix, so that update only worked because
 no sheet was in the way; from 0.5.2 on an update relaunches with a sheet open.
 
+### Release 0.8 - published 2026-12-09
+
+`Korpora 0.8 (12)` (v0.8, from 42ffaf5): Korpora Help (a help book: the guide, the tutorial, pando's query docs, the UD
+guidelines, What's New; docs/help.md), windows and tabs as in Safari (⌘N, ⌘T; docs/windows-and-tabs.md), backreferences and
+lookaround on characters (pando patched with PCRE2, no JIT, until ufal/pando#2; docs/pando-pcre2.md), the `~` storage path, the
+long status no longer widening the window (docs/release-notes/0.8.md). Before the build: engine 230 and app 504 tests passing
+against the release pando (a7dbe56 with `pcre2-fallback.patch`, RE2 2025-11-05, PCRE2 10.49 static). Built with
+`scripts/make-release.sh`: `UnicodeRegexTests` 10/10 on the bundled library, help book up to date, notarized and stapled
+(submissions `316d6568-...` app, `a0bc1d8e-...` DMG), appcast signed. `Korpora-0.8.dmg` SHA-256 `9678c001...b079bda`.
+
+Smoke test on `korpora-smoke-08` (clone of `korpora-smoke-base`, macOS 15.7.7), driven by Claude over VNC: install checks 8/8
+(stapler validate timed out in the VM again; validated on the host), exec checks 10/10 (with the new backreference check on the
+bundled pando). First launch: the "downloaded from the Internet ... none was detected" prompt, Open; `smoke.conllu` opened with
+Korpora went to Import Corpus (8 tokens); Settings > Corpora shows `~/Library/...`; `[form=/(.)\1/]`: 1 hit, *sleeps*. The Help
+menu has its search field and all its items; the book opens in Help Viewer (Tips on macOS 15) on a clean install
+(`open help:openbook=cz.cuni.mff.ufal.korpora.help`). Not checked in the VM: ⌘N and ⌘T (checked on the dev Mac). VNC notes:
+⌘ shortcuts do reach the VM (⌘V pasted the query; no need for the context menu), but clicks on menu items did not register, and
+Escape on a new concordance's sheet closes the new document.
+
 ### Release 0.7 - published 2026-12-03
 
 `Korpora 0.7 (11)` (v0.7, from 1ad94ef): the dependency trees (arcs under a concordance line, Text | Arcs | Tree in the
