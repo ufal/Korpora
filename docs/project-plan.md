@@ -4434,7 +4434,9 @@ can be verified on its own.
    carries the version, and the pando docs of `PANDO_REF`; `make-release.sh`
    refuses a stale book: docs/help.md) →
    `scripts/make-release.sh` → `scripts/release-smoke-vm.sh` in a floor-OS
-   VM → `gh release create vX.Y` with the DMG + `.sha256`, `--target`
+   VM → `gh release create vX.Y` with the DMG, `.sha256` and
+   `appcast.xml` (not the dSYM: from 0.8 on it stays private, in
+   `~/Developer/korpora-dsyms`, which make-release.sh writes), `--target`
    given as a *full* SHA (an abbreviated one is rejected with HTTP 422).
    Watch the Developer ID cert expiry (2027-02-01).
 

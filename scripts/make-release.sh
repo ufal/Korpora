@@ -21,7 +21,7 @@
 #   scripts/make-release.sh --skip-notarize  # build + DMG + signature checks only
 #
 # Env overrides: NOTARY_PROFILE (default korpora-notary), SIGN_IDENTITY
-# (default "Developer ID Application").
+# (default "Developer ID Application"), DSYM_DIR (default ~/Developer/korpora-dsyms).
 #
 # Updates (docs/sparkle.md): the final DMG is signed with the EdDSA key in the
 # login keychain and release/appcast.xml is written for it. Upload BOTH to the
@@ -30,7 +30,9 @@
 # Optional release notes: docs/release-notes/<version>.md.
 #
 # Output: release/Korpora-<version>.dmg and its .sha256 next to it, release/
-# appcast.xml, plus Korpora-<version>.dSYM.zip (keep it: the binary is stripped).
+# appcast.xml. The debug symbols, Korpora-<version>.dSYM.zip, go to a private
+# archive ($DSYM_DIR, default ~/Developer/korpora-dsyms): keep them (the
+# binary is stripped, so a crash report needs them) but don't upload them.
 set -euo pipefail
 
 NOTARY_PROFILE="${NOTARY_PROFILE:-korpora-notary}"
@@ -166,11 +168,14 @@ if otool -L "${LINKED[@]}" | grep -q /opt/homebrew; then
 fi
 
 # Keep the dSYM: the shipped binary is stripped and can't be symbolicated
-# without it. It isn't part of the DMG; archive it next to it.
+# without it. It is private, not part of the release: archived outside
+# release/, which holds what is uploaded.
+DSYM_DIR="${DSYM_DIR:-$HOME/Developer/korpora-dsyms}"
 if [ -d "$APP.dSYM" ]; then
-    rm -f "$OUT/Korpora-$VERSION.dSYM.zip"
-    ditto -c -k --keepParent "$APP.dSYM" "$OUT/Korpora-$VERSION.dSYM.zip"
-    echo "    dSYM: $OUT/Korpora-$VERSION.dSYM.zip"
+    mkdir -p "$DSYM_DIR"
+    rm -f "$DSYM_DIR/Korpora-$VERSION.dSYM.zip"
+    ditto -c -k --keepParent "$APP.dSYM" "$DSYM_DIR/Korpora-$VERSION.dSYM.zip"
+    echo "    dSYM (private, not for upload): $DSYM_DIR/Korpora-$VERSION.dSYM.zip"
 else
     echo "WARNING: no dSYM at $APP.dSYM - this release can't be symbolicated." >&2
 fi
