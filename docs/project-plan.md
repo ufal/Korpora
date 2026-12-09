@@ -4657,6 +4657,20 @@ and 2 hits in node colours. The app tests can't run on x86_64 with Xcode 27: it 
 app grows from 19 to 28 MB (the DMG from about 12 to 17 MB). Rosetta is not an Intel Mac (it lacks AVX, for one; pando doesn't use
 it); a user on Intel hardware would be the real test. Apple's last macOS for Intel Macs is 26, so Intel users are on 15 or 26.
 
+### Korpora 0.8 for Intel Macs - published 2026-12-09
+
+A universal build of 0.8 (12), from 1a5b1df (the app's source as in v0.8; the release scripts now universal), made with
+`make-release.sh --only universal`: notarized (submissions `2d9c783d-...` app, `811abd80-...` DMG), `Korpora-0.8-universal.dmg`
+SHA-256 `c63b9f7f...8576556`, 16.5 MB. It could not be added to v0.8: **the repository's releases are immutable**, so a
+published release's assets can't be added, replaced or deleted (HTTP 422 "Cannot upload assets to an immutable release"); v0.8
+also keeps its dSYM zip. Published as its own release, tag `v0.8-universal`, not marked latest, with the DMG and its `.sha256`;
+the README links it. v0.8's appcast stays arm64-only, so a universal 0.8 on an Intel Mac is offered no update until the next
+release, whose appcast lists both builds. Smoke test on `korpora-smoke-08u` (a clean macOS 15.7.7 with Rosetta installed): install
+checks 8/8; first launch with `open --arch x86_64` through Gatekeeper's notarized prompt, `vmmap`: "X86-64 (translated)";
+`smoke.conllu` imported, `[form=/(.)\1/]` 1 hit; exec checks 10/10; the regex checks on the bundled pando's x86_64 half (an x86_64
+Python and `pando-index`): 2, 5, 6, 1, as on arm64. For every release from now on: everything goes into the release when it is
+created, as nothing can be added later.
+
 ### Release 0.8 - published 2026-12-09
 
 `Korpora 0.8 (12)` (v0.8, from 42ffaf5): Korpora Help (a help book: the guide, the tutorial, pando's query docs, the UD
