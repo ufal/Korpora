@@ -4644,6 +4644,11 @@ menu has its search field and all its items; the book opens in Help Viewer (Tips
 (`open help:openbook=cz.cuni.mff.ufal.korpora.help`). Not checked in the VM: ⌘N and ⌘T (checked on the dev Mac). VNC notes:
 ⌘ shortcuts do reach the VM (⌘V pasted the query; no need for the context menu), but clicks on menu items did not register, and
 Escape on a new concordance's sheet closes the new document.
+**Sparkle update 0.7 to 0.8: works** (`korpora-smoke-upd08`, a clone of `korpora-smoke-06`, whose 0.7 came from a Finder-dragged
+0.6 updated in place, so it runs from `/Applications`, not translocated). With automatic checks on and the last check backdated
+(`SUEnableAutomaticChecks`, `SULastCheckTime`), the launch found 0.8 with its notes; Install Update downloaded and checked it,
+Install and Relaunch relaunched as 0.8 (12): codesign strict ok, "Notarized Developer ID", the concordance restored, the Help menu
+there.
 
 ### Release 0.7 - published 2026-12-03
 
