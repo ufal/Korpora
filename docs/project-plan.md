@@ -4434,8 +4434,10 @@ can be verified on its own.
    carries the version, and the pando docs of `PANDO_REF`; `make-release.sh`
    refuses a stale book: docs/help.md) →
    `scripts/make-release.sh` → `scripts/release-smoke-vm.sh` in a floor-OS
-   VM → `gh release create vX.Y` with the DMG, `.sha256` and
-   `appcast.xml` (not the dSYM: from 0.8 on it stays private, in
+   VM → `gh release create vX.Y` with both DMGs (`Korpora-X.Y.dmg`, Apple
+   Silicon, and `Korpora-X.Y-universal.dmg`), their `.sha256` and
+   `appcast.xml`, which lists both (Apple Silicon first; Intel Macs take the
+   universal one) (not the dSYMs: from 0.8 on they stay private, in
    `~/Developer/korpora-dsyms`, which make-release.sh writes), `--target`
    given as a *full* SHA (an abbreviated one is rejected with HTTP 422).
    Watch the Developer ID cert expiry (2027-02-01).
@@ -4636,7 +4638,13 @@ Sparkle all build universal with no source change. What changed:
 - `build-release-deps.sh` builds for `ARCH="arm64;x86_64"` by default and fails when `pando-index` or `libpando.dylib` lacks a slice.
 - `project.yml` Release: `ARCHS: "arm64 x86_64"`, `ONLY_ACTIVE_ARCH: NO`. Xcode 27 no longer includes x86_64 in `ARCHS_STANDARD`
   (it is `arm64`), but builds it when asked.
-- `make-release.sh` fails when any bundled binary (app, helpers, dylibs, frameworks) lacks either slice.
+- `make-release.sh` builds two DMGs of each version: `Korpora-X.Y.dmg` (Apple Silicon only, the default download: pando
+  thinned to arm64, the app built with `ARCHS=arm64`) and `Korpora-X.Y-universal.dmg`, each signed, notarized and checked
+  for exactly its architectures, and one `appcast.xml` listing both: the arm64 item first, with
+  `<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>` (generate_appcast adds it to an arm64-only build).
+  Sparkle 2.10 drops items whose requirement fails and, of items of the same version, takes the first
+  (`SUAppcastDriver bestItemFromAppcastItems`), so Apple Silicon Macs update to the small build and Intel Macs to the
+  universal one. `--only arm64|universal` builds one (the appcast needs the other in `release/`).
 - The dev build (`pando-spike.sh`) stays arm64.
 - The README still says Apple Silicon; change it with the first universal release.
 
